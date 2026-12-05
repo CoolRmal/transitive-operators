@@ -80,8 +80,9 @@ standard axioms.
   $K=\lbrace 0\rbrace$.
 * [x] `Spectrum/StepLemmas.lean`: one step of the recursion (uniform reachability of new targets
   by compactness, modified representatives from Lemma 7A, resolvents of nilpotents).
-* [~] `Spectrum/Construction.lean`: the recursion producing a `SpecRecord` on a binary splitting
-  tree; the order of choices is in the module docstring.
+* [~] `Spectrum/Construction.lean` (with `ModFamily`, `Middle`, `ConstructionStep`): the recursion
+  producing a `SpecRecord` on a binary splitting tree; the order of choices is in the module
+  docstring. Sorry-free; waits only for the path lemma `exists_pathNilpotent`.
 * [~] `Spectrum/FunLp.lean`: `spectra_funLp` (affine normalization of $K$, necessity from
   `Basic/Spectrum.lean`). Sorry-free; waits only for `exists_specRecord_funLp`
   (`Spectrum/Construction.lean`).
@@ -143,3 +144,7 @@ hypotheses in `Challenge.lean`.
   axioms only. `spectra_funLp`, `closure_transitive_hilbert_eq` and the Hilbert transfer now
   depend only on the §7 recursion `exists_specRecord_funLp` and, through it, on the path lemma
   (both in progress).
+* 2026-12-05: the §7 recursion (`exists_specRecord_funLp`) is proved. The only `sorry` in the
+  dependency closure of `spectra_funLp` and `closure_transitive_hilbert_eq` is the path lemma
+  `exists_pathNilpotent`. (`exists_modFamily` in `Spectrum/StepLemmas.lean` is not used: the
+  recursion needs the constant chosen before the tolerance, `exists_modFamily_uniform`.)
