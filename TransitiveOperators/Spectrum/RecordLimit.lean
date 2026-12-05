@@ -32,6 +32,20 @@ open scoped ENNReal NNReal
 
 namespace TransitiveOperators
 
+/-- The zones exhaust the complement of a nonempty compact set. -/
+theorem exists_mem_resolventZone {K : Set ℂ} (hK : IsCompact K) (hK₀ : K.Nonempty) {w : ℂ}
+    (hw : w ∉ K) : ∃ m, w ∈ resolventZone K m := by
+  have hpos : 0 < Metric.infDist w K := (hK.isClosed.notMem_iff_infDist_pos hK₀).1 hw
+  obtain ⟨m, hm⟩ := exists_nat_gt (max ‖w‖ (1 / Metric.infDist w K))
+  have hw1 := le_max_left ‖w‖ (1 / Metric.infDist w K)
+  have hw2 := le_max_right ‖w‖ (1 / Metric.infDist w K)
+  refine ⟨m, by linarith, ?_⟩
+  have h1 : 1 < ((m : ℝ) + 1) * Metric.infDist w K := by
+    rw [← div_lt_iff₀ hpos]
+    linarith
+  rw [div_le_iff₀ (by positivity)]
+  linarith
+
 namespace SpecRecord
 
 open TowerEmbedding
@@ -46,20 +60,6 @@ theorem isCompat_ref (m : ℕ) : IsCompat 𝔯.J m fun k => 𝔯.iterDiag 𝔯.V
 
 theorem norm_ref_le (m k : ℕ) (hk : m ≤ k) : ‖𝔯.iterDiag 𝔯.V m (𝔯.t m) k‖ ≤ 𝔯.bound :=
   𝔯.norm_iterDiag_le 𝔯.V (𝔯.t m) (𝔯.norm_t_le m) (fun k _ => 𝔯.norm_V_le k) k hk
-
-/-- The zones exhaust the complement of a nonempty compact set. -/
-theorem exists_mem_resolventZone (hK : IsCompact K) (hK₀ : K.Nonempty) {w : ℂ} (hw : w ∉ K) :
-    ∃ m, w ∈ resolventZone K m := by
-  have hpos : 0 < Metric.infDist w K := (hK.isClosed.notMem_iff_infDist_pos hK₀).1 hw
-  obtain ⟨m, hm⟩ := exists_nat_gt (max ‖w‖ (1 / Metric.infDist w K))
-  have hw1 := le_max_left ‖w‖ (1 / Metric.infDist w K)
-  have hw2 := le_max_right ‖w‖ (1 / Metric.infDist w K)
-  refine ⟨m, by linarith, ?_⟩
-  have h1 : 1 < ((m : ℝ) + 1) * Metric.infDist w K := by
-    rw [← div_lt_iff₀ hpos]
-    linarith
-  rw [div_le_iff₀ (by positivity)]
-  linarith
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] (𝔈 : TowerEmbedding 𝔯.J X)
 
@@ -101,22 +101,6 @@ theorem cauchySeq_R : CauchySeq R := by
 theorem exists_tendsto_R [CompleteSpace X] : ∃ T : X →L[ℂ] X, Tendsto R atTop (𝓝 T) :=
   cauchySeq_tendsto_of_complete (𝔯.cauchySeq_R hR)
 
-variable {T : X →L[ℂ] X} (hT : Tendsto R atTop (𝓝 T))
-include hT
-
-theorem norm_sub_R_le_mul (m : ℕ) : ‖T - R m‖ ≤ 𝔯.r m * (1 / 2) ^ (m + 1) := by
-  have key := dist_le_of_forall_dist_succ_le hT (m := m) (c := 𝔯.r m) fun k hk => by
-    rw [dist_eq_norm, norm_sub_rev, mul_comm]
-    exact (𝔯.norm_R_succ_sub_le hR k).trans (𝔯.θ_le k m hk)
-  rwa [dist_eq_norm, norm_sub_rev] at key
-
-theorem norm_sub_R_le (m : ℕ) : ‖T - R m‖ ≤ (1 / 2) ^ (m + 1) := by
-  have key := dist_le_of_forall_dist_succ_le hT (m := m) (c := 1) fun k _ => by
-    rw [dist_eq_norm, norm_sub_rev, one_mul]
-    exact (𝔯.norm_R_succ_sub_le hR k).trans (𝔯.θ_le_one k)
-  rwa [dist_eq_norm, norm_sub_rev, one_mul] at key
-
-omit hT in
 /-- On the zone `m`, `w - R m` is invertible with inverse of norm at most `B m`. -/
 theorem isUnit_sub_R [CompleteSpace X] {m : ℕ} {w : ℂ} (hw : w ∈ resolventZone K m) :
     IsUnit (algebraMap ℂ (X →L[ℂ] X) w - R m) ∧
@@ -136,6 +120,21 @@ theorem isUnit_sub_R [CompleteSpace X] {m : ℕ} {w : ℂ} (hw : w ∈ resolvent
       rw [(hinv k hk).2]
       exact 𝔯.norm_iterDiag_le _ _ htB (fun k hk => (hV k hk).2) k hk
   exact ⟨hu, hn⟩
+
+variable {T : X →L[ℂ] X} (hT : Tendsto R atTop (𝓝 T))
+include hT
+
+theorem norm_sub_R_le_mul (m : ℕ) : ‖T - R m‖ ≤ 𝔯.r m * (1 / 2) ^ (m + 1) := by
+  have key := dist_le_of_forall_dist_succ_le hT (m := m) (c := 𝔯.r m) fun k hk => by
+    rw [dist_eq_norm, norm_sub_rev, mul_comm]
+    exact (𝔯.norm_R_succ_sub_le hR k).trans (𝔯.θ_le k m hk)
+  rwa [dist_eq_norm, norm_sub_rev] at key
+
+theorem norm_sub_R_le (m : ℕ) : ‖T - R m‖ ≤ (1 / 2) ^ (m + 1) := by
+  have key := dist_le_of_forall_dist_succ_le hT (m := m) (c := 1) fun k _ => by
+    rw [dist_eq_norm, norm_sub_rev, one_mul]
+    exact (𝔯.norm_R_succ_sub_le hR k).trans (𝔯.θ_le_one k)
+  rwa [dist_eq_norm, norm_sub_rev, one_mul] at key
 
 /-- `σ(T) ⊆ K`. -/
 theorem spectrum_subset [CompleteSpace X] (hK : IsCompact K) (hK₀ : K.Nonempty) :

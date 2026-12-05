@@ -11,8 +11,12 @@ Small facts used in `Spectrum/Record*.lean` that do not mention the record itsel
   less than `1 / ‖a⁻¹‖` is a unit (Neumann series);
 * `dist_le_of_forall_dist_succ_le`: a geometric bound `c (1/2)^(k+2)` on the increments from
   `m` on gives `dist (u m) (lim u) ≤ c (1/2)^(m+1)`;
+* `norm_avg_le`: an average of vectors of norm at most `c` has norm at most `c`;
+* `OrdStep.zero_lt_toReal`: every ordinary step forces `0 < p.toReal` (from the structure field
+  `norm_rpow` alone);
 * `OrdStep.one_le_toReal`: an ordinary step with a nonzero vector forces `1 ≤ p` (the `p`-sum of
   two copies of a vector would otherwise violate the triangle inequality);
+* `OrdStep.midVec_sub_smul`: `midVec` is linear;
 * `StepTower.algebraMap_sub_iterDiag`: `w - iterDiag W N A = iterDiag (w - W) N (w - A)`.
 -/
 
@@ -53,6 +57,16 @@ theorem dist_le_of_forall_dist_succ_le {α : Type*} [PseudoMetricSpace α] {u : 
     rw [one_div, inv_pow, inv_pow]
     field_simp
     ring
+
+/-- The average of `k ≥ 1` vectors of norm at most `c` has norm at most `c`. -/
+theorem norm_avg_le {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] {k : ℕ} (hk : 0 < k)
+    {u : ℕ → X} {c : ℝ} (hu : ∀ j < k, ‖u j‖ ≤ c) :
+    ‖(k : ℂ)⁻¹ • ∑ j ∈ Finset.range k, u j‖ ≤ c := by
+  have hk' : (0 : ℝ) < k := Nat.cast_pos.2 hk
+  rw [norm_smul, norm_inv, Complex.norm_natCast, inv_mul_le_iff₀ hk']
+  calc ‖∑ j ∈ Finset.range k, u j‖ ≤ ∑ j ∈ Finset.range k, ‖u j‖ := norm_sum_le _ _
+    _ ≤ ∑ _j ∈ Finset.range k, c := Finset.sum_le_sum fun j hj => hu j (Finset.mem_range.1 hj)
+    _ = k * c := by simp
 
 namespace OrdStep
 
@@ -116,8 +130,6 @@ end OrdStep
 namespace StepTower
 
 variable {p : ℝ≥0∞} (𝔖 : StepTower p)
-
-theorem J_apply (m : ℕ) (x : 𝔖.E m) : 𝔖.J m x = (𝔖.step m).J x := rfl
 
 /-- `w - iterDiag W N A = iterDiag (w - W) N (w - A)` from level `N` on. -/
 theorem algebraMap_sub_iterDiag (W : ∀ m, 𝔖.M m →L[ℂ] 𝔖.M m) {N : ℕ} (A : 𝔖.E N →L[ℂ] 𝔖.E N)

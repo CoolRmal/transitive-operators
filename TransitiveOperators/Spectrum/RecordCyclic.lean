@@ -43,15 +43,6 @@ open TowerEmbedding
 variable {p : ℝ≥0∞} {K : Set ℂ} (𝔯 : SpecRecord p K)
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
-/-- The average of `k ≥ 1` vectors of norm at most `c` has norm at most `c`. -/
-theorem norm_avg_le {k : ℕ} (hk : 0 < k) {u : ℕ → X} {c : ℝ} (hu : ∀ j < k, ‖u j‖ ≤ c) :
-    ‖(k : ℂ)⁻¹ • ∑ j ∈ Finset.range k, u j‖ ≤ c := by
-  have hk' : (0 : ℝ) < k := Nat.cast_pos.2 hk
-  rw [norm_smul, norm_inv, Complex.norm_natCast, inv_mul_le_iff₀ hk']
-  calc ‖∑ j ∈ Finset.range k, u j‖ ≤ ∑ j ∈ Finset.range k, ‖u j‖ := norm_sum_le _ _
-    _ ≤ ∑ _j ∈ Finset.range k, c := Finset.sum_le_sum fun j hj => hu j (Finset.mem_range.1 hj)
-    _ = k * c := by simp
-
 /-- Extensions of the iterated targets of a unit vector exist. -/
 theorem exists_targetExt [CompleteSpace X] (𝔈 : TowerEmbedding 𝔯.J X) (n : ℕ) {b : 𝔯.E n}
     (hb : ‖b‖ = 1) :

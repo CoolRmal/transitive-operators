@@ -35,6 +35,14 @@ Given a dense embedding of the tower in a Banach space `X` (`TowerEmbedding`), t
   the iterated targets within `ε n ‖x‖`, for every `x ∈ X`. The Cesàro means of `F̂_{n,b}(x)`
   over `n` tend to `‖x‖ b` (`Tower/Cesaro.lean`), so every finite-level unit vector `b` lies in
   `W_x(T)` when `x ≠ 0`, and `T` is transitive.
+
+## Organization
+
+The structure `SpecRecord` and the zones live in `RecordDef.lean`. The induction behind `test`
+is `RecordTest.lean`; the reference operators, the limit `T` and `σ(T) = K` are
+`RecordLimit.lean`; the cyclicity of `T` is `RecordCyclic.lean`; general facts on steps and
+towers (e.g. `1 ≤ p` from the triangle inequality, needed for the Cesàro limit) are
+`RecordAux.lean`. This file assembles them.
 -/
 
 @[expose] public section
