@@ -59,8 +59,10 @@ standard axioms.
 ### Finite matrices (§2, §6) and polynomials (§7)
 
 * [~] `Matrix/Lemma2A.lean`: Lemma 2A (two applications of the binary operation).
-* [ ] uniform operator-norm form of Lemma 2A on finite $\ell^p$ spaces (linear lifts).
-* [ ] the finite path lemma of §6 and its net consequence.
+* [~] `Matrix/Lemma2AOp.lean`: the matrix action `matOp` on finite $\ell^p$ spaces and the
+  operator-norm form of Lemma 2A with linear lifts (error proportional to $\lVert P\rVert+\lVert Q\rVert$).
+* [~] `Path/PathLemma.lean`: the finite path lemma of §6 in its net form for compact connected
+  $K\ni0$ (approximate eigenvalues, polynomial bounds near $K$, resolvent bounds off $K$).
 * [~] `Spectrum/Lemma7A.lean`: Lemma 7A (Taylor data with small values on $K$).
 
 ### Base constructions (§3–§5)
