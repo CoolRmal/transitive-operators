@@ -30,7 +30,7 @@ standard axioms.
 * [x] `Basic/Spectrum.lean`: transitive operators have connected spectrum, and on
   infinite-dimensional spaces connected essential spectrum equal to the spectrum (uses the Riesz
   idempotent).
-* [~] `Riesz/`: for a disconnected spectrum, a nontrivial idempotent commuting with the operator,
+* [x] `Riesz/`: for a disconnected spectrum, a nontrivial idempotent commuting with the operator,
   from boundary integrals of the resolvent over a grid of squares (rectangle Cauchy–Goursat);
   disconnection of the spectrum is an open condition.
 * [ ] Hilbert transfer: every separable infinite-dimensional complex Hilbert space is isometric
@@ -65,9 +65,11 @@ standard axioms.
 
 ### Base constructions (§3–§5)
 
-* [ ] `Spectrum/` record and construction for $L^p[0,1]$: the §7 construction with §3 as the case
-  $K=\lbrace 0\rbrace$; a record of what the recursion delivers (per-step lifts, introduced
-  targets, resolvent and polynomial bounds) and the limit argument (spectrum and cyclicity).
+* [~] `Spectrum/Record.lean`: the record `SpecRecord p K` of what the §7 recursion delivers
+  (per-step lifts, introduced targets, resolvent and polynomial bounds) and the limit argument
+  (spectrum and cyclicity) on any Banach space containing the tower densely. §3 is the case
+  $K=\lbrace 0\rbrace$.
+* [ ] `Spectrum/Construction.lean`: the recursion producing a `SpecRecord` on coordinate levels.
 * [ ] `SeqLp/`: six copies on $\ell^p$, $1<p<\infty$ (atomic completion, difference coordinates,
   interpolation lemma, uniform Lipschitz recursion).
 * [ ] `Endpoints/`: $c_0$ and $\ell^1$.
@@ -101,3 +103,7 @@ hypotheses in `Challenge.lean`.
   §11 targets `closure_transitive_subset`, `closure_transitive_hilbert_tfae`,
   `transitive_nowhereDense` are proved modulo the two Riesz lemmas. Skeletons of the tower
   framework (`Tower/`, `FunLp/Embedding.lean`, `Spectrum/Lemma7A.lean`) added.
+* 2026-12-05: Riesz idempotents proved; **3/17 targets** (`closure_transitive_subset`,
+  `closure_transitive_hilbert_tfae`, `transitive_nowhereDense`) proved with the standard axioms
+  only. Interface of the §7 record (`Spectrum/Record.lean`) and the polynomial Lipschitz bound
+  (`Basic/PolyLip.lean`) added.

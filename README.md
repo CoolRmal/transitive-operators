@@ -6,9 +6,11 @@ norm closure* (unpublished, 5 December 2026). The draft was written with ChatGPT
 peer reviewed; this repository is meant to check its claims by machine.
 
 **Status: work in progress.** The statements are fixed in [`Challenge.lean`](Challenge.lean).
-None of the 17 Comparator targets is proved yet; `python3 scripts/check-proof-status.py` reports
-the current state. Nothing here should be read as a verified result until every target is proved
-and the sandboxed Comparator accepts the solution.
+3 of the 17 Comparator targets are proved with only the standard axioms
+(`closure_transitive_subset`, `closure_transitive_hilbert_tfae`, `transitive_nowhereDense`);
+`python3 scripts/check-proof-status.py` reports the current state. Nothing here should be read
+as a verified result until every target is proved and the sandboxed Comparator accepts the
+solution.
 
 All spaces are complex. An operator is *transitive* when its only closed invariant subspaces are
 $\{0\}$ and the whole space. The classical spaces are $c_0$, $\ell^p$ and $L^p[0,1]$ with
