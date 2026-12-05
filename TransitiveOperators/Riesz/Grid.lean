@@ -71,12 +71,14 @@ def vInt (f : ℂ → E) (q : ℤ × ℤ) : E := ∫ t : ℝ in g.y q.2..g.y (q.
 def sqSum (Q : Finset (ℤ × ℤ)) (f : ℂ → E) : E :=
   ∑ q ∈ Q, rectIntegral f (g.corner q) (g.corner (q + (1, 1)))
 
+/-- The signed sum over the boundary edges of `Q` of the values `H` on horizontal edges and of
+`I • V` on vertical edges. -/
+def edgeSum (Q : Finset (ℤ × ℤ)) (H V : ℤ × ℤ → E) : E :=
+  (∑ q ∈ Q with q - (0, 1) ∉ Q, H q) - (∑ q ∈ Q with q + (0, 1) ∉ Q, H (q + (0, 1))) +
+    I • (∑ q ∈ Q with q + (1, 0) ∉ Q, V (q + (1, 0))) - I • (∑ q ∈ Q with q - (1, 0) ∉ Q, V q)
+
 /-- The integral of `f` over the boundary edges of `Q`. -/
-def bdry (Q : Finset (ℤ × ℤ)) (f : ℂ → E) : E :=
-  (∑ q ∈ Q with q - (0, 1) ∉ Q, g.hInt f q) -
-      (∑ q ∈ Q with q + (0, 1) ∉ Q, g.hInt f (q + (0, 1))) +
-    I • (∑ q ∈ Q with q + (1, 0) ∉ Q, g.vInt f (q + (1, 0))) -
-      I • (∑ q ∈ Q with q - (1, 0) ∉ Q, g.vInt f q)
+def bdry (Q : Finset (ℤ × ℤ)) (f : ℂ → E) : E := edgeSum Q (g.hInt f) (g.vInt f)
 
 /-- The union of the boundary edges of `Q`. -/
 def bdrySet (Q : Finset (ℤ × ℤ)) : Set ℂ :=
@@ -84,6 +86,16 @@ def bdrySet (Q : Finset (ℤ × ℤ)) : Set ℂ :=
       (⋃ q ∈ Q.filter (· + (0, 1) ∉ Q), g.hEdge (q + (0, 1)))) ∪
     ((⋃ q ∈ Q.filter (· + (1, 0) ∉ Q), g.vEdge (q + (1, 0))) ∪
       (⋃ q ∈ Q.filter (· - (1, 0) ∉ Q), g.vEdge q))
+
+/-- `q` indexes a horizontal boundary edge of `Q`: exactly one of the squares `q` (above the
+edge `hEdge q`) and `q - (0, 1)` (below it) lies in `Q`. -/
+def IsHBdry (Q : Finset (ℤ × ℤ)) (q : ℤ × ℤ) : Prop :=
+  (q ∈ Q ∧ q - (0, 1) ∉ Q) ∨ (q - (0, 1) ∈ Q ∧ q ∉ Q)
+
+/-- `q` indexes a vertical boundary edge of `Q`: exactly one of the squares `q` (right of the
+edge `vEdge q`) and `q - (1, 0)` (left of it) lies in `Q`. -/
+def IsVBdry (Q : Finset (ℤ × ℤ)) (q : ℤ × ℤ) : Prop :=
+  (q ∈ Q ∧ q - (1, 0) ∉ Q) ∨ (q - (1, 0) ∈ Q ∧ q ∉ Q)
 
 /-- The point `c` lies in the open square with index `q`. -/
 def IsInner (q : ℤ × ℤ) (c : ℂ) : Prop :=
@@ -118,8 +130,75 @@ theorem sqSum_eq_bdry (Q : Finset (ℤ × ℤ)) (f : ℂ → E) : g.sqSum Q f = 
     refine Finset.sum_congr rfl fun q _ => ?_
     rw [rectIntegral_corner, smul_sub]
     abel
-  rw [this, h1, h2, bdry, smul_sub]
+  rw [this, h1, h2, bdry, edgeSum, smul_sub]
   abel
+
+/-! ### Algebra of edge sums -/
+
+omit [NormedSpace ℂ E] in
+theorem edgeSum_congr_aux {Q : Finset (ℤ × ℤ)} {H H' : ℤ × ℤ → E} (d : ℤ × ℤ)
+    (h : ∀ q, ((q ∈ Q ∧ q - d ∉ Q) ∨ (q - d ∈ Q ∧ q ∉ Q)) → H q = H' q) :
+    (∑ q ∈ Q with q - d ∉ Q, H q) = (∑ q ∈ Q with q - d ∉ Q, H' q) ∧
+      (∑ q ∈ Q with q + d ∉ Q, H (q + d)) = (∑ q ∈ Q with q + d ∉ Q, H' (q + d)) :=
+  ⟨Finset.sum_congr rfl fun q hq => h q (Or.inl (Finset.mem_filter.1 hq)),
+    Finset.sum_congr rfl fun q hq => h _ (Or.inr (by
+      rw [add_sub_cancel_right]; exact Finset.mem_filter.1 hq))⟩
+
+theorem edgeSum_congr {Q : Finset (ℤ × ℤ)} {H H' V V' : ℤ × ℤ → E}
+    (hH : ∀ q, IsHBdry Q q → H q = H' q) (hV : ∀ q, IsVBdry Q q → V q = V' q) :
+    edgeSum Q H V = edgeSum Q H' V' := by
+  obtain ⟨e1, e2⟩ := edgeSum_congr_aux (0, 1) hH
+  obtain ⟨e4, e3⟩ := edgeSum_congr_aux (1, 0) hV
+  rw [edgeSum, edgeSum, e1, e2, e3, e4]
+
+theorem edgeSum_add (Q : Finset (ℤ × ℤ)) (H V H' V' : ℤ × ℤ → E) :
+    edgeSum Q (fun q => H q + H' q) (fun q => V q + V' q) = edgeSum Q H V + edgeSum Q H' V' := by
+  simp only [edgeSum, Finset.sum_add_distrib, smul_add]
+  abel
+
+theorem edgeSum_sub (Q : Finset (ℤ × ℤ)) (H V H' V' : ℤ × ℤ → E) :
+    edgeSum Q (fun q => H q - H' q) (fun q => V q - V' q) = edgeSum Q H V - edgeSum Q H' V' := by
+  simp only [edgeSum, Finset.sum_sub_distrib, smul_sub]
+  abel
+
+theorem edgeSum_map {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] (Φ : E →ₗ[ℂ] F)
+    (Q : Finset (ℤ × ℤ)) (H V : ℤ × ℤ → E) :
+    edgeSum Q (fun q => Φ (H q)) (fun q => Φ (V q)) = Φ (edgeSum Q H V) := by
+  simp only [edgeSum, map_sub, map_add, map_smul, map_sum]
+
+theorem edgeSum_smul_const (Q : Finset (ℤ × ℤ)) (H V : ℤ × ℤ → ℂ) (v : E) :
+    edgeSum Q (fun q => H q • v) (fun q => V q • v) = edgeSum Q H V • v := by
+  simp only [edgeSum, Finset.sum_smul, sub_smul, add_smul, smul_assoc]
+
+/-- `edgeSum` is continuous in parameters on which the values on the boundary edges depend
+continuously. -/
+theorem continuousAt_edgeSum {X : Type*} [TopologicalSpace X] {Q : Finset (ℤ × ℤ)}
+    {H V : X → ℤ × ℤ → E} {x₀ : X} (hH : ∀ q, IsHBdry Q q → ContinuousAt (fun x => H x q) x₀)
+    (hV : ∀ q, IsVBdry Q q → ContinuousAt (fun x => V x q) x₀) :
+    ContinuousAt (fun x => edgeSum Q (H x) (V x)) x₀ := by
+  unfold edgeSum
+  refine ((ContinuousAt.sub ?_ ?_).add (ContinuousAt.const_smul ?_ _)).sub
+    (ContinuousAt.const_smul ?_ _) <;>
+    refine tendsto_finsetSum _ fun q hq => ?_ <;> rw [Finset.mem_filter] at hq
+  · exact hH q (Or.inl hq)
+  · exact hH _ (Or.inr (by rw [add_sub_cancel_right]; exact hq))
+  · exact hV _ (Or.inr (by rw [add_sub_cancel_right]; exact hq))
+  · exact hV q (Or.inl hq)
+
+/-- `edgeSum` is differentiable in parameters on which the values on the boundary edges depend
+differentiably. -/
+theorem differentiableAt_edgeSum {Q : Finset (ℤ × ℤ)} {H V : ℂ → ℤ × ℤ → E} {z₀ : ℂ}
+    (hH : ∀ q, IsHBdry Q q → DifferentiableAt ℂ (fun z => H z q) z₀)
+    (hV : ∀ q, IsVBdry Q q → DifferentiableAt ℂ (fun z => V z q) z₀) :
+    DifferentiableAt ℂ (fun z => edgeSum Q (H z) (V z)) z₀ := by
+  unfold edgeSum
+  refine ((DifferentiableAt.sub ?_ ?_).add (DifferentiableAt.const_smul ?_ _)).sub
+    (DifferentiableAt.const_smul ?_ _) <;>
+    refine DifferentiableAt.fun_sum fun q hq => ?_ <;> rw [Finset.mem_filter] at hq
+  · exact hH q (Or.inl hq)
+  · exact hH _ (Or.inr (by rw [add_sub_cancel_right]; exact hq))
+  · exact hV _ (Or.inr (by rw [add_sub_cancel_right]; exact hq))
+  · exact hV q (Or.inl hq)
 
 /-! ### Edges and squares -/
 
@@ -162,6 +241,20 @@ theorem vEdge_add_subset_bdrySet {Q : Finset (ℤ × ℤ)} {q : ℤ × ℤ} (hq 
 theorem vEdge_subset_bdrySet {Q : Finset (ℤ × ℤ)} {q : ℤ × ℤ} (hq : q ∈ Q) (h : q - (1, 0) ∉ Q) :
     g.vEdge q ⊆ g.bdrySet Q := fun _ hz =>
   Or.inr <| Or.inr <| mem_biUnion (Finset.mem_filter.2 ⟨hq, h⟩) hz
+
+theorem hEdge_subset_bdrySet_of_isHBdry {Q : Finset (ℤ × ℤ)} {q : ℤ × ℤ} (h : IsHBdry Q q) :
+    g.hEdge q ⊆ g.bdrySet Q := by
+  rcases h with ⟨hq, h⟩ | ⟨hq, h⟩
+  · exact g.hEdge_subset_bdrySet hq h
+  · have := g.hEdge_add_subset_bdrySet hq (by rwa [sub_add_cancel])
+    rwa [sub_add_cancel] at this
+
+theorem vEdge_subset_bdrySet_of_isVBdry {Q : Finset (ℤ × ℤ)} {q : ℤ × ℤ} (h : IsVBdry Q q) :
+    g.vEdge q ⊆ g.bdrySet Q := by
+  rcases h with ⟨hq, h⟩ | ⟨hq, h⟩
+  · exact g.vEdge_subset_bdrySet hq h
+  · have := g.vEdge_add_subset_bdrySet hq (by rwa [sub_add_cancel])
+    rwa [sub_add_cancel] at this
 
 /-- A point of a boundary edge of `Q` lies in a square of `Q` and in a square not in `Q`. -/
 theorem exists_of_mem_bdrySet {Q : Finset (ℤ × ℤ)} {z : ℂ} (hz : z ∈ g.bdrySet Q) :
