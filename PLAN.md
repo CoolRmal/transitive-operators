@@ -96,7 +96,19 @@ standard axioms.
 * [ ] `Inversion/` (§8): finite cyclic correction of inverse moments, the jet lemma, the two
   witnesses, the behaviour of $(T-z)^{-1}$ on both components of the resolvent set.
 * [ ] `Adjoint/` (§9): weighted difference coordinates and weak-star cyclicity.
-* [ ] `Hypercyclic/` (§10): the finite power lemma and power stages.
+* [~] `Hypercyclic/` (§10), function-space case; organization in the docstring of
+  `Hypercyclic/FunLp.lean`. The power stage of the draft is merged into the middle of each §7
+  step at $K=\lbrace 0\rbrace$ with $V=0$ (its new coordinates are extra roots), so the tower is
+  still a binary splitting tree and no idle stages occur. `PowRecord p` extends
+  `SpecRecord p {0}` by a time, a Taylor degree and estimates per step; its limit argument
+  (`PowRecord.hasHypercyclicExponential`, through the abstract
+  `hasHypercyclicExponential_of_returns`), the recursion (`Hypercyclic/Construction.lean`) and
+  the wiring of `hypercyclicExponential_funLp` are sorry-free. The `sorry`s in the closure of
+  that target: one step `exists_powStepOut` (it uses the finite power lemma `exists_powerBlock`
+  and its leaves, `exists_intro_family`, `exists_lift_basis`), and `exists_gaussPoly_near`,
+  `expTail_mono`, `norm_exp_smul_sub_aeval_expPoly_le`, `spectrum_exp_smul_eq_one`. The step
+  needs no path lemma, but the power lemma needs its block model (`exists_segmentNilpotent`),
+  which the net form `exists_pathNilpotent` does not expose.
 * [x] `Closure/` (§11): the Calkin algebra (`CalkinAlgebra.lean`, `Calkin.lean`), semi-Fredholm
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
   point theorem), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete except for the
@@ -151,3 +163,6 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: local preliminary Comparator run (`scripts/verify-comparator.sh --preliminary`,
   sandbox off, so not a Palomar report) on the three proved targets: accepted by the con-ron,
   NanoDa and Lean kernels (53692 declarations; 113 s; 4.7 GB peak memory).
+* 2026-12-05: skeleton of §10 on $L^p[0,1]$ (`Hypercyclic/`): `hypercyclicExponential_funLp`
+  is proved from the power recursion modulo one step `exists_powStepOut` and four analytic
+  leaves; the power record, its limit argument and the recursion are sorry-free.
