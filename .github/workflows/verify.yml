@@ -1,0 +1,121 @@
+name: Lean build and Comparator
+
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["palomar-verify-*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      comparator:
+        description: Run the sandboxed Comparator (fails while any target is unproved)
+        required: true
+        type: boolean
+        default: true
+      preflight:
+        description: Run Palomar's full mechanical preflight
+        required: true
+        type: boolean
+        default: false
+      authorization_relationship:
+        description: Your relationship to the substantive formalization
+        required: true
+        type: choice
+        options:
+          - I am a responsible author or maintainer
+          - I have approval from a responsible author or maintainer
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Lean modules and report open targets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements
+        run: python3 scripts/check-lean-sources.py
+      - name: Check that the statement copy matches Challenge
+        run: python3 scripts/sync-statement.py --check
+      - name: Configure Lean and Mathlib cache
+        uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1.5.0
+        with:
+          auto-config: false
+          build: false
+          use-github-cache: true
+          use-mathlib-cache: true
+      - name: Build the development and the independent specification
+        run: lake build TransitiveOperators Challenge Solution
+      - name: Report which targets are proved
+        run: python3 scripts/check-proof-status.py
+
+  comparator:
+    name: Compare statements and check proofs with Lean, NanoDa and con-ron
+    if: github.event_name == 'workflow_dispatch' && inputs.comparator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure Lean and Mathlib cache
+        uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1.5.0
+        with:
+          auto-config: false
+          build: false
+          use-github-cache: true
+          use-mathlib-cache: true
+      - name: Enable the Linux Comparator sandbox
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Run sandboxed Comparator
+        run: ./scripts/verify-comparator.sh
+
+  preflight-inputs:
+    name: Identify the full mechanical preflight
+    if: github.event_name == 'workflow_dispatch' && inputs.preflight
+    runs-on: ubuntu-24.04
+    outputs:
+      request_id: ${{ steps.request.outputs.request_id }}
+    steps:
+      - name: Generate an opaque request identifier
+        id: request
+        env:
+          REQUEST_KEY: ${{ github.run_id }}:${{ github.run_attempt }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+
+          request_id = hashlib.sha256(os.environ["REQUEST_KEY"].encode()).hexdigest()[:12]
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+              output.write(f"request_id={request_id}\n")
+          PY
+
+  mechanical:
+    name: Full Palomar mechanical preflight
+    if: github.event_name == 'workflow_dispatch' && inputs.preflight
+    needs: preflight-inputs
+    # This verifies the exact public snapshot; it does not submit or register it.
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@c24b5f1d249c7ada417b13c4875b126a40b693eb
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: c24b5f1d249c7ada417b13c4875b126a40b693eb
+      request_id: ${{ needs.preflight-inputs.outputs.request_id }}
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: ${{ format('{{"comparator_config_path":"comparator.json","authorization_relationship":{0}}}', toJSON(inputs.authorization_relationship)) }}

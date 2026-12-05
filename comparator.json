@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "TransitiveOperators.spectra_c0",
+    "TransitiveOperators.spectra_seqLp",
+    "TransitiveOperators.spectra_funLp",
+    "TransitiveOperators.nontransitiveInverse_c0",
+    "TransitiveOperators.nontransitiveInverse_seqLp",
+    "TransitiveOperators.nontransitiveInverse_funLp",
+    "TransitiveOperators.nontransitiveInverse_hilbert",
+    "TransitiveOperators.c0_and_adjoint_transitive",
+    "TransitiveOperators.hypercyclicExponential_c0",
+    "TransitiveOperators.hypercyclicExponential_seqLp",
+    "TransitiveOperators.hypercyclicExponential_funLp",
+    "TransitiveOperators.closure_transitive_subset",
+    "TransitiveOperators.closure_transitive_hilbert_tfae",
+    "TransitiveOperators.closure_transitive_hilbert_eq",
+    "TransitiveOperators.transitive_nowhereDense",
+    "TransitiveOperators.square_not_transitive",
+    "TransitiveOperators.prescribed_prime_divisors"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
