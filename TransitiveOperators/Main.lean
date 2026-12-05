@@ -1,6 +1,7 @@
 module
 
 public import TransitiveOperators.Statement
+public import TransitiveOperators.Closure.Main
 
 /-!
 # The main theorems
@@ -98,8 +99,8 @@ theorem closure_transitive_subset {X : Type*} [NormedAddCommGroup X] [NormedSpac
     [CompleteSpace X] (hX : ¬ FiniteDimensional ℂ X) (A : X →L[ℂ] X)
     (hA : A ∈ closure {T : X →L[ℂ] X | IsTransitive T}) :
     IsConnected (spectrum ℂ A) ∧ IsConnected (essentialSpectrum A) ∧
-      IndexZeroAtSemiFredholmPoints A := by
-  sorry
+      IndexZeroAtSemiFredholmPoints A :=
+  closure_transitive_subset_aux hX A hA
 
 /-- Theorem C2, relative to the two classical approximation theorems taken as hypotheses: on a
 separable infinite-dimensional Hilbert space, for any transitive quasinilpotent `Q` and any
@@ -116,8 +117,8 @@ theorem closure_transitive_hilbert_tfae (H : Type*) [NormedAddCommGroup H]
       IsConnected (spectrum ℂ A) ∧ IsConnected (essentialSpectrum A) ∧
         IndexZeroAtSemiFredholmPoints A,
       ∀ z ∈ essentialSpectrum A, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure (similarityOrbit Q),
-      ∃ z : ℂ, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure {N : H →L[ℂ] H | IsNilpotent N}].TFAE := by
-  sorry
+      ∃ z : ℂ, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure {N : H →L[ℂ] H | IsNilpotent N}].TFAE :=
+  closure_transitive_hilbert_tfae_aux H hH hAFV hAH Q hQ hQT A
 
 /-- Theorem C2, second form, relative to the same two hypotheses: the norm closure of the
 transitive operators is `ℂ I + closure (similarity orbit of Q)` for any transitive quasinilpotent
@@ -138,8 +139,8 @@ theorem closure_transitive_hilbert_eq (H : Type*) [NormedAddCommGroup H]
 form a nowhere dense set of operators. -/
 theorem transitive_nowhereDense {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
     [CompleteSpace X] (hX : ¬ FiniteDimensional ℂ X) :
-    IsNowhereDense {T : X →L[ℂ] X | IsTransitive T} := by
-  sorry
+    IsNowhereDense {T : X →L[ℂ] X | IsTransitive T} :=
+  transitive_nowhereDense_aux hX
 
 /-! ### Transitivity of polynomials (§12) -/
 
