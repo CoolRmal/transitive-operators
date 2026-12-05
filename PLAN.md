@@ -58,14 +58,14 @@ standard axioms.
   children.
 * [x] `FunLp/Embedding.lean` (with `FunLp/Indicators`, `Intervals`, `Levels`, `Density`): the levels of a splitting tree embed densely into $L^p[0,1]$ by
   normalized indicators of root intervals and their equal parts (the only measure theory).
-* [~] `Tower/CoordStep.lean`: ordinary steps in coordinates (`coordStep`) and binary splitting
+* [x] `Tower/CoordStep.lean`: ordinary steps in coordinates (`coordStep`) and binary splitting
   trees (`BinTree`), which are at once step towers and splitting trees with the same embeddings.
 
 ### Finite matrices (§2, §6) and polynomials (§7)
 
 * [x] `Matrix/Lemma2A.lean` (with `Cyclic`, `BinOp`, `Embed`, `FourLists`): Lemma 2A (two
   applications of the binary operation), in the entrywise topology on matrices.
-* [~] `Matrix/Lemma2AOp.lean`: the matrix action `matOp` on finite $\ell^p$ spaces and the
+* [x] `Matrix/Lemma2AOp.lean`: the matrix action `matOp` on finite $\ell^p$ spaces and the
   operator-norm form of Lemma 2A with linear lifts (error proportional to $\lVert P\rVert+\lVert Q\rVert$).
 * [~] `Path/PathLemma.lean`: the finite path lemma of §6 in its net form for compact connected
   $K\ni0$ (approximate eigenvalues, polynomial bounds near $K$, resolvent bounds off $K$).
@@ -78,12 +78,13 @@ standard axioms.
   (per-step lifts, introduced targets, resolvent and polynomial bounds) and the limit argument
   (spectrum and cyclicity) on any Banach space containing the tower densely. §3 is the case
   $K=\lbrace 0\rbrace$.
-* [~] `Spectrum/StepLemmas.lean`: one step of the recursion (uniform reachability of new targets
+* [x] `Spectrum/StepLemmas.lean`: one step of the recursion (uniform reachability of new targets
   by compactness, modified representatives from Lemma 7A, resolvents of nilpotents).
 * [~] `Spectrum/Construction.lean`: the recursion producing a `SpecRecord` on a binary splitting
   tree; the order of choices is in the module docstring.
 * [~] `Spectrum/FunLp.lean`: `spectra_funLp` (affine normalization of $K$, necessity from
-  `Basic/Spectrum.lean`).
+  `Basic/Spectrum.lean`). Sorry-free; waits only for `exists_specRecord_funLp`
+  (`Spectrum/Construction.lean`).
 * [ ] `SeqLp/`: six copies on $\ell^p$, $1<p<\infty$ (atomic completion, difference coordinates,
   interpolation lemma, uniform Lipschitz recursion).
 * [ ] `Endpoints/`: $c_0$ and $\ell^1$.
@@ -137,3 +138,8 @@ hypotheses in `Challenge.lean`.
   `closure_transitive_hilbert_eq` and `spectra_funLp` are now reduced to
   `spectraOfTransitiveAreContinua_funLp` (`Spectrum/FunLp.lean`), the only remaining `sorry`
   in their dependency closure.
+* 2026-12-05: the operator-norm Lemma 2A with linear lifts, coordinate steps on binary splitting
+  trees, the step lemmas of §7 and the assembly of `spectra_funLp` are proved with the standard
+  axioms only. `spectra_funLp`, `closure_transitive_hilbert_eq` and the Hilbert transfer now
+  depend only on the §7 recursion `exists_specRecord_funLp` and, through it, on the path lemma
+  (both in progress).
