@@ -54,12 +54,13 @@ invariant linear subspaces are `⊥ = {0}` and `⊤ = X`. -/
 def IsTransitive (T : X →L[ℂ] X) : Prop :=
   ∀ M : Submodule ℂ X, IsClosed (M : Set X) → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤
 
-/-- The (Fredholm) essential spectrum of `A`: the numbers `z` for which `A - z` is not a
-Fredholm operator (Mathlib's `ContinuousLinearMap.IsFredholm`: closed range of finite
-codimension and finite-dimensional kernel). By Atkinson's theorem this is the spectrum of the
-image of `A` in the Calkin algebra. -/
+/-- The essential spectrum of `A`, as in the manuscript: the spectrum of the image of `A` in the
+Calkin algebra `L(X)/K(X)`. Thus `z` belongs to it when `A - z` has no inverse modulo the
+compact operators, i.e. no `B` with `(A - z)B - 1` and `B(A - z) - 1` both compact. -/
 def essentialSpectrum (A : X →L[ℂ] X) : Set ℂ :=
-  {z | ¬ (A - algebraMap ℂ (X →L[ℂ] X) z).IsFredholm}
+  {z | ¬ ∃ B : X →L[ℂ] X,
+    IsCompactOperator (((A - algebraMap ℂ (X →L[ℂ] X) z) * B - 1 : X →L[ℂ] X)) ∧
+      IsCompactOperator ((B * (A - algebraMap ℂ (X →L[ℂ] X) z) - 1 : X →L[ℂ] X))}
 
 /-- The index of `A - z` vanishes at every semi-Fredholm point: whenever `A - z` has closed range
 and its kernel or its cokernel is finite-dimensional, the kernel and the cokernel have the same
