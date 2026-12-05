@@ -101,8 +101,17 @@ standard axioms.
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
   point theorem), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete except for the
   Riesz black box.
-* [ ] `Polynomial/` (§12): graded enlargements, the square problem, short stars, the graded
-  intermediate step, prescribed prime divisors.
+* [~] `Polynomial/` (§12): skeleton on branch `wt/poly`, both targets wired in `Main.lean`.
+  `DecRecursion.lean` (the §7 recursion with decorated stages, proved), `Twist.lean` (twisting
+  symmetries and their limits; leaf: the exclusion via `ker (Û - 1)`), `SquareRecord.lean` and
+  `PolyRecord.lean` (the limit arguments of Theorems `square` and `prime`, proved),
+  `Grading.lean` (gradings; leaves: Lemma `graded` as `exists_gradedCopy`, the graded step
+  `exists_gradedStep` for `K = {0}` with middle `0`, which needs no path lemma),
+  `SquareConstruction.lean` (proved from the leaves), `Star.lean` (leaves: Lemma `star`, the
+  polynomial approximation `exists_comp_near_id` = Lavrentiev/Mergelyan input, the recovery
+  list), `PrimeStep.lean` (leaves: model-form segment path lemma, Lemma `idle`, change of order,
+  the composite round `exists_prStep`), `PrimeConstruction.lean` (schedule and records, proved
+  except the normalization leaf), `Hilbert.lean` (transfer to `H`, proved).
 
 ## Inputs not in Mathlib
 
@@ -151,3 +160,9 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: local preliminary Comparator run (`scripts/verify-comparator.sh --preliminary`,
   sandbox off, so not a Palomar report) on the three proved targets: accepted by the con-ron,
   NanoDa and Lean kernels (53692 declarations; 113 s; 4.7 GB peak memory).
+* 2026-12-05: §12 skeleton (`Polynomial/`, branch `wt/poly`): `square_not_transitive` and
+  `prescribed_prime_divisors` are proved from 14 leaf lemmas (see the module docstrings). One
+  round of the prime construction is one ordinary step (intermediate steps of Lemma `idle` and
+  the change of order folded into the copying step). Open inputs: the model form of the path
+  lemma along a segment (`exists_nilpotent_near_segment`) and the polynomial approximation of
+  inverse branches on stars (`exists_comp_near_id`, Lavrentiev's theorem, not in Mathlib).
