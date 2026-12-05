@@ -252,10 +252,105 @@ theorem eventually_isClosed_range_ne_top {L : X →L[ℂ] Y} (hL : IsClosed (L.r
   norm_cast at this
   omega
 
+-- The closedness of the range is not needed: the argument only uses that `Y ⧸ L.range` is
+-- finite-dimensional.
+set_option linter.unusedVariables false in
 theorem eventually_ker_ne_bot {L : X →L[ℂ] Y} (hL : IsClosed (L.range : Set Y))
     (hcoker : FiniteDimensional ℂ (Y ⧸ L.range))
     (hlt : Module.rank ℂ (Y ⧸ L.range) < Module.rank ℂ (LinearMap.ker (L : X →ₗ[ℂ] Y))) :
     ∀ᶠ R : X →L[ℂ] Y in 𝓝 L, LinearMap.ker (R : X →ₗ[ℂ] Y) ≠ ⊥ := by
-  sorry
+  set d := Module.finrank ℂ (Y ⧸ L.range)
+  have hrank : Module.rank ℂ (Y ⧸ L.range) = d := (Module.finrank_eq_rank ℂ _).symm
+  -- a basis of the cokernel, lifted to `Y`
+  let b := Module.finBasis ℂ (Y ⧸ L.range)
+  choose n hn using fun i => Submodule.Quotient.mk_surjective L.range (b i)
+  -- `d + 1` independent vectors in the kernel
+  obtain ⟨f, hf⟩ : ∃ f : Fin (d + 1) → LinearMap.ker (L : X →ₗ[ℂ] Y), LinearIndependent ℂ f := by
+    apply exists_linearIndependent_of_le_rank
+    rw [Nat.cast_add_one, Cardinal.natCast_add_one_le_iff, ← hrank]
+    exact hlt
+  let f' : Fin (d + 1) → X := fun j => (f j : X)
+  have hf' : LinearIndependent ℂ f' := hf.map' _ (Submodule.ker_subtype _)
+  set F : Submodule ℂ X := Submodule.span ℂ (Set.range f')
+  have : FiniteDimensional ℂ F := FiniteDimensional.span_of_finite ℂ (Set.finite_range f')
+  have hFker : F ≤ LinearMap.ker (L : X →ₗ[ℂ] Y) :=
+    Submodule.span_le.mpr (Set.range_subset_iff.mpr fun j => (f j).2)
+  -- a closed complement `G` of `F`
+  obtain ⟨G, hGclosed, hFG⟩ :=
+    (Submodule.ClosedComplemented.of_finiteDimensional F).exists_isClosed_isCompl
+  have : CompleteSpace G := hGclosed.completeSpace_coe
+  -- the maps `(g, c) ↦ R g + ∑ cᵢ nᵢ`
+  let Nm : (Fin d → ℂ) →L[ℂ] Y := LinearMap.toContinuousLinearMap (Fintype.linearCombination ℂ n)
+  have hNm : ∀ c, Nm c = ∑ i, c i • n i := fun c => rfl
+  let Ψ : (X →L[ℂ] Y) → (G × (Fin d → ℂ) →L[ℂ] Y) := fun R => (R.comp G.subtypeL).coprod Nm
+  have hΨ : ∀ R w, Ψ R w = R (w.1 : X) + Nm w.2 := fun R w => rfl
+  -- `Ψ L` is onto
+  have hsurj : Function.Surjective (Ψ L) := by
+    intro y
+    set c : Fin d → ℂ := fun i => b.repr (L.range.mkQ y) i with hc
+    have hy : y - Nm c ∈ L.range := by
+      have h0 : L.range.mkQ (y - Nm c) = 0 := by
+        rw [map_sub, hNm, map_sum]
+        simp only [map_smul, Submodule.mkQ_apply, hn, hc]
+        rw [b.sum_repr, sub_self]
+      exact (Submodule.Quotient.mk_eq_zero _).mp h0
+    obtain ⟨x, hx⟩ := hy
+    obtain ⟨u, hu, g, hg, rfl⟩ :=
+      Submodule.mem_sup.mp (hFG.codisjoint.eq_top.symm ▸ Submodule.mem_top : x ∈ F ⊔ G)
+    refine ⟨(⟨g, hg⟩, c), ?_⟩
+    have hLu : L u = 0 := hFker hu
+    have hx' : L u + L g = y - Nm c := by rw [← map_add]; exact hx
+    rw [hΨ]
+    change L g + Nm c = y
+    rw [hLu, zero_add] at hx'
+    rw [hx', sub_add_cancel]
+  obtain ⟨C, hC, hCpre⟩ := ContinuousLinearMap.exists_preimage_norm_le (Ψ L) hsurj
+  filter_upwards [Metric.ball_mem_nhds L (show (0 : ℝ) < (2 * C)⁻¹ by positivity)] with R hR
+  rw [Metric.mem_ball, dist_eq_norm] at hR
+  -- `Ψ R` is still onto
+  have hsurjR : Function.Surjective (Ψ R) := by
+    refine surjective_of_norm_sub_mul_le hC.le hCpre ?_
+    calc ‖Ψ R - Ψ L‖ * C ≤ ‖R - L‖ * C := by
+          gcongr
+          exact norm_coprod_sub_coprod_le G Nm R L
+      _ ≤ (2 * C)⁻¹ * C := by gcongr
+      _ = 1 / 2 := by field_simp
+  -- correct each `f' j` inside `G` modulo the span of the `nᵢ`
+  choose w hw using fun j => hsurjR (R (f' j))
+  have hdep : ¬ LinearIndependent ℂ (fun j => (w j).2) := by
+    intro h
+    have := h.fintype_card_le_finrank
+    simp at this
+  obtain ⟨a, ha, j₀, hj₀⟩ := Fintype.not_linearIndependent_iff.mp hdep
+  intro hbot
+  have hRw : ∀ j, R (f' j - ((w j).1 : X)) = Nm (w j).2 := by
+    intro j
+    have := hw j
+    rw [hΨ] at this
+    rw [map_sub, ← this]
+    abel
+  have hx : R (∑ j, a j • (f' j - ((w j).1 : X))) = 0 := by
+    calc R (∑ j, a j • (f' j - ((w j).1 : X))) = ∑ j, a j • R (f' j - ((w j).1 : X)) := by
+          rw [map_sum]
+          simp only [map_smul]
+      _ = ∑ j, a j • Nm (w j).2 := by simp only [hRw]
+      _ = Nm (∑ j, a j • (w j).2) := by
+          rw [map_sum]
+          simp only [map_smul]
+      _ = 0 := by rw [ha, map_zero]
+  have hx0 : ∑ j, a j • (f' j - ((w j).1 : X)) = 0 := by
+    have hmem : ∑ j, a j • (f' j - ((w j).1 : X)) ∈ LinearMap.ker (R : X →ₗ[ℂ] Y) := hx
+    rw [hbot] at hmem
+    exact hmem
+  have h1 : ∑ j, a j • f' j = ∑ j, a j • ((w j).1 : X) := by
+    rw [← sub_eq_zero, ← Finset.sum_sub_distrib]
+    simpa [smul_sub] using hx0
+  have hFmem : ∑ j, a j • f' j ∈ F :=
+    Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+  have hGmem : ∑ j, a j • ((w j).1 : X) ∈ G :=
+    Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (w j).1.2
+  have h0 : ∑ j, a j • f' j = 0 :=
+    (Submodule.disjoint_def.mp hFG.disjoint) _ hFmem (h1 ▸ hGmem)
+  exact hj₀ (Fintype.linearIndependent_iff.mp hf' a h0 j₀)
 
 end TransitiveOperators
