@@ -30,6 +30,8 @@ standard axioms.
 * [x] `Basic/Spectrum.lean`: transitive operators have connected spectrum, and on
   infinite-dimensional spaces connected essential spectrum equal to the spectrum (uses the Riesz
   idempotent).
+* [x] `Tower/Cesaro.lean`, `Spectrum/Lemma7A.lean`, `Basic/PolyLip.lean`, `Tower/Extend.lean`
+  (see below) are proved.
 * [x] `Riesz/`: for a disconnected spectrum, a nontrivial idempotent commuting with the operator,
   from boundary integrals of the resolvent over a grid of squares (rectangle Cauchy–Goursat);
   disconnection of the spectrum is an open condition.
@@ -38,14 +40,14 @@ standard axioms.
 
 ### The tower framework (`Tower/`, `FunLp/Embedding.lean`)
 
-* [~] `Tower/Extend.lean`: `TowerEmbedding J X` (levels embedded isometrically, compatibly and
+* [x] `Tower/Extend.lean`: `TowerEmbedding J X` (levels embedded isometrically, compatibly and
   densely in a Banach space $X$); extension of compatible Lipschitz families and of compatible
   bounded operator families, with the algebra of extensions (sums, products, polynomials,
   inverses).
 * [~] `Tower/Step.lean`: ordinary steps $E'=E\oplus_p M\oplus_p E$ (`OrdStep`), the maps $J$,
   $\operatorname{diag}(A,W,B)$, $DF$, the targets $F_{n,b}$ and sign vectors; `StepTower` with the
   families `iterDiag` (reference operators) and `iterDmap` (iterated targets).
-* [~] `Tower/Cesaro.lean`: moments $\psi_K(c)$ of a simple random walk by recursion, and
+* [x] `Tower/Cesaro.lean`: moments $\psi_K(c)$ of a simple random walk by recursion, and
   $\psi_K(0)^{1/p}/K\to0$. **Deviation from the draft:** the draft proves $h_n\rightharpoonup0$ in
   $L^p$ through $L^q$ duality; the formalization instead shows that Cesàro means of the $h_n$
   tend to $0$ in norm, from the finite-level identity
@@ -55,6 +57,8 @@ standard axioms.
   children.
 * [~] `FunLp/Embedding.lean`: the levels of a splitting tree embed densely into $L^p[0,1]$ by
   normalized indicators of root intervals and their equal parts (the only measure theory).
+* [~] `Tower/CoordStep.lean`: ordinary steps in coordinates (`coordStep`) and binary splitting
+  trees (`BinTree`), which are at once step towers and splitting trees with the same embeddings.
 
 ### Finite matrices (§2, §6) and polynomials (§7)
 
@@ -63,7 +67,7 @@ standard axioms.
   operator-norm form of Lemma 2A with linear lifts (error proportional to $\lVert P\rVert+\lVert Q\rVert$).
 * [~] `Path/PathLemma.lean`: the finite path lemma of §6 in its net form for compact connected
   $K\ni0$ (approximate eigenvalues, polynomial bounds near $K$, resolvent bounds off $K$).
-* [~] `Spectrum/Lemma7A.lean`: Lemma 7A (Taylor data with small values on $K$).
+* [x] `Spectrum/Lemma7A.lean`: Lemma 7A (Taylor data with small values on $K$).
 
 ### Base constructions (§3–§5)
 
@@ -71,7 +75,12 @@ standard axioms.
   (per-step lifts, introduced targets, resolvent and polynomial bounds) and the limit argument
   (spectrum and cyclicity) on any Banach space containing the tower densely. §3 is the case
   $K=\lbrace 0\rbrace$.
-* [ ] `Spectrum/Construction.lean`: the recursion producing a `SpecRecord` on coordinate levels.
+* [~] `Spectrum/StepLemmas.lean`: one step of the recursion (uniform reachability of new targets
+  by compactness, modified representatives from Lemma 7A, resolvents of nilpotents).
+* [~] `Spectrum/Construction.lean`: the recursion producing a `SpecRecord` on a binary splitting
+  tree; the order of choices is in the module docstring.
+* [~] `Spectrum/FunLp.lean`: `spectra_funLp` (affine normalization of $K$, necessity from
+  `Basic/Spectrum.lean`).
 * [ ] `SeqLp/`: six copies on $\ell^p$, $1<p<\infty$ (atomic completion, difference coordinates,
   interpolation lemma, uniform Lipschitz recursion).
 * [ ] `Endpoints/`: $c_0$ and $\ell^1$.
@@ -109,3 +118,7 @@ hypotheses in `Challenge.lean`.
   `closure_transitive_hilbert_tfae`, `transitive_nowhereDense`) proved with the standard axioms
   only. Interface of the §7 record (`Spectrum/Record.lean`) and the polynomial Lipschitz bound
   (`Basic/PolyLip.lean`) added.
+* 2026-12-05: Cesàro moment bounds, Lemma 7A (with an explicit decay rate instead of
+  compactness), the polynomial Lipschitz bound and the extension theorems of `Tower/Extend.lean`
+  proved. Skeletons for the operator-norm Lemma 2A, the path lemma, coordinate steps, the step
+  lemmas, the §7 recursion and `spectra_funLp` added.
