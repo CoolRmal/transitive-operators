@@ -283,6 +283,112 @@ theorem dist_le_of_mem_square (hδ : 0 < g.δ) {q q' : ℤ × ℤ} {z w : ℂ} (
     _ ≤ 2 * g.δ + 2 * g.δ := by simpa using add_le_add e1 e2
     _ = 4 * g.δ := by ring
 
+/-! ### The squares meeting a bounded set, and their neighbours -/
+
+theorem abs_le_of_mem_square (hδ : 0 < g.δ) {q : ℤ × ℤ} {z : ℂ} {R : ℝ} (hz : z ∈ g.square q)
+    (hR : dist z g.o ≤ R) :
+    q.1 ∈ Icc (-(⌈R / g.δ⌉ + 1)) (⌈R / g.δ⌉ + 1) ∧ q.2 ∈ Icc (-(⌈R / g.δ⌉ + 1)) (⌈R / g.δ⌉ + 1) := by
+  rw [mem_square_iff hδ] at hz
+  simp only [x, y] at hz
+  push_cast at hz
+  have hre : |z.re - g.o.re| ≤ R := by
+    have := abs_re_le_norm (z - g.o)
+    rw [← dist_eq_norm] at this
+    simpa using this.trans hR
+  have him : |z.im - g.o.im| ≤ R := by
+    have := abs_im_le_norm (z - g.o)
+    rw [← dist_eq_norm] at this
+    simpa using this.trans hR
+  rw [abs_le] at hre him
+  have hc := Int.le_ceil (R / g.δ)
+  have key : ∀ j : ℤ, ∀ s : ℝ, -R ≤ s → s ≤ R → j * g.δ ≤ s → s ≤ (j + 1) * g.δ →
+      j ∈ Icc (-(⌈R / g.δ⌉ + 1)) (⌈R / g.δ⌉ + 1) := by
+    intro j s hs1 hs2 hj1 hj2
+    have u1 : (j : ℝ) ≤ R / g.δ := by rw [le_div_iff₀ hδ]; linarith
+    have u2 : -(R / g.δ) ≤ j + 1 := by
+      rw [← neg_div, div_le_iff₀ hδ]; linarith
+    constructor
+    · have : (-(⌈R / g.δ⌉ + 1) : ℝ) ≤ j := by linarith
+      exact_mod_cast this
+    · have : (j : ℝ) ≤ (⌈R / g.δ⌉ + 1 : ℤ) := by push_cast; linarith
+      exact_mod_cast this
+  exact ⟨key q.1 (z.re - g.o.re) (by linarith) (by linarith) (by linarith) (by linarith),
+    key q.2 (z.im - g.o.im) (by linarith) (by linarith) (by linarith) (by linarith)⟩
+
+/-- The squares meeting a bounded set form a finite set. -/
+theorem exists_region (hδ : 0 < g.δ) {K : Set ℂ} (hK : Bornology.IsBounded K) :
+    ∃ Q : Finset (ℤ × ℤ), ∀ q, q ∈ Q ↔ (g.square q ∩ K).Nonempty := by
+  classical
+  obtain ⟨R, hR⟩ := hK.subset_closedBall g.o
+  set N : ℤ := ⌈R / g.δ⌉ + 1
+  refine ⟨(Finset.Icc (-N) N ×ˢ Finset.Icc (-N) N).filter fun q => (g.square q ∩ K).Nonempty,
+    fun q => ?_⟩
+  simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, and_iff_right_iff_imp]
+  rintro ⟨z, hzq, hzK⟩
+  have := abs_le_of_mem_square hδ hzq (mem_closedBall.1 (hR hzK))
+  exact ⟨this.1, this.2⟩
+
+/-- The squares sharing at least a corner with a square of `Q`. -/
+def nbhd (Q : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) :=
+  (Q ×ˢ (Finset.Icc (-1 : ℤ) 1 ×ˢ Finset.Icc (-1 : ℤ) 1)).image fun p => p.1 + p.2
+
+theorem mem_nbhd {Q : Finset (ℤ × ℤ)} {q : ℤ × ℤ} :
+    q ∈ nbhd Q ↔ ∃ q₀ ∈ Q, |q.1 - q₀.1| ≤ 1 ∧ |q.2 - q₀.2| ≤ 1 := by
+  simp only [nbhd, Finset.mem_image, Finset.mem_product, Finset.mem_Icc]
+  constructor
+  · rintro ⟨⟨q₀, d⟩, ⟨hq₀, ⟨hd1, hd2⟩, hd3, hd4⟩, rfl⟩
+    dsimp only at hd1 hd2 hd3 hd4 ⊢
+    refine ⟨q₀, hq₀, ?_, ?_⟩ <;> simp only [Prod.fst_add, Prod.snd_add, add_sub_cancel_left] <;>
+      rw [abs_le] <;> constructor <;> omega
+  · rintro ⟨q₀, hq₀, h1, h2⟩
+    rw [abs_le] at h1 h2
+    refine ⟨⟨q₀, (q.1 - q₀.1, q.2 - q₀.2)⟩, ⟨hq₀, ⟨?_, ?_⟩, ?_, ?_⟩, ?_⟩ <;> dsimp only <;>
+      try omega
+    ext <;> simp
+
+theorem subset_nbhd (Q : Finset (ℤ × ℤ)) : Q ⊆ nbhd Q := fun q hq =>
+  mem_nbhd.2 ⟨q, hq, by simp, by simp⟩
+
+section region
+
+variable {K : Set ℂ} {Q : Finset (ℤ × ℤ)}
+
+theorem notMem_of_mem_square (hQ : ∀ q, q ∈ Q ↔ (g.square q ∩ K).Nonempty) {q : ℤ × ℤ}
+    (hq : q ∉ Q) {z : ℂ} (hz : z ∈ g.square q) : z ∉ K := fun hzK =>
+  hq ((hQ q).2 ⟨z, hz, hzK⟩)
+
+theorem exists_dist_le_of_mem_nbhd (hδ : 0 < g.δ) (hQ : ∀ q, q ∈ Q ↔ (g.square q ∩ K).Nonempty)
+    {q : ℤ × ℤ} (hq : q ∈ nbhd Q) {z : ℂ} (hz : z ∈ g.square q) :
+    ∃ p ∈ K, dist z p ≤ 4 * g.δ := by
+  obtain ⟨q₀, hq₀, h1, h2⟩ := mem_nbhd.1 hq
+  obtain ⟨p, hp, hpK⟩ := (hQ q₀).1 hq₀
+  refine ⟨p, hpK, dist_le_of_mem_square hδ hz hp ?_ ?_⟩
+  · rw [abs_sub_comm]; exact h1
+  · rw [abs_sub_comm]; exact h2
+
+/-- Boundary points of `Q` are not in `K` but close to `K`. -/
+theorem mem_bdrySet_region (hδ : 0 < g.δ) (hQ : ∀ q, q ∈ Q ↔ (g.square q ∩ K).Nonempty)
+    {z : ℂ} (hz : z ∈ g.bdrySet Q) : z ∉ K ∧ ∃ p ∈ K, dist z p ≤ 4 * g.δ := by
+  obtain ⟨q, hq, hzq, q', hq', hzq'⟩ := g.exists_of_mem_bdrySet hz
+  exact ⟨g.notMem_of_mem_square hQ hq' hzq',
+    g.exists_dist_le_of_mem_nbhd hδ hQ (subset_nbhd Q hq) hzq⟩
+
+/-- Boundary points of `nbhd Q` are not in `K` but close to `K`. -/
+theorem mem_bdrySet_nbhd (hδ : 0 < g.δ) (hQ : ∀ q, q ∈ Q ↔ (g.square q ∩ K).Nonempty)
+    {z : ℂ} (hz : z ∈ g.bdrySet (nbhd Q)) : z ∉ K ∧ ∃ p ∈ K, dist z p ≤ 4 * g.δ := by
+  obtain ⟨q, hq, hzq, q', hq', hzq'⟩ := g.exists_of_mem_bdrySet hz
+  exact ⟨g.notMem_of_mem_square hQ (fun h => hq' (subset_nbhd Q h)) hzq',
+    g.exists_dist_le_of_mem_nbhd hδ hQ hq hzq⟩
+
+/-- The squares of `Q` stay away from the boundary of `nbhd Q`. -/
+theorem notMem_bdrySet_nbhd (hδ : 0 < g.δ) {q : ℤ × ℤ} (hq : q ∈ Q) {z : ℂ}
+    (hz : z ∈ g.square q) : z ∉ g.bdrySet (nbhd Q) := by
+  intro h
+  obtain ⟨-, -, -, q', hq', hzq'⟩ := g.exists_of_mem_bdrySet h
+  exact hq' (mem_nbhd.2 ⟨q, hq, abs_sub_le_one_of_mem_square hδ hz hzq'⟩)
+
+end region
+
 end Grid
 
 end TransitiveOperators.Riesz
