@@ -155,4 +155,5 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: the path lemma of §6 is proved. **5/17 targets** (`spectra_funLp`,
   `closure_transitive_subset`, `closure_transitive_hilbert_tfae`,
   `closure_transitive_hilbert_eq`, `transitive_nowhereDense`) are proved with the standard
-  axioms only.
+  axioms only. The local preliminary Comparator run on these five is accepted by the con-ron,
+  NanoDa and Lean kernels (58993 declarations; 114 s; 5.5 GB peak memory).
