@@ -225,6 +225,35 @@ theorem bdry_smul_const [CompleteSpace E] (Q : Finset (ℤ × ℤ)) (f : ℂ →
   rw [bdry, bdry, ← edgeSum_smul_const]
   exact edgeSum_congr (fun q _ => integral_smul_const _ _) (fun q _ => integral_smul_const _ _)
 
+theorem bdry_const_smul (Q : Finset (ℤ × ℤ)) (c : ℂ) (f : ℂ → E) :
+    g.bdry Q (fun z => c • f z) = c • g.bdry Q f := by
+  have hmap := edgeSum_map (c • LinearMap.id : E →ₗ[ℂ] E) Q (g.hInt f) (g.vInt f)
+  simp only [LinearMap.smul_apply, LinearMap.id_coe, id_eq] at hmap
+  rw [bdry, bdry, ← hmap]
+  exact edgeSum_congr (fun q _ => integral_smul _ _) (fun q _ => integral_smul _ _)
+
+section mul
+
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
+
+theorem bdry_mul_left (b : A) {Q : Finset (ℤ × ℤ)} {f : ℂ → A}
+    (hf : ContinuousOn f (g.bdrySet Q)) : g.bdry Q (fun z => b * f z) = b * g.bdry Q f := by
+  simpa using g.bdry_clm (ContinuousLinearMap.mul ℂ A b) hf
+
+theorem bdry_mul_right (b : A) {Q : Finset (ℤ × ℤ)} {f : ℂ → A}
+    (hf : ContinuousOn f (g.bdrySet Q)) : g.bdry Q (fun z => f z * b) = g.bdry Q f * b := by
+  simpa using g.bdry_clm ((ContinuousLinearMap.mul ℂ A).flip b) hf
+
+/-- An element commuting with the values of `f` on the boundary commutes with its integral. -/
+theorem commute_bdry {b : A} {Q : Finset (ℤ × ℤ)} {f : ℂ → A}
+    (hf : ContinuousOn f (g.bdrySet Q)) (hc : ∀ z ∈ g.bdrySet Q, Commute b (f z)) :
+    Commute b (g.bdry Q f) := by
+  change b * g.bdry Q f = g.bdry Q f * b
+  rw [← g.bdry_mul_left b hf, ← g.bdry_mul_right b hf]
+  exact g.bdry_congr fun z hz => (hc z hz).eq
+
+end mul
+
 /-- The Cauchy integral over the boundary of `Q` is complex differentiable off the boundary. -/
 theorem differentiableAt_bdry_inv_sub_smul [CompleteSpace E] {Q : Finset (ℤ × ℤ)} {φ : ℂ → E}
     (hφ : ContinuousOn φ (g.bdrySet Q)) {c : ℂ} (hc : c ∉ g.bdrySet Q) :
