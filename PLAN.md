@@ -35,9 +35,9 @@ standard axioms.
   disconnection of the spectrum is an open condition.
 * [x] `Basic/Hilbert.lean`: every separable infinite-dimensional complex Hilbert space is
   isometric to $L^2[0,1]$ (countable infinite Hilbert bases; disjoint indicators in $L^2$).
-* [~] `Spectrum/Hilbert.lean`: transitivity and spectra transfer along isometries, which gives
+* [x] `Spectrum/Hilbert.lean`: transitivity and spectra transfer along isometries, which gives
   prescribed spectra and a transitive quasinilpotent on Hilbert space (the existence clause of
-  `closure_transitive_hilbert_eq`). Sorry-free; waits only for `Spectrum/FunLp.lean`.
+  `closure_transitive_hilbert_eq`).
 
 ### The tower framework (`Tower/`, `FunLp/Embedding.lean`)
 
@@ -67,8 +67,10 @@ standard axioms.
   applications of the binary operation), in the entrywise topology on matrices.
 * [x] `Matrix/Lemma2AOp.lean`: the matrix action `matOp` on finite $\ell^p$ spaces and the
   operator-norm form of Lemma 2A with linear lifts (error proportional to $\lVert P\rVert+\lVert Q\rVert$).
-* [~] `Path/PathLemma.lean`: the finite path lemma of §6 in its net form for compact connected
-  $K\ni0$ (approximate eigenvalues, polynomial bounds near $K$, resolvent bounds off $K$).
+* [x] `Path/PathLemma.lean` (with `LpBlock`, `Cauchy`, `ListModel`, `Model`, `Chain`): the
+  finite path lemma of §6 in its net form for compact connected $K\ni0$ (approximate
+  eigenvalues, polynomial bounds near $K$, resolvent bounds off $K$). Nilpotence by a
+  filtration argument for Kronecker sums, not from small norm.
 * [x] `Spectrum/Lemma7A.lean`: Lemma 7A (Taylor data with small values on $K$).
 
 ### Base constructions (§3–§5)
@@ -80,12 +82,11 @@ standard axioms.
   $K=\lbrace 0\rbrace$.
 * [x] `Spectrum/StepLemmas.lean`: one step of the recursion (uniform reachability of new targets
   by compactness, modified representatives from Lemma 7A, resolvents of nilpotents).
-* [~] `Spectrum/Construction.lean` (with `ModFamily`, `Middle`, `ConstructionStep`): the recursion
+* [x] `Spectrum/Construction.lean` (with `ModFamily`, `Middle`, `ConstructionStep`): the recursion
   producing a `SpecRecord` on a binary splitting tree; the order of choices is in the module
-  docstring. Sorry-free; waits only for the path lemma `exists_pathNilpotent`.
-* [~] `Spectrum/FunLp.lean`: `spectra_funLp` (affine normalization of $K$, necessity from
-  `Basic/Spectrum.lean`). Sorry-free; waits only for `exists_specRecord_funLp`
-  (`Spectrum/Construction.lean`).
+  docstring.
+* [x] `Spectrum/FunLp.lean`: `spectra_funLp` (affine normalization of $K$, necessity from
+  `Basic/Spectrum.lean`).
 * [ ] `SeqLp/`: six copies on $\ell^p$, $1<p<\infty$ (atomic completion, difference coordinates,
   interpolation lemma, uniform Lipschitz recursion).
 * [ ] `Endpoints/`: $c_0$ and $\ell^1$.
@@ -151,3 +152,7 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: local preliminary Comparator run (`scripts/verify-comparator.sh --preliminary`,
   sandbox off, so not a Palomar report) on the three proved targets: accepted by the con-ron,
   NanoDa and Lean kernels (53692 declarations; 113 s; 4.7 GB peak memory).
+* 2026-12-05: the path lemma of §6 is proved. **5/17 targets** (`spectra_funLp`,
+  `closure_transitive_subset`, `closure_transitive_hilbert_tfae`,
+  `closure_transitive_hilbert_eq`, `transitive_nowhereDense`) are proved with the standard
+  axioms only.
