@@ -148,3 +148,6 @@ hypotheses in `Challenge.lean`.
   dependency closure of `spectra_funLp` and `closure_transitive_hilbert_eq` is the path lemma
   `exists_pathNilpotent`. (`exists_modFamily` in `Spectrum/StepLemmas.lean` is not used: the
   recursion needs the constant chosen before the tolerance, `exists_modFamily_uniform`.)
+* 2026-12-05: local preliminary Comparator run (`scripts/verify-comparator.sh --preliminary`,
+  sandbox off, so not a Palomar report) on the three proved targets: accepted by the con-ron,
+  NanoDa and Lean kernels (53692 declarations; 113 s; 4.7 GB peak memory).
