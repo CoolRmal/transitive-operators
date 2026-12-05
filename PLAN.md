@@ -69,7 +69,8 @@ standard axioms.
 
 ### Base constructions (§3–§5)
 
-* [~] `Spectrum/Record.lean`: the record `SpecRecord p K` of what the §7 recursion delivers
+* [x] `Spectrum/Record.lean` (with `RecordDef`, `RecordAux`, `RecordTest`, `RecordLimit`,
+  `RecordCyclic`): the record `SpecRecord p K` of what the §7 recursion delivers
   (per-step lifts, introduced targets, resolvent and polynomial bounds) and the limit argument
   (spectrum and cyclicity) on any Banach space containing the tower densely. §3 is the case
   $K=\lbrace 0\rbrace$.
@@ -123,3 +124,6 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: the tower framework is complete: ordinary steps, step towers, coordinate
   embeddings, and the dense embedding of splitting trees in $L^p[0,1]$
   (`SplitTree.exists_towerEmbedding`), all with the standard axioms only.
+* 2026-12-05: the limit argument of §7 (`SpecRecord.exists_isTransitive_spectrum_eq`: a record
+  and a dense embedding of its tower give a transitive operator with spectrum `K`) is proved with
+  the standard axioms only.
