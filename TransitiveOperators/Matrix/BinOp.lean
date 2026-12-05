@@ -104,7 +104,8 @@ theorem ilv_add (X Y X' Y' : Matrix (Fin n) (Fin n) ℂ) :
 
 theorem fromBlocks_sub' {ι κ : Type*} (A A' : Matrix ι ι ℂ) (B B' : Matrix ι κ ℂ)
     (C C' : Matrix κ ι ℂ) (D D' : Matrix κ κ ℂ) :
-    fromBlocks A B C D - fromBlocks A' B' C' D' = fromBlocks (A - A') (B - B') (C - C') (D - D') := by
+    fromBlocks A B C D - fromBlocks A' B' C' D' =
+      fromBlocks (A - A') (B - B') (C - C') (D - D') := by
   ext (i | i) (j | j) <;> rfl
 
 theorem aeval_zero_of_coeff_zero {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ℂ[X]}
