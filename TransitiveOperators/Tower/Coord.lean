@@ -1,0 +1,61 @@
+module
+
+public import Mathlib
+
+/-!
+# Finite `ℓ^p` spaces with coordinates, and splitting coordinates into children
+
+`FinLp p ι` is the finite `ℓ^p` space on the coordinates `ι`. In the manuscript's function-space
+constructions every coordinate of a level has `k` *children* at the next level (`k = 2` at an
+ordinary step, `k = 1` at an intermediate step), given by an injection `ch : ι × Fin k ↪ ι'`;
+the remaining coordinates of the next level are new *roots*. The embedding
+`treeJ p ch x` gives every child of `i` the value `k^{-1/p} x i` and the other coordinates `0`;
+it is an isometry for `1 ≤ p < ∞` (`norm_treeJ`). For `k = 2` this is the manuscript's
+`J x = (a x, 0, a x)` with `a = 2^{-1/p}`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open scoped ENNReal
+
+namespace TransitiveOperators
+
+/-- The finite `ℓ^p` space `ℓ^p(ι)` of complex vectors indexed by `ι`. -/
+abbrev FinLp (p : ℝ≥0∞) (ι : Type*) : Type _ := PiLp p (fun _ : ι => ℂ)
+
+/-- Spreading a vector over `k` children: coordinate `ch (i, j)` gets `k^{-1/p} x i`, the other
+coordinates are `0`. -/
+def treeJ (p : ℝ≥0∞) {ι ι' : Type*} [Fintype ι] [DecidableEq ι'] {k : ℕ}
+    (ch : ι × Fin k ↪ ι') : FinLp p ι →ₗ[ℂ] FinLp p ι' where
+  toFun x := WithLp.toLp p fun i' => ∑ c : ι, ∑ j : Fin k,
+    if ch (c, j) = i' then (((k : ℝ) ^ (-(1 / p.toReal)) : ℝ) : ℂ) * x c else 0
+  map_add' x y := by
+    sorry
+  map_smul' r x := by
+    sorry
+
+theorem treeJ_apply_ch (p : ℝ≥0∞) {ι ι' : Type*} [Fintype ι] [DecidableEq ι'] {k : ℕ}
+    (ch : ι × Fin k ↪ ι') (x : FinLp p ι) (c : ι) (j : Fin k) :
+    treeJ p ch x (ch (c, j)) = (((k : ℝ) ^ (-(1 / p.toReal)) : ℝ) : ℂ) * x c := by
+  sorry
+
+theorem treeJ_apply_of_not_mem (p : ℝ≥0∞) {ι ι' : Type*} [Fintype ι] [DecidableEq ι'] {k : ℕ}
+    (ch : ι × Fin k ↪ ι') (x : FinLp p ι) {i' : ι'} (hi' : i' ∉ Set.range ch) :
+    treeJ p ch x i' = 0 := by
+  sorry
+
+theorem norm_treeJ (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤) {ι ι' : Type*} [Fintype ι]
+    [Fintype ι'] [DecidableEq ι'] {k : ℕ} (hk : 0 < k) (ch : ι × Fin k ↪ ι') (x : FinLp p ι) :
+    ‖treeJ p ch x‖ = ‖x‖ := by
+  sorry
+
+/-- `treeJ` as a linear isometry. -/
+def treeJIsometry (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤) {ι ι' : Type*} [Fintype ι]
+    [Fintype ι'] [DecidableEq ι'] {k : ℕ} (hk : 0 < k) (ch : ι × Fin k ↪ ι') :
+    FinLp p ι →ₗᵢ[ℂ] FinLp p ι' where
+  toLinearMap := treeJ p ch
+  norm_map' := norm_treeJ p hp hk ch
+
+end TransitiveOperators

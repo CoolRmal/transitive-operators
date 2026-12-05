@@ -23,48 +23,66 @@ standard axioms.
 
 ## Modules
 
-### Foundations (`TransitiveOperators/Basic/`)
+### Foundations
 
-* [ ] `Transitive.lean`: invariance of transitivity under similarity
-  (conjugation by a `ContinuousLinearEquiv`); on a complete space, $T$ is transitive iff every
-  nonzero vector is cyclic, i.e. $\lbrace p(T)x \rbrace$ is dense.
-* [ ] `Riesz.lean`: for a splitting of $\sigma(T)$ into two disjoint nonempty compact pieces, a
-  nontrivial idempotent commuting with $T$, built from boundary integrals of the resolvent over a
-  grid of squares (Mathlib has the rectangle Cauchy–Goursat theorem). Consequence: transitive
-  operators on nonzero complete spaces have connected spectrum.
-* [ ] `Hilbert.lean`: every separable infinite-dimensional complex Hilbert space is isometrically
-  isomorphic to $\ell^2$; transitivity, spectra and adjoint relations transfer along it.
-* [ ] `Limits.lean`: nested-ball limits of operator sequences and the polynomial continuity bound
-  $\lVert p(S)-p(T)\rVert \le \ell(p)\lVert S-T\rVert$ for $\lVert S\rVert,\lVert T\rVert\le 1$.
+* [x] `Basic/Transitive.lean`: cyclic subspaces; transitivity is invariant under similarity and
+  affine changes; transitive operators have injective, dense-range, non-closed-range `T - z`.
+* [x] `Basic/Spectrum.lean`: transitive operators have connected spectrum, and on
+  infinite-dimensional spaces connected essential spectrum equal to the spectrum (uses the Riesz
+  idempotent).
+* [~] `Riesz/`: for a disconnected spectrum, a nontrivial idempotent commuting with the operator,
+  from boundary integrals of the resolvent over a grid of squares (rectangle Cauchy–Goursat);
+  disconnection of the spectrum is an open condition.
+* [ ] Hilbert transfer: every separable infinite-dimensional complex Hilbert space is isometric
+  to $L^2[0,1]$; transitivity and spectra transfer along isometries.
 
-### Finite matrices (§2, §6)
+### The tower framework (`Tower/`, `FunLp/Embedding.lean`)
 
-* [ ] `Matrix/Cyclic.lean`: strictly lower triangular matrices with nonzero subdiagonal are
-  cyclic nilpotent; every polynomial in a cyclic operator is reached on the cyclic vector.
-* [ ] `Matrix/TwoList.lean`: the two-list operation of §2
-  ($S_0=\begin{pmatrix}A&\tau C^{-1}\\ \tau CA&-B\end{pmatrix}$, $Y=\operatorname{diag}(A,B)$)
-  and the lifting of $p\big((S_0+Y)/2\big)+q\big((S_0-Y)/2\big)$.
-* [ ] `Matrix/Path.lean`: the finite path lemma of §6, proved on functions on a product of
-  finite index types, nilpotence by induction on the number of indices.
+* [~] `Tower/Extend.lean`: `TowerEmbedding J X` (levels embedded isometrically, compatibly and
+  densely in a Banach space $X$); extension of compatible Lipschitz families and of compatible
+  bounded operator families, with the algebra of extensions (sums, products, polynomials,
+  inverses).
+* [~] `Tower/Step.lean`: ordinary steps $E'=E\oplus_p M\oplus_p E$ (`OrdStep`), the maps $J$,
+  $\operatorname{diag}(A,W,B)$, $DF$, the targets $F_{n,b}$ and sign vectors; `StepTower` with the
+  families `iterDiag` (reference operators) and `iterDmap` (iterated targets).
+* [~] `Tower/Cesaro.lean`: moments $\psi_K(c)$ of a simple random walk by recursion, and
+  $\psi_K(0)^{1/p}/K\to0$. **Deviation from the draft:** the draft proves $h_n\rightharpoonup0$ in
+  $L^p$ through $L^q$ duality; the formalization instead shows that Cesàro means of the $h_n$
+  tend to $0$ in norm, from the finite-level identity
+  $\lVert c\,J^Kb+\textstyle\sum h\rVert^p=\lVert b\rVert^p\psi_K(c)$, and concludes cyclicity
+  without Hahn–Banach (an average of points within $\epsilon$ of a subspace is within $\epsilon$).
+* [~] `Tower/Coord.lean`: finite $\ell^p$ spaces with coordinates; splitting coordinates into
+  children.
+* [~] `FunLp/Embedding.lean`: the levels of a splitting tree embed densely into $L^p[0,1]$ by
+  normalized indicators of root intervals and their equal parts (the only measure theory).
+
+### Finite matrices (§2, §6) and polynomials (§7)
+
+* [~] `Matrix/Lemma2A.lean`: Lemma 2A (two applications of the binary operation).
+* [ ] uniform operator-norm form of Lemma 2A on finite $\ell^p$ spaces (linear lifts).
+* [ ] the finite path lemma of §6 and its net consequence.
+* [~] `Spectrum/Lemma7A.lean`: Lemma 7A (Taylor data with small values on $K$).
 
 ### Base constructions (§3–§5)
 
-* [ ] `FunLp/`: four copies on $L^p[0,1]$, $1\le p<\infty$, via the root-interval (dyadic) model:
-  a quasinilpotent transitive operator. For $p=2$ this also covers Hilbert space.
+* [ ] `Spectrum/` record and construction for $L^p[0,1]$: the §7 construction with §3 as the case
+  $K=\lbrace 0\rbrace$; a record of what the recursion delivers (per-step lifts, introduced
+  targets, resolvent and polynomial bounds) and the limit argument (spectrum and cyclicity).
 * [ ] `SeqLp/`: six copies on $\ell^p$, $1<p<\infty$ (atomic completion, difference coordinates,
   interpolation lemma, uniform Lipschitz recursion).
 * [ ] `Endpoints/`: $c_0$ and $\ell^1$.
 
 ### Later sections
 
-* [ ] `Spectrum/` (§7): prescribed spectrum along chains of complex numbers.
+* [ ] `Spectrum/` (§7) on the sequence spaces.
 * [ ] `Inversion/` (§8): finite cyclic correction of inverse moments, the jet lemma, the two
   witnesses, the behaviour of $(T-z)^{-1}$ on both components of the resolvent set.
 * [ ] `Adjoint/` (§9): weighted difference coordinates and weak-star cyclicity.
 * [ ] `Hypercyclic/` (§10): the finite power lemma and power stages.
-* [ ] `Closure/` (§11): perturbation stability (connected spectrum, connected essential
-  spectrum, index zero), nowhere density, and the Hilbert characterisation from the two
-  hypotheses. Hilden's argument replaces Schauder's fixed point theorem where the draft uses it.
+* [x] `Closure/` (§11): the Calkin algebra (`CalkinAlgebra.lean`, `Calkin.lean`), semi-Fredholm
+  perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
+  point theorem), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete except for the
+  Riesz black box.
 * [ ] `Polynomial/` (§12): graded enlargements, the square problem, short stars, the graded
   intermediate step, prescribed prime divisors.
 
@@ -79,3 +97,7 @@ hypotheses in `Challenge.lean`.
 ## Progress log
 
 * 2026-12-05: project created; statements fixed in `Challenge.lean`; 0/17 targets proved.
+* 2026-12-05: basics, Calkin algebra, semi-Fredholm perturbation, Hilden's theorem; the three
+  §11 targets `closure_transitive_subset`, `closure_transitive_hilbert_tfae`,
+  `transitive_nowhereDense` are proved modulo the two Riesz lemmas. Skeletons of the tower
+  framework (`Tower/`, `FunLp/Embedding.lean`, `Spectrum/Lemma7A.lean`) added.
