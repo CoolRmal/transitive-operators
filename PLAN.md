@@ -106,10 +106,11 @@ standard axioms.
   `hasHypercyclicExponential_of_returns`), the recursion (`Hypercyclic/Construction.lean`) and
   the wiring of `hypercyclicExponential_funLp` are sorry-free. The `sorry`s in the closure of
   that target: one step `exists_powStepOut` (it uses the finite power lemma `exists_powerBlock`
-  and its leaves, `exists_intro_family`, `exists_lift_basis`), and `exists_gaussPoly_near`,
-  `expTail_mono`, `norm_exp_smul_sub_aeval_expPoly_le`, `spectrum_exp_smul_eq_one`. The step
-  needs no path lemma, but the power lemma needs its block model (`exists_segmentNilpotent`),
-  which the net form `exists_pathNilpotent` does not expose.
+  and its leaves, `exists_intro_family`, `exists_lift_basis`). The step needs no path lemma, but
+  the power lemma needs its block model (`exists_segmentNilpotent`), which the net form
+  `exists_pathNilpotent` does not expose. `Hypercyclic/Exp.lean` (Taylor tails,
+  $\sigma(e^{cq})=\lbrace 1\rbrace$ for quasinilpotent $q$) and `Hypercyclic/Orbit.lean` are
+  proved.
 * [x] `Closure/` (§11): the Calkin algebra (`CalkinAlgebra.lean`, `Calkin.lean`), semi-Fredholm
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
   point theorem), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete except for the
