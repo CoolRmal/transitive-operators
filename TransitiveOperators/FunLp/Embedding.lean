@@ -3,6 +3,7 @@ module
 public import TransitiveOperators.Statement
 public import TransitiveOperators.Tower.Extend
 public import TransitiveOperators.Tower.Coord
+public import TransitiveOperators.FunLp.Density
 
 /-!
 # The finite levels of a splitting tree sit densely in `L^p[0,1]`
@@ -18,7 +19,10 @@ their ranges is dense, because every root interval is split into ever finer equa
 (infinitely many steps have `k m ≥ 2`) and the root intervals exhaust `[0,1]`.
 
 `SplitTree` records the combinatorial data; `SplitTree.exists_towerEmbedding` is the statement.
-Measure theory enters the project only here.
+Measure theory enters the project only here. The intervals are built in
+`TransitiveOperators.FunLp.Intervals` (`TreeInterval.intv`), the level embeddings in
+`TransitiveOperators.FunLp.Levels` (`TreeInterval.levelEmb`) and their density in
+`TransitiveOperators.FunLp.Density` (`TreeInterval.dense_levelEmb`).
 -/
 
 @[expose] public section
@@ -60,8 +64,10 @@ def J (m : ℕ) : FinLp p (𝔗.ι m) →ₗᵢ[ℂ] FinLp p (𝔗.ι (m + 1)) :
 
 /-- The finite levels of a splitting tree embed compatibly, isometrically and densely into
 `L^p[0,1]`. -/
-theorem exists_towerEmbedding : Nonempty (TowerEmbedding (𝔗.J p hp) (FunLp p)) := by
-  sorry
+theorem exists_towerEmbedding : Nonempty (TowerEmbedding (𝔗.J p hp) (FunLp p)) :=
+  ⟨{ ι := TreeInterval.levelEmb 𝔗.ch p hp
+     ι_J := fun m x ↦ TreeInterval.levelEmb_treeJ 𝔗.ch p hp (𝔗.k_pos m) x
+     dense := TreeInterval.dense_levelEmb 𝔗.ch p 𝔗.nonempty 𝔗.k_pos 𝔗.roots 𝔗.splits hp }⟩
 
 end SplitTree
 
