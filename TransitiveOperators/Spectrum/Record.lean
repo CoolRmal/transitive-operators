@@ -3,6 +3,7 @@ module
 public import TransitiveOperators.Spectrum.RecordDef
 public import TransitiveOperators.Spectrum.RecordTest
 public import TransitiveOperators.Spectrum.RecordLimit
+public import TransitiveOperators.Spectrum.RecordCyclic
 
 /-!
 # What the construction of §7 delivers, and why it gives a transitive operator with spectrum `K`
@@ -61,7 +62,10 @@ give a transitive operator on `X` with spectrum `K`. -/
 theorem exists_isTransitive_spectrum_eq (hK : IsCompact K) (hK₀ : K.Nonempty) {X : Type*}
     [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (𝔈 : TowerEmbedding 𝔯.J X) :
     ∃ T : X →L[ℂ] X, IsTransitive T ∧ spectrum ℂ T = K := by
-  sorry
+  obtain ⟨R, hR⟩ := 𝔯.exists_ref 𝔈
+  obtain ⟨T, hT⟩ := 𝔯.exists_tendsto_R hR
+  exact ⟨T, 𝔯.isTransitive hR hT,
+    (𝔯.spectrum_subset hR hT hK hK₀).antisymm (𝔯.subset_spectrum hR hT)⟩
 
 end SpecRecord
 
