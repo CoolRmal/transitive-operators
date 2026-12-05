@@ -2,6 +2,7 @@ module
 
 public import TransitiveOperators.Statement
 public import TransitiveOperators.Closure.Main
+public import TransitiveOperators.Spectrum.Hilbert
 
 /-!
 # The main theorems
@@ -133,7 +134,18 @@ theorem closure_transitive_hilbert_eq (H : Type*) [NormedAddCommGroup H]
         {A | ∃ z : ℂ, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure (similarityOrbit Q)}) ∧
     closure {T : H →L[ℂ] H | IsTransitive T} =
       {A | ∃ z : ℂ, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure {N : H →L[ℂ] H | IsNilpotent N}} := by
-  sorry
+  obtain ⟨Q₀, hQ₀, hQ₀T⟩ := exists_transitive_quasinilpotent H hH
+  refine ⟨⟨Q₀, hQ₀, hQ₀T⟩, fun Q hQ hQT => Set.ext fun A => ?_, Set.ext fun A => ?_⟩
+  · have h := closure_transitive_hilbert_tfae_aux H hH hAFV hAH Q hQ hQT A
+    constructor
+    · intro hA
+      obtain ⟨z, hz⟩ := essentialSpectrum_nonempty hH A
+      have h13 := h.out 1 3
+      exact ⟨z, h13.mp hA z hz⟩
+    · rintro ⟨z, hz⟩
+      have h14 := h.out 1 4
+      exact h14.mpr ⟨z, closure_similarityOrbit_subset_closure_isNilpotent hH hAFV hQ hQT hz⟩
+  · exact (closure_transitive_hilbert_tfae_aux H hH hAFV hAH Q₀ hQ₀ hQ₀T A).out 1 4
 
 /-- Proposition C4: on every infinite-dimensional complex Banach space the transitive operators
 form a nowhere dense set of operators. -/
