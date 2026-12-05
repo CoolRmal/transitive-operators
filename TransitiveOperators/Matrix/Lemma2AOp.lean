@@ -62,6 +62,21 @@ theorem aeval_matOp (A : Matrix ι ι ℂ) (f : ℂ[X]) :
 theorem continuous_matOp : Continuous (matOp p : Matrix ι ι ℂ → FinLp p ι →L[ℂ] FinLp p ι) := by
   sorry
 
+theorem matOp_bijective :
+    Function.Bijective (matOp p : Matrix ι ι ℂ → FinLp p ι →L[ℂ] FinLp p ι) := by
+  sorry
+
+/-- Reindexing a matrix conjugates its action by the coordinate permutation. -/
+theorem matOp_reindex {κ : Type*} [Fintype κ] [DecidableEq κ] (e : ι ≃ κ) (A : Matrix ι ι ℂ)
+    (x : FinLp p κ) :
+    matOp p (Matrix.reindex e e A) x = LinearIsometryEquiv.piLpCongrLeft p ℂ ℂ e
+      (matOp p A ((LinearIsometryEquiv.piLpCongrLeft p ℂ ℂ e).symm x)) := by
+  sorry
+
+theorem norm_matOp_reindex {κ : Type*} [Fintype κ] [DecidableEq κ] (e : ι ≃ κ)
+    (A : Matrix ι ι ℂ) : ‖matOp p (Matrix.reindex e e A)‖ = ‖matOp p A‖ := by
+  sorry
+
 end matOp
 
 /-- **Lemma 2A**, operator-norm form with linear lifts. -/
