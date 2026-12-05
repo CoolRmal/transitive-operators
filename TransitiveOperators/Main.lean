@@ -33,8 +33,8 @@ theorem spectra_seqLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
 /-- On `L^p[0,1]`, `1 ≤ p < ∞`, the spectra of transitive operators are exactly the nonempty
 compact connected sets. -/
 theorem spectra_funLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
-    SpectraOfTransitiveAreContinua (FunLp p) := by
-  sorry
+    SpectraOfTransitiveAreContinua (FunLp p) :=
+  spectraOfTransitiveAreContinua_funLp p hp
 
 /-! ### Transitivity under inversion (§8) -/
 

@@ -33,10 +33,11 @@ standard axioms.
 * [x] `Riesz/`: for a disconnected spectrum, a nontrivial idempotent commuting with the operator,
   from boundary integrals of the resolvent over a grid of squares (rectangle Cauchy–Goursat);
   disconnection of the spectrum is an open condition.
-* [~] `Basic/Hilbert.lean`, `Spectrum/Hilbert.lean`: every separable infinite-dimensional complex
-  Hilbert space is isometric to $L^2[0,1]$; transitivity and spectra transfer along isometries,
-  which gives prescribed spectra and a transitive quasinilpotent on Hilbert space (the existence
-  clause of `closure_transitive_hilbert_eq`).
+* [x] `Basic/Hilbert.lean`: every separable infinite-dimensional complex Hilbert space is
+  isometric to $L^2[0,1]$ (countable infinite Hilbert bases; disjoint indicators in $L^2$).
+* [~] `Spectrum/Hilbert.lean`: transitivity and spectra transfer along isometries, which gives
+  prescribed spectra and a transitive quasinilpotent on Hilbert space (the existence clause of
+  `closure_transitive_hilbert_eq`). Sorry-free; waits only for `Spectrum/FunLp.lean`.
 
 ### The tower framework (`Tower/`, `FunLp/Embedding.lean`)
 
@@ -132,3 +133,7 @@ hypotheses in `Challenge.lean`.
   the standard axioms only.
 * 2026-12-05: Lemma 2A (`Matrix/Lemma2A.lean`: cyclic nilpotents, the binary operation, block
   embeddings and the four-list coordinate changes) is proved with the standard axioms only.
+* 2026-12-05: separable infinite-dimensional Hilbert spaces are isometric to $L^2[0,1]$;
+  `closure_transitive_hilbert_eq` and `spectra_funLp` are now reduced to
+  `spectraOfTransitiveAreContinua_funLp` (`Spectrum/FunLp.lean`), the only remaining `sorry`
+  in their dependency closure.
