@@ -138,17 +138,11 @@ theorem tri_sub (u u' : E) (c c' : M) (v v' : E) :
 theorem tri_zero : S.tri 0 0 0 = 0 := by
   simp [tri]
 
-theorem fst_add (z z' : E') : S.fst (z + z') = S.fst z + S.fst z' := by
-  simp [fst]
-
 theorem fst_sub (z z' : E') : S.fst (z - z') = S.fst z - S.fst z' := by
   simp [fst]
 
 theorem fst_smul (r : ℂ) (z : E') : S.fst (r • z) = r • S.fst z := by
   simp [fst]
-
-theorem mid_sub (z z' : E') : S.mid (z - z') = S.mid z - S.mid z' := by
-  simp [mid]
 
 theorem lst_sub (z z' : E') : S.lst (z - z') = S.lst z - S.lst z' := by
   simp [lst]

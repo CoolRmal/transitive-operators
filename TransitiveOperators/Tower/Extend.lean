@@ -45,6 +45,16 @@ def Jpow (J : ∀ m, E m →ₗᵢ[ℂ] E (m + 1)) (N : ℕ) : ∀ K : ℕ, E N 
 def IsCompat (J : ∀ m, E m →ₗᵢ[ℂ] E (m + 1)) (N : ℕ) (G : ∀ m, E m → E m) : Prop :=
   ∀ m, N ≤ m → ∀ x, G (m + 1) (J m x) = J m (G m x)
 
+/-- Compatibility iterates along `Jpow`. -/
+theorem IsCompat.apply_Jpow {J : ∀ m, E m →ₗᵢ[ℂ] E (m + 1)} {N : ℕ} {G : ∀ m, E m → E m}
+    (hG : IsCompat J N G) {m : ℕ} (hm : N ≤ m) (K : ℕ) (x : E m) :
+    G (m + K) (Jpow J m K x) = Jpow J m K (G m x) := by
+  induction K with
+  | zero => rfl
+  | succ K ih =>
+    change G (m + K + 1) (J (m + K) (Jpow J m K x)) = J (m + K) (Jpow J m K (G m x))
+    rw [hG (m + K) (hm.trans (Nat.le_add_right m K)), ih]
+
 /-- An embedding of the tower `(E, J)` into `X` with dense union of the levels. -/
 structure TowerEmbedding (J : ∀ m, E m →ₗᵢ[ℂ] E (m + 1)) (X : Type*) [NormedAddCommGroup X]
     [NormedSpace ℂ X] where
@@ -117,16 +127,6 @@ theorem eq_of_forall_ι {N : ℕ} {F G : X → X} (hF : Continuous F) (hG : Cont
 theorem Extends.unique {N : ℕ} {G : ∀ m, E m → E m} {F₁ F₂ : X → X} (h₁ : 𝔈.Extends N G F₁)
     (h₂ : 𝔈.Extends N G F₂) (hF₁ : Continuous F₁) (hF₂ : Continuous F₂) : F₁ = F₂ :=
   𝔈.eq_of_forall_ι hF₁ hF₂ fun m hm x => (h₁ m hm x).trans (h₂ m hm x).symm
-
-/-- Compatibility iterates along `Jpow`. -/
-theorem _root_.TransitiveOperators.IsCompat.apply_Jpow {N : ℕ} {G : ∀ m, E m → E m}
-    (hG : IsCompat J N G) {m : ℕ} (hm : N ≤ m) (K : ℕ) (x : E m) :
-    G (m + K) (Jpow J m K x) = Jpow J m K (G m x) := by
-  induction K with
-  | zero => rfl
-  | succ K ih =>
-    change G (m + K + 1) (J (m + K) (Jpow J m K x)) = J (m + K) (Jpow J m K (G m x))
-    rw [hG (m + K) (hm.trans (Nat.le_add_right m K)), ih]
 
 /-- The value of an extension at a point of the levels does not depend on the chosen level. -/
 theorem ι_apply_eq_of_ι_eq {N : ℕ} {G : ∀ m, E m → E m} (hG : IsCompat J N G) {m m' : ℕ}
