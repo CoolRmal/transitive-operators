@@ -64,22 +64,10 @@ variable {p : ℝ≥0∞} {E M E' : Type*} [NormedAddCommGroup E] [NormedSpace �
 proofs do not use it. -/
 set_option linter.unusedSectionVars false
 
-/- `toReal_pos` and `scale_rpow` do not mention `S`, so `S` is not among their hypotheses: as
-stated they claim `0 < p.toReal` and `scale p ^ p.toReal = 1 / 2` for every `p`, which fail for
-`p = 0` and `p = ∞`. They need `include S in`. The proofs below use `toReal_pos'` and
-`scale_rpow'`, which take the step as an argument. -/
-
-/-- The norm identity forces `0 < p < ∞`. -/
-theorem toReal_pos : 0 < p.toReal := by
-  sorry
-
-theorem scale_rpow : scale p ^ p.toReal = 1 / 2 := by
-  sorry
-
 omit [FiniteDimensional ℂ E] [FiniteDimensional ℂ M] [FiniteDimensional ℂ E'] in
 include S in
-/-- The norm identity forces `0 < p.toReal`: the form of `toReal_pos` that uses the step. -/
-theorem toReal_pos' : 0 < p.toReal := by
+/-- The norm identity forces `0 < p.toReal`, i.e. `0 < p < ∞`. -/
+theorem toReal_pos : 0 < p.toReal := by
   have h := S.norm_rpow 0
   simp only [map_zero, Prod.fst_zero, Prod.snd_zero, norm_zero] at h
   refine ENNReal.toReal_nonneg.lt_of_ne fun hp => ?_
@@ -88,10 +76,10 @@ theorem toReal_pos' : 0 < p.toReal := by
 
 omit [FiniteDimensional ℂ E] [FiniteDimensional ℂ M] [FiniteDimensional ℂ E'] in
 include S in
-/-- `a ^ p = 1 / 2` for `a = scale p`: the form of `scale_rpow` that uses the step. -/
-theorem scale_rpow' : scale p ^ p.toReal = 1 / 2 := by
+/-- `a ^ p = 1 / 2` for `a = scale p`. -/
+theorem scale_rpow : scale p ^ p.toReal = 1 / 2 := by
   rw [scale, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2), neg_mul,
-    one_div_mul_cancel S.toReal_pos'.ne', Real.rpow_neg_one, one_div]
+    one_div_mul_cancel S.toReal_pos.ne', Real.rpow_neg_one, one_div]
 
 theorem scale_pos : 0 < scale p := Real.rpow_pos_of_pos two_pos _
 
@@ -159,19 +147,19 @@ theorem norm_tri_rpow (u : E) (c : M) (v : E) :
   simpa only [fst_tri, mid_tri, lst_tri] using S.norm_rpow_eq (S.tri u c v)
 
 theorem norm_fst_le (z : E') : ‖S.fst z‖ ≤ ‖z‖ := by
-  rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (norm_nonneg _) S.toReal_pos', S.norm_rpow_eq z]
+  rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (norm_nonneg _) S.toReal_pos, S.norm_rpow_eq z]
   have := Real.rpow_nonneg (norm_nonneg (S.mid z)) p.toReal
   have := Real.rpow_nonneg (norm_nonneg (S.lst z)) p.toReal
   linarith
 
 theorem norm_mid_le (z : E') : ‖S.mid z‖ ≤ ‖z‖ := by
-  rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (norm_nonneg _) S.toReal_pos', S.norm_rpow_eq z]
+  rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (norm_nonneg _) S.toReal_pos, S.norm_rpow_eq z]
   have := Real.rpow_nonneg (norm_nonneg (S.fst z)) p.toReal
   have := Real.rpow_nonneg (norm_nonneg (S.lst z)) p.toReal
   linarith
 
 theorem norm_lst_le (z : E') : ‖S.lst z‖ ≤ ‖z‖ := by
-  rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (norm_nonneg _) S.toReal_pos', S.norm_rpow_eq z]
+  rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (norm_nonneg _) S.toReal_pos, S.norm_rpow_eq z]
   have := Real.rpow_nonneg (norm_nonneg (S.fst z)) p.toReal
   have := Real.rpow_nonneg (norm_nonneg (S.mid z)) p.toReal
   linarith
@@ -180,7 +168,7 @@ theorem norm_lst_le (z : E') : ‖S.lst z‖ ≤ ‖z‖ := by
 theorem norm_tri_le {K : ℝ} (hK : 0 ≤ K) (z : E') {u : E} {c : M} {v : E}
     (hu : ‖u‖ ≤ K * ‖S.fst z‖) (hc : ‖c‖ ≤ K * ‖S.mid z‖) (hv : ‖v‖ ≤ K * ‖S.lst z‖) :
     ‖S.tri u c v‖ ≤ K * ‖z‖ := by
-  have ht := S.toReal_pos'
+  have ht := S.toReal_pos
   rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (mul_nonneg hK (norm_nonneg _)) ht,
     S.norm_tri_rpow, Real.mul_rpow hK (norm_nonneg _), S.norm_rpow_eq z]
   have h1 := Real.rpow_le_rpow (norm_nonneg u) hu ht.le
@@ -190,7 +178,7 @@ theorem norm_tri_le {K : ℝ} (hK : 0 ≤ K) (z : E') {u : E} {c : M} {v : E}
   linarith
 
 theorem norm_tri_zero_zero (v : E) : ‖S.tri 0 0 v‖ = ‖v‖ := by
-  have ht := S.toReal_pos'
+  have ht := S.toReal_pos
   rw [← Real.rpow_left_inj (norm_nonneg _) (norm_nonneg _) ht.ne', S.norm_tri_rpow, norm_zero,
     norm_zero, Real.zero_rpow ht.ne', zero_add, zero_add]
 
@@ -198,7 +186,7 @@ theorem norm_tri_zero_zero (v : E) : ‖S.tri 0 0 v‖ = ‖v‖ := by
 def midVec (c : M) : E' := S.tri 0 c 0
 
 theorem norm_midVec (c : M) : ‖S.midVec c‖ = ‖c‖ := by
-  have ht := S.toReal_pos'
+  have ht := S.toReal_pos
   rw [← Real.rpow_left_inj (norm_nonneg _) (norm_nonneg _) ht.ne', midVec, S.norm_tri_rpow,
     norm_zero, Real.zero_rpow ht.ne', zero_add, add_zero]
 
@@ -206,10 +194,10 @@ omit [FiniteDimensional ℂ E] [FiniteDimensional ℂ M] [FiniteDimensional ℂ 
 /-- The vectors `(a x, 0, a x)`, `a = 2^{-1/p}`, have the norm of `x`. -/
 theorem norm_tri_scale_smul (x : E) :
     ‖S.tri ((scale p : ℂ) • x) 0 ((scale p : ℂ) • x)‖ = ‖x‖ := by
-  have ht := S.toReal_pos'
+  have ht := S.toReal_pos
   have h := S.norm_rpow (S.tri ((scale p : ℂ) • x) 0 ((scale p : ℂ) • x))
   simp only [tri, LinearEquiv.apply_symm_apply, norm_zero, Real.zero_rpow ht.ne', add_zero,
-    norm_scale_smul, Real.mul_rpow scale_pos.le (norm_nonneg x), S.scale_rpow'] at h
+    norm_scale_smul, Real.mul_rpow scale_pos.le (norm_nonneg x), S.scale_rpow] at h
   simp only [tri]
   rw [← Real.rpow_left_inj (norm_nonneg _) (norm_nonneg _) ht.ne', h]
   ring
@@ -389,7 +377,7 @@ theorem target_J (b y : E) : S.target b (S.J y) = (‖y‖ : ℂ) • (S.J b + S
 theorem norm_smul_J_add_J_add_sgn (c : ℝ) (x s : E) :
     ‖(c : ℂ) • S.J x + (S.J s + S.sgn x)‖ ^ p.toReal =
       (‖((c - 1 : ℝ) : ℂ) • x + s‖ ^ p.toReal + ‖((c + 1 : ℝ) : ℂ) • x + s‖ ^ p.toReal) / 2 := by
-  have ht := S.toReal_pos'
+  have ht := S.toReal_pos
   have hv : (c : ℂ) • S.J x + (S.J s + S.sgn x) =
       S.tri ((scale p : ℂ) • (((c - 1 : ℝ) : ℂ) • x + s)) 0
         ((scale p : ℂ) • (((c + 1 : ℝ) : ℂ) • x + s)) := by
@@ -402,7 +390,7 @@ theorem norm_smul_J_add_J_add_sgn (c : ℝ) (x s : E) :
       module
   rw [hv, norm_tri_rpow, norm_zero, Real.zero_rpow ht.ne', add_zero, norm_scale_smul,
     norm_scale_smul, Real.mul_rpow scale_pos.le (norm_nonneg _),
-    Real.mul_rpow scale_pos.le (norm_nonneg _), S.scale_rpow']
+    Real.mul_rpow scale_pos.le (norm_nonneg _), S.scale_rpow]
   ring
 
 /-- One step of the propagation of a test: if `P u ≈ G u` and `Q v ≈ G v` with relative error

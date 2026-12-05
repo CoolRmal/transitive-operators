@@ -30,8 +30,6 @@ standard axioms.
 * [x] `Basic/Spectrum.lean`: transitive operators have connected spectrum, and on
   infinite-dimensional spaces connected essential spectrum equal to the spectrum (uses the Riesz
   idempotent).
-* [x] `Tower/Cesaro.lean`, `Spectrum/Lemma7A.lean`, `Basic/PolyLip.lean`, `Tower/Extend.lean`
-  (see below) are proved.
 * [x] `Riesz/`: for a disconnected spectrum, a nontrivial idempotent commuting with the operator,
   from boundary integrals of the resolvent over a grid of squares (rectangle Cauchy–Goursat);
   disconnection of the spectrum is an open condition.
@@ -44,7 +42,7 @@ standard axioms.
   densely in a Banach space $X$); extension of compatible Lipschitz families and of compatible
   bounded operator families, with the algebra of extensions (sums, products, polynomials,
   inverses).
-* [~] `Tower/Step.lean`: ordinary steps $E'=E\oplus_p M\oplus_p E$ (`OrdStep`), the maps $J$,
+* [x] `Tower/Step.lean`: ordinary steps $E'=E\oplus_p M\oplus_p E$ (`OrdStep`), the maps $J$,
   $\operatorname{diag}(A,W,B)$, $DF$, the targets $F_{n,b}$ and sign vectors; `StepTower` with the
   families `iterDiag` (reference operators) and `iterDmap` (iterated targets).
 * [x] `Tower/Cesaro.lean`: moments $\psi_K(c)$ of a simple random walk by recursion, and
@@ -53,9 +51,9 @@ standard axioms.
   tend to $0$ in norm, from the finite-level identity
   $\lVert c\,J^Kb+\textstyle\sum h\rVert^p=\lVert b\rVert^p\psi_K(c)$, and concludes cyclicity
   without Hahn–Banach (an average of points within $\epsilon$ of a subspace is within $\epsilon$).
-* [~] `Tower/Coord.lean`: finite $\ell^p$ spaces with coordinates; splitting coordinates into
+* [x] `Tower/Coord.lean`: finite $\ell^p$ spaces with coordinates; splitting coordinates into
   children.
-* [~] `FunLp/Embedding.lean`: the levels of a splitting tree embed densely into $L^p[0,1]$ by
+* [x] `FunLp/Embedding.lean` (with `FunLp/Indicators`, `Intervals`, `Levels`, `Density`): the levels of a splitting tree embed densely into $L^p[0,1]$ by
   normalized indicators of root intervals and their equal parts (the only measure theory).
 * [~] `Tower/CoordStep.lean`: ordinary steps in coordinates (`coordStep`) and binary splitting
   trees (`BinTree`), which are at once step towers and splitting trees with the same embeddings.
@@ -122,3 +120,6 @@ hypotheses in `Challenge.lean`.
   compactness), the polynomial Lipschitz bound and the extension theorems of `Tower/Extend.lean`
   proved. Skeletons for the operator-norm Lemma 2A, the path lemma, coordinate steps, the step
   lemmas, the §7 recursion and `spectra_funLp` added.
+* 2026-12-05: the tower framework is complete: ordinary steps, step towers, coordinate
+  embeddings, and the dense embedding of splitting trees in $L^p[0,1]$
+  (`SplitTree.exists_towerEmbedding`), all with the standard axioms only.
