@@ -15,6 +15,23 @@ Proof of Proposition C1(2) of the manuscript. Let `L` have closed range.
   near `L` has a nonzero kernel. (With a complement `N` of `ran L`, the map `(x, n) ↦ L x + n`
   is onto, so its perturbations stay onto; an onto perturbation of a map whose kernel contains a
   subspace of dimension `k` has a kernel of dimension at least `k`.)
+
+## Implementation notes
+
+In `eventually_isClosed_range_ne_top` the subspace `E` is replaced by `ℂ^(k+1)` mapped to lifts
+`e₀, …, e_k` of independent vectors of `Y ⧸ L.range`: the map `(u, c) ↦ L u + ∑ cᵢ eᵢ` on
+`M × ℂ^(k+1)` is injective with closed range, hence bounded below by the open mapping theorem.
+For `R` near `L` the map `(u, c) ↦ R u + ∑ cᵢ eᵢ` is still bounded below; so `R` is bounded
+below on `M`, `R M` is closed, and `R.range = R M + R (ker L)` is closed. If `R` were onto, then
+`Y ⧸ R M` would have dimension at most `k` (it is spanned by the image of `ker L`) and at least
+`k + 1` (it contains the independent classes of the `eᵢ`).
+
+In `eventually_ker_ne_bot`, with `d = dim (Y ⧸ L.range)`, choose `d + 1` independent vectors
+`f_j ∈ ker L`, a closed complement `G` of their span, and lifts `nᵢ` of a basis of `Y ⧸ L.range`.
+The map `(g, c) ↦ L g + ∑ cᵢ nᵢ` on `G × ℂ^d` is onto, so by the open mapping theorem and an
+iteration (`surjective_of_norm_sub_mul_le`) the same holds for `R` near `L`. Writing
+`R f_j = R g_j + ∑ c_{j,i} nᵢ`, a nontrivial relation `∑ a_j c_j = 0` among the `d + 1` vectors
+`c_j ∈ ℂ^d` gives the nonzero kernel vector `∑ a_j (f_j - g_j)` of `R`.
 -/
 
 @[expose] public section
@@ -110,7 +127,7 @@ theorem eventually_isClosed_range_ne_top {L : X →L[ℂ] Y} (hL : IsClosed (L.r
     (hker : FiniteDimensional ℂ (LinearMap.ker (L : X →ₗ[ℂ] Y)))
     (hlt : Module.rank ℂ (LinearMap.ker (L : X →ₗ[ℂ] Y)) < Module.rank ℂ (Y ⧸ L.range)) :
     ∀ᶠ R : X →L[ℂ] Y in 𝓝 L, IsClosed (R.range : Set Y) ∧ R.range ≠ ⊤ := by
-  set N : Submodule ℂ X := LinearMap.ker (L : X →ₗ[ℂ] Y) with hNdef
+  set N : Submodule ℂ X := LinearMap.ker (L : X →ₗ[ℂ] Y)
   set k := Module.finrank ℂ N
   have hrankN : Module.rank ℂ N = k := (Module.finrank_eq_rank ℂ N).symm
   -- `k + 1` independent vectors in the cokernel, lifted to `Y`
@@ -213,7 +230,7 @@ theorem eventually_isClosed_range_ne_top {L : X →L[ℂ] Y} (hL : IsClosed (L.r
   refine ⟨LinearMap.isClosed_range_of_isClosed_map_of_finiteDimensional_quotient hclosedM, ?_⟩
   -- dimension count: `Y / R M` contains a copy of `ℂ^(k+1)` and is spanned by `R N`
   intro htop
-  set P : Submodule ℂ Y := M.map (R : X →ₗ[ℂ] Y) with hP
+  set P : Submodule ℂ Y := M.map (R : X →ₗ[ℂ] Y)
   have h1 : Cardinal.lift.{u} (Module.rank ℂ (Fin (k + 1) → ℂ)) ≤
       Cardinal.lift.{0} (Module.rank ℂ (Y ⧸ P)) := by
     refine LinearMap.lift_rank_le_of_injective (P.mkQ ∘ₗ (E : (Fin (k + 1) → ℂ) →ₗ[ℂ] Y)) ?_

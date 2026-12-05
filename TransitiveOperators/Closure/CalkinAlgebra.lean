@@ -9,7 +9,12 @@ For a complex Banach space `X`, the compact operators form a closed two-sided id
 `compactIdeal X` of `X →L[ℂ] X`. The quotient `CalkinAlgebra X` is a complex Banach algebra: the
 quotient norm is submultiplicative, and the quotient of a Banach space by a closed subspace is
 complete. Mathlib provides the quotient ring by a two-sided ideal and the quotient normed space;
-here they are combined into `NormedRing` and `NormedAlgebra` instances.
+here they are combined into `NormedRing` and `NormedAlgebra` instances. Completeness of
+`CalkinAlgebra X` is then found by instance search (`Submodule.Quotient.completeSpace`).
+
+Main results: `isUnit_calkinMk_iff` (units of the Calkin algebra are the images of the operators
+invertible modulo the compact operators) and `nontrivial_calkinAlgebra` (the Calkin algebra of an
+infinite-dimensional space is nonzero).
 -/
 
 @[expose] public section
@@ -59,6 +64,7 @@ theorem calkinMk_surjective : Function.Surjective (calkinMk : (X →L[ℂ] X) �
 theorem norm_calkinMk_le (f : X →L[ℂ] X) : ‖calkinMk f‖ ≤ ‖f‖ :=
   Submodule.Quotient.norm_mk_le _ f
 
+/-- The quotient norm on the Calkin algebra is submultiplicative. -/
 theorem norm_mul_le_calkin (x y : CalkinAlgebra X) : ‖x * y‖ ≤ ‖x‖ * ‖y‖ := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
   have := ((nhds_basis_ball.prod_nhds nhds_basis_ball).tendsto_iff nhds_basis_ball).mp
@@ -87,8 +93,6 @@ variable [CompleteSpace X]
 
 instance normedRing : NormedRing (CalkinAlgebra X) :=
   { seminormedRing, Submodule.Quotient.normedAddCommGroup (compactIdeal X) with }
-
-example : CompleteSpace (CalkinAlgebra X) := inferInstance
 
 omit [CompleteSpace X] in
 theorem continuous_calkinMk : Continuous (calkinMk : (X →L[ℂ] X) → CalkinAlgebra X) :=

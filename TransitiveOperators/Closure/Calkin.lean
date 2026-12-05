@@ -13,6 +13,12 @@ complex Banach algebra, `essentialSpectrum A` is identified with the spectrum of
 `A`, and the facts used in Section 11 of the manuscript follow from general Banach algebra theory:
 the essential spectrum is compact, it is nonempty when `X` is infinite-dimensional, and a
 disconnection of it survives small perturbations of `A`.
+
+The last result, `isClosed_range_of_not_mem_essentialSpectrum`, is analytic. If `B (A - z) = 1 + K`
+with `K` compact, then `ker (1 + K)` is finite-dimensional (the identity is compact on it), and
+`1 + K` is bounded below on a closed complement `M` of `ker (1 + K)` by a compactness argument.
+Hence `A - z` is bounded below on `M`, its image of `M` is closed, and since `M` has finite
+codimension the whole range is closed.
 -/
 
 @[expose] public section
@@ -113,7 +119,7 @@ theorem exists_norm_le_mul_norm_add_of_isCompactOperator {K : X →L[ℂ] X}
 /-- An operator with a left inverse modulo the compact operators has closed range. -/
 theorem isClosed_range_of_isCompactOperator_mul_sub_one {T B : X →L[ℂ] X}
     (h : IsCompactOperator (B * T - 1 : X →L[ℂ] X)) : IsClosed (T.range : Set X) := by
-  set K : X →L[ℂ] X := B * T - 1 with hKdef
+  set K : X →L[ℂ] X := B * T - 1
   have hBT : ∀ x, B (T x) = x + K x := fun x => by simp [K]
   set N : Submodule ℂ X := LinearMap.ker ((K + 1 : X →L[ℂ] X) : X →ₗ[ℂ] X) with hNdef
   have hmemN : ∀ x, x ∈ N ↔ x + K x = 0 := fun x => by
@@ -133,7 +139,7 @@ theorem isClosed_range_of_isCompactOperator_mul_sub_one {T B : X →L[ℂ] X}
       have := (hmemN x).mp x.2
       simp only [id, Pi.neg_apply, Submodule.coe_neg, LinearMap.coe_restrict_apply,
         ContinuousLinearMap.coe_coe]
-      exact (eq_neg_of_add_eq_zero_right this).symm ▸ (neg_neg _).symm
+      exact eq_neg_of_add_eq_zero_left this
     rw [this]
     exact hres.neg
   obtain ⟨M, hMclosed, hNM⟩ :=
