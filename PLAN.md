@@ -33,8 +33,10 @@ standard axioms.
 * [x] `Riesz/`: for a disconnected spectrum, a nontrivial idempotent commuting with the operator,
   from boundary integrals of the resolvent over a grid of squares (rectangle Cauchy–Goursat);
   disconnection of the spectrum is an open condition.
-* [ ] Hilbert transfer: every separable infinite-dimensional complex Hilbert space is isometric
-  to $L^2[0,1]$; transitivity and spectra transfer along isometries.
+* [~] `Basic/Hilbert.lean`, `Spectrum/Hilbert.lean`: every separable infinite-dimensional complex
+  Hilbert space is isometric to $L^2[0,1]$; transitivity and spectra transfer along isometries,
+  which gives prescribed spectra and a transitive quasinilpotent on Hilbert space (the existence
+  clause of `closure_transitive_hilbert_eq`).
 
 ### The tower framework (`Tower/`, `FunLp/Embedding.lean`)
 
