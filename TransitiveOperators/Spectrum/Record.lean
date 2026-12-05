@@ -124,8 +124,8 @@ theorem test (n m : ℕ) (hnm : n < m) (b : 𝔯.E n) (hb : ‖b‖ = 1) (z : �
 
 /-- **The limit argument.** A record and a dense embedding of its tower in a Banach space `X`
 give a transitive operator on `X` with spectrum `K`. -/
-theorem exists_isTransitive_spectrum_eq (hK : IsCompact K) {X : Type*} [NormedAddCommGroup X]
-    [NormedSpace ℂ X] [CompleteSpace X] (𝔈 : TowerEmbedding 𝔯.J X) :
+theorem exists_isTransitive_spectrum_eq (hK : IsCompact K) (hK₀ : K.Nonempty) {X : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (𝔈 : TowerEmbedding 𝔯.J X) :
     ∃ T : X →L[ℂ] X, IsTransitive T ∧ spectrum ℂ T = K := by
   sorry
 
