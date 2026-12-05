@@ -3,6 +3,7 @@ module
 public import TransitiveOperators.Statement
 public import TransitiveOperators.Closure.Main
 public import TransitiveOperators.Spectrum.Hilbert
+public import TransitiveOperators.Hypercyclic.FunLp
 
 /-!
 # The main theorems
@@ -88,8 +89,8 @@ theorem hypercyclicExponential_seqLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ 
 /-- On `L^p[0,1]`, `1 ≤ p < ∞`, some transitive quasinilpotent `Q` makes every nonzero orbit of
 `exp (i Q)` dense. -/
 theorem hypercyclicExponential_funLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
-    HasHypercyclicExponential (FunLp p) := by
-  sorry
+    HasHypercyclicExponential (FunLp p) :=
+  hasHypercyclicExponential_funLp p hp
 
 /-! ### The norm closure of the transitive operators (§11) -/
 
