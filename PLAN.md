@@ -62,7 +62,8 @@ standard axioms.
 
 ### Finite matrices (§2, §6) and polynomials (§7)
 
-* [~] `Matrix/Lemma2A.lean`: Lemma 2A (two applications of the binary operation).
+* [x] `Matrix/Lemma2A.lean` (with `Cyclic`, `BinOp`, `Embed`, `FourLists`): Lemma 2A (two
+  applications of the binary operation), in the entrywise topology on matrices.
 * [~] `Matrix/Lemma2AOp.lean`: the matrix action `matOp` on finite $\ell^p$ spaces and the
   operator-norm form of Lemma 2A with linear lifts (error proportional to $\lVert P\rVert+\lVert Q\rVert$).
 * [~] `Path/PathLemma.lean`: the finite path lemma of §6 in its net form for compact connected
@@ -129,3 +130,5 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: the limit argument of §7 (`SpecRecord.exists_isTransitive_spectrum_eq`: a record
   and a dense embedding of its tower give a transitive operator with spectrum `K`) is proved with
   the standard axioms only.
+* 2026-12-05: Lemma 2A (`Matrix/Lemma2A.lean`: cyclic nilpotents, the binary operation, block
+  embeddings and the four-list coordinate changes) is proved with the standard axioms only.
