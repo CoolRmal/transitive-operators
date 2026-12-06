@@ -2,6 +2,9 @@ module
 
 public import TransitiveOperators.Basic.Spectrum
 public import TransitiveOperators.Closure.Limits
+public import TransitiveOperators.Approx.AFVAffineLines
+public import TransitiveOperators.Approx.Quasinilpotent
+public import TransitiveOperators.Universal.Approximation
 
 /-!
 # The approximation theorems of Apostol–Foiaş–Voiculescu and of Apostol–Herrero
@@ -17,11 +20,11 @@ infinite-dimensional Hilbert space `H`:
   Roumaine Math. Pures Appl. 25 (1980)): if `Q` is quasinilpotent and no positive power of `Q` is
   compact, then every quasinilpotent operator is a norm limit of operators similar to `Q`.
 
-Both are proved here (`closureOfNilpotentsTheorem`, `universalQuasinilpotentTheorem`) from three
-results: the necessity half of the first theorem (`spectralConditions_of_mem_closure_isNilpotent`,
-valid on every Banach space), its sufficiency half
-(`mem_closure_isNilpotent_of_spectralConditions`), and the universality of `Q` for nilpotent
-targets (`isNilpotent_mem_closure_similarityOrbit`).
+The necessity half of AFV is proved in `spectralConditions_of_mem_closure_isNilpotent`.
+The sufficiency direction is proved in `mem_closure_isNilpotent_of_spectralConditions` below.
+Universality for nilpotent targets is proved in `Universal.Approximation`.
+The quasinilpotent special case of AFV sufficiency is proved in `Approx.Quasinilpotent`
+and is used to pass from nilpotent to quasinilpotent targets.
 
 The necessity half, and the same conditions for quasinilpotent operators
 (`spectralConditions_of_spectrum_eq_zero`), follow from the limit arguments of
@@ -129,19 +132,20 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 infinite-dimensional Hilbert space, an operator with connected spectrum and essential spectrum,
 `0` in its essential spectrum, and index zero at every semi-Fredholm point is a norm limit of
 nilpotents. -/
-theorem mem_closure_isNilpotent_of_spectralConditions (hH : ¬ FiniteDimensional ℂ H)
+theorem mem_closure_isNilpotent_of_spectralConditions (_hH : ¬ FiniteDimensional ℂ H)
     {B : H →L[ℂ] H} (hσ : IsConnected (spectrum ℂ B)) (hσe : IsConnected (essentialSpectrum B))
     (hind : IndexZeroAtSemiFredholmPoints B) (h0 : 0 ∈ essentialSpectrum B) :
-    B ∈ closure {N : H →L[ℂ] H | IsNilpotent N} := by
-  sorry
+    B ∈ closure {N : H →L[ℂ] H | IsNilpotent N} :=
+  mem_closure_isNilpotent_of_spectralConditions_of_stabilized_finite_blocks
+    stabilizedFiniteBlockNilpotentApproximation hσ hσe hind h0
 
 /-- **Universality for nilpotent targets** (Apostol–Herrero): if `Q` is quasinilpotent and no
 positive power of `Q` is compact, every nilpotent operator is a norm limit of operators similar
 to `Q`. -/
 theorem isNilpotent_mem_closure_similarityOrbit (hH : ¬ FiniteDimensional ℂ H) {Q : H →L[ℂ] H}
     (hQ : spectrum ℂ Q = {0}) (hQc : ∀ j : ℕ, 1 ≤ j → ¬ IsCompactOperator (Q ^ j))
-    {N : H →L[ℂ] H} (hN : IsNilpotent N) : N ∈ closure (similarityOrbit Q) := by
-  sorry
+    {N : H →L[ℂ] H} (hN : IsNilpotent N) : N ∈ closure (similarityOrbit Q) :=
+  isNilpotent_mem_closure_similarityOrbit_of_spectrum_eq_zero hH hQ hQc hN
 
 theorem closureOfNilpotentsTheorem (hH : ¬ FiniteDimensional ℂ H) :
     ClosureOfNilpotentsTheorem H := fun _ =>
@@ -151,12 +155,8 @@ theorem closureOfNilpotentsTheorem (hH : ¬ FiniteDimensional ℂ H) :
 theorem universalQuasinilpotentTheorem (hH : ¬ FiniteDimensional ℂ H) :
     UniversalQuasinilpotentTheorem H := by
   intro Q hQ hQc B hB
-  obtain ⟨hσe, hind, h0⟩ := spectralConditions_of_spectrum_eq_zero hH hB
-  have hB' : B ∈ closure {N : H →L[ℂ] H | IsNilpotent N} :=
-    mem_closure_isNilpotent_of_spectralConditions hH (by rw [hB]; exact isConnected_singleton)
-      hσe hind h0
   exact closure_minimal (fun N hN => isNilpotent_mem_closure_similarityOrbit hH hQ hQc hN)
-    isClosed_closure hB'
+    isClosed_closure (mem_closure_isNilpotent_of_spectrum_eq_zero hH hB)
 
 end Hilbert
 

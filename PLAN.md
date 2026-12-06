@@ -143,10 +143,11 @@ standard axioms.
   `HypStepAux.lean`: a step and its enlargement by the power coordinates), its five sub-leaves
   (`HypLemmas.lean`, `HypLemmasAux.lean`) and the wiring of `hypercyclicExponential_seqLp` and
   `hypercyclicExponential_c0` are proved.
-* [x] `Closure/` (§11): the Calkin algebra (`CalkinAlgebra.lean`, `Calkin.lean`), semi-Fredholm
+* [x] The Banach-space closure results (§11): the Calkin algebra (`CalkinAlgebra.lean`,
+  `Calkin.lean`), semi-Fredholm
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
   point theorem), Riesz idempotents (`Riesz/`), spectral conditions passing to norm limits
-  (`Limits.lean`), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete.
+  (`Limits.lean`), and Propositions C1 and C4 (`Main.lean`).
 * [x] `Polynomial/` (§12): `square_not_transitive` and `prescribed_prime_divisors`.
   `DecRecursion.lean` (the §7 recursion with decorated stages), `Twist.lean` (twisting
   symmetries and their limits), `SquareRecord.lean` and `PolyRecord.lean` (the limit arguments
@@ -159,13 +160,16 @@ standard axioms.
   `RefineChain.lean` (the change of grading order) and `PrimeRound.lean` (one round of the prime
   construction), `PrimeConstruction.lean` (schedule, records and normalization), `Hilbert.lean`
   (transfer to `H`); all proved.
-* [~] `Closure/Classical.lean` with `Approx/`: the theorems of Apostol–Foiaş–Voiculescu
-  (closure of the nilpotents) and Apostol–Herrero (universal quasinilpotents) on a separable
-  infinite-dimensional Hilbert space, no longer hypotheses of Theorem C2. Necessity in the first
-  theorem and the spectral conditions for quasinilpotents are proved on every Banach space. Two
-  `sorry` leaves remain: sufficiency (`mem_closure_isNilpotent_of_spectralConditions`) and
-  universality for nilpotent targets (`isNilpotent_mem_closure_similarityOrbit`); the plan is
-  `scratch/design-afv-ah.md` (not committed). Proved infrastructure in `Approx/`:
+* [x] `Universal/Approximation.lean`: Apostol–Herrero universality on separable infinite-dimensional
+  Hilbert space. A quasinilpotent with no compact positive power has sufficiently large
+  orthogonal Krylov blocks. A similarity and a grading put each repeated finite Jordan block in
+  the closure of its similarity orbit. Kernel flags and an orthogonal packing approximate
+  arbitrary nilpotent targets by these repeated blocks. Together with the quasinilpotent
+  approximation theorem in `Approx/Quasinilpotent.lean`, this proves `universalQuasinilpotentTheorem`.
+* [x] `Closure/Classical.lean` with `Approx/`: the theorem of Apostol–Foiaş–Voiculescu
+  on the closure of the nilpotents. Necessity and the spectral conditions for quasinilpotents
+  are proved on every Banach space. Sufficiency on separable Hilbert spaces is
+  `mem_closure_isNilpotent_of_spectralConditions`. Proved infrastructure in `Approx/`:
   `Similarity.lean` (closures of similarity orbits are invariant under similarity, compressions
   $PTP + \lambda(1-P)$ and idempotent corners), `NilClosure.lean` (nilpotent approximation along
   invariant flags), `Rota.lean` (Rota's similarity $\lVert V T V^{-1}\rVert \le \rho$ for
@@ -176,6 +180,25 @@ standard axioms.
   `ApostolSalinas.lean` (approximately reducing kernels give nilpotents, after Apostol–Salinas),
   `LeftEssential.lean` and `Splitting.lean` (left and right essential spectra, index zero puts
   $\sigma_e$ into both, the three-block splitting at a uniformly diagonal part).
+  `FredholmSpectralHoles.lean` proves that an arbitrarily small finite-rank perturbation moves
+  the spectrum inside any open neighborhood of the essential spectrum under the AFV conditions.
+  It uses regularization of exceptional nullities, meromorphic Fredholm inverses, Runge
+  approximation and simultaneous rank-one corrections on the finitely many active components.
+  `AbsorptionResidual.lean` reduces the near-spectrum approximation to local
+  biquasitriangularity and the algebraic approximation theorem for orthogonal sums of finite
+  blocks. The AFV-specific index criterion uses a cutoff resolvent integral, compact Cauchy
+  transform, and finite-coordinate multiplier model in `IndexQuasitriangular*.lean`.
+  The algebraic approximation proceeds by clearing spectral grid lines after adding scalar
+  summands. `SpectralFeedback.lean`, `PoissonApproximation.lean`, and `InvertibleInterpolation.lean`
+  give the rational feedback, pole approximation, and path estimates for this construction.
+  `FiniteSpectrumApprox.lean` proves splitting across disjoint compact spectral sets, and
+  `ApostolSalinas.lean` gives the spectral-radius estimate for an infinite-dimensional reducing
+  kernel. `FiniteBlockLineCut.lean` clears one spectral line while preserving the previous
+  cuts and the spectral neighborhood. `SpectralFeedbackIteration.lean` collects the successive
+  scalar extensions into a single diagonal. `SpectralCellApprox.lean` and
+  `StabilizedSpectralCells.lean` give the algebraic approximation and then the nilpotent
+  approximation on the original space. `AFVAffineLines.lean` and
+  `AFVStabilizedReduction.lean` apply these results to the two Hilbert closure targets.
 
 ## Inputs not in Mathlib
 
@@ -326,3 +349,22 @@ this repository; `Challenge.lean` assumes nothing beyond Mathlib.
   reducing kernels and the Apostol–Salinas lemma, left and right essential spectra and the
   three-block splitting. The design's window lemma (§10.2 of the plan) is false (a $3\times3$
   counterexample); the replacement allows a perturbation after the similarity.
+* 2026-12-06: `Approx/Quasinilpotent.lean` proves nilpotent approximation for quasinilpotents
+  via finite Krylov subspaces, a two-block model and the Apostol–Salinas argument.
+* 2026-12-06: Apostol–Herrero universality and the finite-rank spectral neighborhood theorem
+  are proved. The two Hilbert closure targets now state the unconditional results and still
+  depend on the single AFV sufficiency hole. The strict axiom audit reports 15/17 complete for
+  these unconditional target statements.
+* 2026-12-06: proved the adjoint invariance of the semi-Fredholm zero-index condition,
+  spectral splitting across disjoint compact sets, and algebraic approximation for finite
+  spectrum and for orthogonal sums of uniformly bounded finite blocks. Verified the cutoff
+  resolvent identity, the compact Cauchy inverse on localized derivative tests, and the
+  adjoint quasitriangularity of the derivative compression. Proved the spectral-radius bound
+  for nilpotent approximation with a reducing kernel. The final AFV proof still needs the
+  stabilized spectral cuts and the resulting algebraic approximations of the residual corners.
+* 2026-12-06: proved the finite spectral cuts, their stability under scalar extensions, and the
+  absorption of the resulting algebraic approximations. The AFV sufficiency proof now closes
+  `closure_transitive_hilbert_tfae` and `closure_transitive_hilbert_eq`. The full build and
+  the strict axiom audit passed for all 17 unconditional targets.
+* 2026-12-06: the local preliminary Comparator run accepted all 17 unconditional targets in
+  Lean, NanoDa and con-ron. The exported solution contained 85,896 declarations.

@@ -380,21 +380,6 @@ section Hilbert
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- By the theorem of Apostol–Foiaş–Voiculescu, a transitive quasinilpotent operator is a norm
-limit of nilpotents. -/
-theorem mem_closure_isNilpotent_of_isTransitive (hH : ¬ FiniteDimensional ℂ H)
-    (hAFV : ClosureOfNilpotentsTheorem H) {T : H →L[ℂ] H} (hT : IsTransitive T)
-    (hσ : spectrum ℂ T = {0}) : T ∈ closure {N : H →L[ℂ] H | IsNilpotent N} := by
-  have hσe : essentialSpectrum T = {0} := (hT.essentialSpectrum_eq hH).trans hσ
-  refine (hAFV T).mpr ⟨?_, ?_,
-    hT.indexZeroAtSemiFredholmPoints (one_lt_rank_of_not_finiteDimensional hH), ?_⟩
-  · rw [hσ]
-    exact isConnected_singleton
-  · rw [hσe]
-    exact isConnected_singleton
-  · rw [hσe]
-    exact Set.mem_singleton 0
-
 /-- By the theorem of Apostol–Herrero and Hilden's argument, every norm limit of nilpotents is a
 norm limit of operators similar to a transitive quasinilpotent `Q`. -/
 theorem closure_isNilpotent_subset_closure_similarityOrbit (hH : ¬ FiniteDimensional ℂ H)
@@ -406,16 +391,12 @@ theorem closure_isNilpotent_subset_closure_similarityOrbit (hH : ¬ FiniteDimens
   exact hAH Q hQ (fun j hj => not_isCompactOperator_pow_of_isTransitive hH hQ hQT hj) N
     (spectrum_eq_zero_of_isNilpotent hN)
 
-/-- Conversely the operators similar to a transitive quasinilpotent `Q` are norm limits of
-nilpotents. -/
-theorem closure_similarityOrbit_subset_closure_isNilpotent (hH : ¬ FiniteDimensional ℂ H)
-    (hAFV : ClosureOfNilpotentsTheorem H) {Q : H →L[ℂ] H} (hQ : spectrum ℂ Q = {0})
-    (hQT : IsTransitive Q) :
+/-- Operators similar to a quasinilpotent are norm limits of nilpotents. -/
+theorem closure_similarityOrbit_subset_closure_isNilpotent [TopologicalSpace.SeparableSpace H]
+    (hH : ¬ FiniteDimensional ℂ H) {Q : H →L[ℂ] H} (hQ : spectrum ℂ Q = {0}) :
     closure (similarityOrbit Q) ⊆ closure {N : H →L[ℂ] H | IsNilpotent N} := by
-  refine closure_minimal ?_ isClosed_closure
-  rintro _ ⟨V, rfl⟩
-  exact mem_closure_isNilpotent_of_isTransitive hH hAFV (hQT.units_conj V)
-    (by rw [spectrum.units_conjugate, hQ])
+  exact closure_similarityOrbit_subset_closure_isNilpotent_of_mem
+    (mem_closure_isNilpotent_of_spectrum_eq_zero hH hQ)
 
 end Hilbert
 
@@ -436,7 +417,7 @@ theorem closure_transitive_hilbert_tfae_aux (H : Type*) [NormedAddCommGroup H]
       ∀ z ∈ essentialSpectrum A, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure (similarityOrbit Q),
       ∃ z : ℂ, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure {N : H →L[ℂ] H | IsNilpotent N}].TFAE := by
   have hNil := closure_isNilpotent_subset_closure_similarityOrbit hH hAH hQ hQT
-  have hOrb := closure_similarityOrbit_subset_closure_isNilpotent hH hAFV hQ hQT
+  have hOrb := closure_similarityOrbit_subset_closure_isNilpotent hH hQ
   tfae_have 1 → 2 := closure_transitive_subset_aux hH A
   tfae_have 2 → 3 := by
     rintro ⟨hσ, hσe, hind⟩ z hz

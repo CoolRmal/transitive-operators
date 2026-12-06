@@ -151,7 +151,7 @@ theorem closure_transitive_hilbert_eq (H : Type*) [NormedAddCommGroup H]
       exact ⟨z, h13.mp hA z hz⟩
     · rintro ⟨z, hz⟩
       have h14 := h.out 1 4
-      exact h14.mpr ⟨z, closure_similarityOrbit_subset_closure_isNilpotent hH hAFV hQ hQT hz⟩
+      exact h14.mpr ⟨z, closure_similarityOrbit_subset_closure_isNilpotent hH hQ hz⟩
   · exact (closure_transitive_hilbert_tfae_aux H hH hAFV hAH Q₀ hQ₀ hQ₀T A).out 1 4
 
 /-- Proposition C4: on every infinite-dimensional complex Banach space the transitive operators

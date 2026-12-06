@@ -24,7 +24,7 @@ map is bounded by `1` on finite combinations (Pythagoras), so `basisMap b w (b i
 
 ## Main statements
 
-* `basisMap_apply`, `norm_basisMap_le`, `ext_hilbertBasis`.
+* `basisMap_apply`, `norm_basisMap_le`, `ext_hilbertBasis_end`.
 * `JordanBasis.pow_eq_zero`, `JordanBasis.norm_le_one`: a Jordan model with blocks of size at
   most `m` satisfies `J ^ m = 0` and `‖J‖ ≤ 1`.
 * `JordanBasis.exists_linearIsometryEquiv`, `JordanBasis.similarityOrbit_eq`: two Jordan models
@@ -88,7 +88,7 @@ theorem denseRange_linearCombination_hilbertBasis (b : HilbertBasis κ ℂ H) :
   rwa [← Finsupp.range_linearCombination, LinearMap.coe_range] at h
 
 /-- Two operators that agree on a Hilbert basis are equal. -/
-theorem ext_hilbertBasis (b : HilbertBasis κ ℂ H) {f g : H →L[ℂ] H}
+theorem ext_hilbertBasis_end (b : HilbertBasis κ ℂ H) {f g : H →L[ℂ] H}
     (h : ∀ i, f (b i) = g (b i)) : f = g :=
   ContinuousLinearMap.ext_on (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
     (by rintro _ ⟨i, rfl⟩; exact h i)
@@ -240,7 +240,7 @@ theorem pow_succ_apply_basis (c : JordanBasis m J) (k : Fin m) (i : Fin ((k : �
 
 /-- A Jordan model with blocks of size at most `m` satisfies `J ^ m = 0`. -/
 theorem pow_eq_zero (c : JordanBasis m J) : J ^ m = 0 := by
-  refine ext_hilbertBasis c.basis fun x => ?_
+  refine ext_hilbertBasis_end c.basis fun x => ?_
   obtain ⟨k, i, a⟩ := x
   have hm : J ^ m = J ^ (m - ((i : ℕ) + 1)) * J ^ ((i : ℕ) + 1) := by
     rw [← pow_add]
@@ -257,7 +257,7 @@ variable [CompleteSpace H]
 
 /-- A Jordan model is the partial isometry moving its Jordan basis one step down the chains. -/
 theorem eq_basisMap (c : JordanBasis m J) : J = basisMap c.basis (shiftVec c.basis pred) :=
-  ext_hilbertBasis c.basis fun x => by
+  ext_hilbertBasis_end c.basis fun x => by
     rw [basisMap_shiftVec_apply pred_injective, c.apply_basis']
 
 /-- A Jordan model has norm at most `1`. -/
@@ -282,7 +282,7 @@ theorem exists_linearIsometryEquiv {J' : H →L[ℂ] H} (c : JordanBasis m J)
     rw [← hb']
     simp only [U, LinearIsometryEquiv.trans_apply]
     rw [HilbertBasis.repr_self, HilbertBasis.repr_symm_single]
-  refine ⟨U, ext_hilbertBasis c'.basis fun y => ?_⟩
+  refine ⟨U, ext_hilbertBasis_end c'.basis fun y => ?_⟩
   obtain ⟨k, i, a⟩ := y
   have hy : c'.basis ⟨k, (i, a)⟩ = U (c.basis ⟨k, (i, (e k).symm a)⟩) := by
     rw [hU]
@@ -337,7 +337,7 @@ theorem conjStarAlgEquiv_basisMap_shiftVec (b b' : HilbertBasis κ ℂ H) {σ : 
     (hσ : ∀ i j k, σ i = some k → σ j = some k → i = j) :
     (hilbertBasisUnitary b b').conjStarAlgEquiv (basisMap b (shiftVec b σ)) =
       basisMap b' (shiftVec b' σ) := by
-  refine ext_hilbertBasis b' fun i => ?_
+  refine ext_hilbertBasis_end b' fun i => ?_
   have hi : b' i = hilbertBasisUnitary b b' (b i) := (hilbertBasisUnitary_apply b b' i).symm
   rw [LinearIsometryEquiv.conjStarAlgEquiv_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.comp_apply, basisMap_shiftVec_apply hσ, hi]

@@ -758,6 +758,44 @@ theorem HasReducingKernel.exists_nilpotent {T : H →L[ℂ] H} {K : Submodule �
     (by simp [Submodule.starProjection_top']) le_top hK.2.1 hK.2.2 hn hα hβ
   exact ⟨N, hNn, hNnorm⟩
 
+/-- An operator with an infinite-dimensional reducing kernel lies within every distance
+strictly larger than its spectral radius of a nilpotent operator. -/
+theorem HasReducingKernel.exists_nilpotent_norm_sub_lt_of_gelfandRadius_lt
+    {T : H →L[ℂ] H} {K : Submodule ℂ H} (hK : HasReducingKernel T K)
+    {ε : ℝ} (hε : gelfandRadius T < ε) :
+    ∃ N : H →L[ℂ] H, IsNilpotent N ∧ ‖T - N‖ < ε := by
+  obtain ⟨r, hrT, hrε⟩ := exists_between hε
+  obtain ⟨β, hrβ, hβε⟩ := exists_between hrε
+  have hr : 0 < r := lt_of_le_of_lt (gelfandRadius_nonneg T) hrT
+  have hβ : 0 < β := hr.trans hrβ
+  let η := (ε - β) / 3
+  let α := η / (‖T‖ + 1)
+  have hη : 0 < η := div_pos (sub_pos.mpr hβε) (by norm_num)
+  have hα : 0 < α := div_pos hη (by positivity)
+  obtain ⟨C, hC, hpow⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt T hrT
+  have hsmall : 0 < α * η / (C * r) := by positivity
+  obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one hsmall ((div_lt_one hβ).mpr hrβ)
+  have hterm : ‖T ^ (m + 1)‖ / (α * β ^ m) < η := by
+    rw [div_lt_iff₀ (by positivity)]
+    calc
+      ‖T ^ (m + 1)‖ ≤ C * r ^ (m + 1) := hpow _
+      _ = (r / β) ^ m * (C * r) * β ^ m := by
+        rw [div_pow]
+        field_simp
+        ring
+      _ < (α * η / (C * r)) * (C * r) * β ^ m := by gcongr
+      _ = η * (α * β ^ m) := by field_simp
+  have hnorm : α * ‖T‖ ≤ η := by
+    dsimp only [α]
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    gcongr
+    linarith
+  obtain ⟨N, hN, hclose⟩ := hK.exists_nilpotent (n := m + 1) (by omega) hα hβ
+  rw [Nat.add_sub_cancel] at hclose
+  refine ⟨N, ⟨m + 1, hN⟩, hclose.trans_lt ?_⟩
+  dsimp [η] at hnorm hterm
+  linarith
+
 /-- **Leaf E3'.** A quasinilpotent operator with an approximate reducing kernel on a separable
 Hilbert space is a norm limit of nilpotent operators.
 

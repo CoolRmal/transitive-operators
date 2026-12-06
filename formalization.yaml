@@ -16,10 +16,9 @@ project:
     for every nonempty compact connected K, a transitive operator with spectrum K whose Banach
     adjoint on l^1 is also transitive. On every infinite-dimensional Banach space the norm limits
     of transitive operators have connected spectrum and essential spectrum and index zero at
-    semi-Fredholm points, and the transitive operators are nowhere dense; on separable
-    infinite-dimensional Hilbert space these conditions characterise the norm closure, assuming
-    the Apostol-Foias-Voiculescu and Apostol-Herrero approximation theorems as explicit
-    hypotheses. Finally, on separable infinite-dimensional Hilbert space there is a transitive
+    semi-Fredholm points, and the transitive operators are nowhere dense. On separable
+    infinite-dimensional Hilbert spaces these spectral and index conditions characterize the
+    norm closure of the transitive operators. On those spaces there is also a transitive
     quasinilpotent T with T^2 not transitive, and for every set P of primes a transitive
     quasinilpotent T such that p(T) is transitive exactly when p is nonconstant and not a
     polynomial in z^l for any l in P. The Hilbert-space results build on the counterexample to the
@@ -55,18 +54,40 @@ sources:
       repository; no code is imported.
     author_endorsement: "not-contacted"
   - title: "On the norm-closure of nilpotents. II"
-    authors: ["C. Apostol", "C. Foias", "D. Voiculescu"]
-    id: "Rev. Roumaine Math. Pures Appl. 19 (1974) 549-557; zbMATH 0289.47012"
+    authors: ["C. Apostol", "C. Foiaş", "D. Voiculescu"]
+    id: "Rev. Roumaine Math. Pures Appl. 19 (1974), 549-557; zbMATH 0289.47012"
     type: "paper"
     relationship: "background"
-    note: "Enters closure_transitive_hilbert_tfae and closure_transitive_hilbert_eq only as the explicit hypothesis ClosureOfNilpotentsTheorem; not formalized here."
+    location: "Theorem 2.7"
+    note: >-
+      The formalized theorem ClosureOfNilpotentsTheorem gives the norm-closure
+      characterization with connected spectrum and essential spectrum, zero in the essential
+      spectrum, and biquasitriangularity in its index formulation. The Lean proofs use the
+      implication from these conditions to nilpotent approximation.
     author_endorsement: "n/a"
-  - title: "Universal quasinilpotent operators"
-    authors: ["D. A. Herrero"]
-    id: "Acta Sci. Math. (Szeged) 38 (1976) 291-300"
+  - title: "Some results on non-quasitriangular operators. IV"
+    authors: ["C. Apostol", "C. Foiaş", "D. Voiculescu"]
+    id: "Rev. Roumaine Math. Pures Appl. 18 (1973), 487-514"
     type: "paper"
     relationship: "background"
-    note: "With Apostol (Rev. Roumaine Math. Pures Appl. 25 (1980) 135-138), the source of the explicit hypothesis UniversalQuasinilpotentTheorem; not formalized here."
+    note: >-
+      Provides the index formulation in ClosureOfNilpotentsTheorem: a Hilbert space
+      operator is biquasitriangular if and only if its index vanishes at every
+      semi-Fredholm point.
+    author_endorsement: "n/a"
+  - title: "Almost every quasinilpotent Hilbert space operator is a universal quasinilpotent"
+    authors: ["D. A. Herrero"]
+    id: "Proc. Amer. Math. Soc. 71 (1978), 212-216; doi:10.1090/S0002-9939-1978-0500492-1"
+    type: "paper"
+    relationship: "background"
+    location: "Theorem 1"
+    note: >-
+      The formalized theorem UniversalQuasinilpotentTheorem is the containment
+      direction of Herrero's characterization. For quasinilpotent Q, Theorem 1
+      gives universality if Q is not a sum of a nilpotent and a compact operator.
+      Such a sum has nilpotent image in the Calkin algebra and therefore has
+      a compact positive power. Thus the hypothesis that no positive power
+      of Q is compact implies the condition used in Theorem 1.
     author_endorsement: "n/a"
   - title: "Ten problems in Hilbert space"
     authors: ["P. R. Halmos"]
@@ -87,23 +108,31 @@ classification:
 
 status:
   scope: >-
-    All 17 theorems of Challenge.lean, selected in comparator.json, are proved. The two Hilbert
-    closure theorems assume the Apostol-Foias-Voiculescu and Apostol-Herrero theorems as explicit
-    hypotheses.
+    All 17 unconditional Comparator targets are proved. The Hilbert closure targets use the
+    formalized theorems of Apostol-Foias-Voiculescu and Apostol-Herrero.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
     - declaration: "TransitiveOperators.closure_transitive_hilbert_eq"
-      file: "Challenge.lean"
+      file: "TransitiveOperators/Main.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies:
-        - statement: "On separable infinite-dimensional Hilbert space, the norm closure of the nilpotent operators is characterised by connected spectrum and essential spectrum and index zero at semi-Fredholm points (as stated in ClosureOfNilpotentsTheorem)."
+        - statement: >-
+            On separable infinite-dimensional Hilbert space, an operator is a norm limit
+            of nilpotents exactly when its spectrum and essential spectrum are connected,
+            zero belongs to its essential spectrum, and its index vanishes at every
+            semi-Fredholm point. ClosureOfNilpotentsTheorem states this equivalence and
+            the proof uses its implication to nilpotent approximation.
           source: "On the norm-closure of nilpotents. II"
-        - statement: "A quasinilpotent operator with no compact power has the closure of the nilpotents as the closure of its similarity orbit (as stated in UniversalQuasinilpotentTheorem)."
-          source: "Universal quasinilpotent operators"
+        - statement: >-
+            The norm closure of the similarity orbit of a quasinilpotent operator with
+            no compact positive power contains every quasinilpotent operator.
+            UniversalQuasinilpotentTheorem states this containment. The proof applies
+            it to nilpotent operators and then takes the norm closure.
+          source: "Almost every quasinilpotent Hilbert space operator is a universal quasinilpotent"
 
 automation:
   methods:
@@ -124,6 +153,12 @@ automation:
         wall_time: "about two days (5-6 December 2026)"
         hardware: "one laptop (16 GB) plus API inference"
       prompting_notes: "The maintainer gave the goal (formalize all main theorems, pass Comparator, register on Palomar) and constraints; the Lean code was written by the agents."
+    - method: "agent"
+      models: ["OpenAI Codex"]
+      framework: "Codex"
+      tool_setup: >-
+        Codex agents assisted with the unconditional Hilbert closure proofs, checked
+        the target statements and axiom dependencies, and integrated the release.
   notes: "Spend was not recorded."
 
 fidelity:
@@ -131,8 +166,8 @@ fidelity:
     The Lean statements formalize the headline claims of the draft: the hypercyclic targets state
     only that every nonzero orbit of exp(iQ) is dense for a transitive quasinilpotent Q; the
     inversion targets omit the draft's further remarks after Proposition 8.4. The
-    Apostol-Foias-Voiculescu hypothesis is stated as an equivalence although only one direction
-    is used. Several proofs deviate from the draft where its arguments were incomplete or wrong,
+    Apostol-Foias-Voiculescu theorem is stated as an equivalence. Several proofs deviate from the
+    draft where its arguments were incomplete or wrong,
     for example the polynomial approximation of inverse branches on stars uses a
     Hartogs-Rosenthal argument instead of Mergelyan's theorem, Section 9 re-indexes the weights
     and replaces the bidual operator by finite truncations, and Section 8 re-chooses moment radii
@@ -144,8 +179,8 @@ review:
   notes: >-
     The statements in Challenge.lean were audited against the draft by a separate agent, which
     found no wrong or vacuous statement. No human expert has reviewed the draft or the
-    formalization. Local preliminary Comparator runs (sandbox off) accept all 17 targets with the
-    Lean, NanoDa and con-ron kernels.
+    formalization. Lean's strict axiom audit passes for all 17 unconditional statements.
+    The local preliminary Comparator run accepted them in Lean, NanoDa and con-ron.
 
 alignment:
   namespace: "TransitiveOperators"
@@ -154,5 +189,6 @@ alignment:
     - {source: "Section 8", lean: "nontransitiveInverse_c0, nontransitiveInverse_seqLp, nontransitiveInverse_funLp, nontransitiveInverse_hilbert", module: "Challenge.lean", status: "proved"}
     - {source: "Section 9", lean: "c0_and_adjoint_transitive", module: "Challenge.lean", status: "proved"}
     - {source: "Section 10", lean: "hypercyclicExponential_c0, hypercyclicExponential_seqLp, hypercyclicExponential_funLp", module: "Challenge.lean", status: "proved"}
-    - {source: "Section 11", lean: "closure_transitive_subset, closure_transitive_hilbert_tfae, closure_transitive_hilbert_eq, transitive_nowhereDense", module: "Challenge.lean", status: "proved (Hilbert closure theorems under explicit literature hypotheses)"}
+    - {source: "Section 11", lean: "closure_transitive_subset, transitive_nowhereDense", module: "Challenge.lean", status: "proved"}
+    - {source: "Section 11", lean: "closure_transitive_hilbert_tfae, closure_transitive_hilbert_eq", module: "Challenge.lean", status: "proved"}
     - {source: "Section 12", lean: "square_not_transitive, prescribed_prime_divisors", module: "Challenge.lean", status: "proved"}

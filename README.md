@@ -1,14 +1,13 @@
 # Transitive operators on classical Banach spaces
 
-A Lean 4 and Mathlib formalization, in progress, of the main theorems of the research draft
+A Lean 4 and Mathlib formalization of the main theorems of the research draft
 *Transitive operators on classical Banach spaces: prescribed spectra, inversion, dense orbits and
 norm closure* (unpublished, 5 December 2026). The draft was written with ChatGPT and has not been
 peer reviewed; this repository is meant to check its claims by machine.
 
-**Status: work in progress.** The statements are fixed in [`Challenge.lean`](Challenge.lean).
-All 17 Comparator targets are proved with only the standard axioms;
-`python3 scripts/check-proof-status.py` reports the current state. Nothing here should be read
-as a verified result until the sandboxed Comparator accepts the solution.
+All 17 unconditional targets in [`Challenge.lean`](Challenge.lean) have Lean proofs using
+only `propext`, `Quot.sound` and `Classical.choice`. Run
+`python3 scripts/check-proof-status.py --strict` to audit the solution.
 
 All spaces are complex. An operator is *transitive* when its only closed invariant subspaces are
 $\{0\}$ and the whole space. The classical spaces are $c_0$, $\ell^p$ and $L^p[0,1]$ with
@@ -23,7 +22,7 @@ $1 \le p < \infty$.
 | `c0_and_adjoint_transitive` | For every nonempty compact connected $K$ some operator on $c_0$ with spectrum $K$ is transitive together with its Banach adjoint on $\ell^1$. |
 | `hypercyclicExponential_c0`, `_seqLp`, `_funLp` | Some transitive quasinilpotent $Q$ makes every nonzero orbit of $e^{iQ}$ dense. |
 | `closure_transitive_subset` | Norm limits of transitive operators on an infinite-dimensional Banach space have connected spectrum and essential spectrum, and index zero at semi-Fredholm points. |
-| `closure_transitive_hilbert_tfae`, `closure_transitive_hilbert_eq` | On a separable infinite-dimensional Hilbert space these conditions characterise the norm closure of the transitive operators, **assuming** the theorems of Apostol–Foiaş–Voiculescu and Apostol–Herrero, which are explicit hypotheses. |
+| `closure_transitive_hilbert_tfae`, `closure_transitive_hilbert_eq` | On a separable infinite-dimensional Hilbert space these conditions characterise the norm closure of the transitive operators. |
 | `transitive_nowhereDense` | The transitive operators are nowhere dense on every infinite-dimensional Banach space. |
 | `square_not_transitive` | On a separable infinite-dimensional Hilbert space some transitive quasinilpotent $T$ has non-transitive square. |
 | `prescribed_prime_divisors` | For any set $P$ of primes, some transitive quasinilpotent $T$ has $p(T)$ transitive exactly when $p$ is nonconstant and not a polynomial in $z^\ell$ for any $\ell \in P$. |
@@ -44,7 +43,7 @@ $1 \le p < \infty$.
 ```bash
 lake exe cache get
 lake build TransitiveOperators Challenge Solution
-python3 scripts/check-proof-status.py
+python3 scripts/check-proof-status.py --strict
 ```
 
 The authoritative check is the sandboxed Comparator with the Lean, NanoDa and con-ron kernels,
@@ -56,17 +55,15 @@ axioms `propext`, `Quot.sound` and `Classical.choice` are permitted.
 * The statements formalize the headline claims of the draft. The hypercyclic targets state only
   that every nonzero orbit of $e^{iQ}$ is dense for some transitive quasinilpotent $Q$; the
   inversion targets omit the remarks that follow Proposition 8.4 in the draft.
-* `closure_transitive_hilbert_tfae` and `closure_transitive_hilbert_eq` take two classical
-  theorems as explicit hypotheses (`ClosureOfNilpotentsTheorem`: Apostol–Foiaş–Voiculescu,
-  *Rev. Roumaine Math. Pures Appl.* 19 (1974) 549–557; `UniversalQuasinilpotentTheorem`:
-  Herrero, *Acta Sci. Math. (Szeged)* 38 (1976) 291–300, and Apostol, *Rev. Roumaine Math. Pures
-  Appl.* 25 (1980) 135–138). These are not formalized here. The first is stated as an
-  equivalence, although only one direction is used.
+* The Hilbert closure argument uses Apostol–Herrero universality, proved in
+  [`Universal/Approximation.lean`](TransitiveOperators/Universal/Approximation.lean), and the
+  Apostol–Foiaş–Voiculescu theorem on norm limits of nilpotents, proved in
+  [`Closure/Classical.lean`](TransitiveOperators/Closure/Classical.lean).
 * Several proofs deviate from the draft where its arguments were incomplete; `PLAN.md` records
   each change (for example, Mergelyan's theorem is replaced by a Hartogs–Rosenthal argument in
   §12, and §8 and §9 re-choose parameters).
-* Only `propext`, `Quot.sound` and `Classical.choice` are used. Local, unsandboxed Comparator
-  runs accept all 17 targets; the sandboxed run is the authoritative check.
+* The local preliminary Comparator run accepted all 17 unconditional targets in Lean,
+  NanoDa and con-ron. This run used `--preliminary` with the sandbox disabled.
 
 ## Sources and related work
 
@@ -89,10 +86,13 @@ sources and their relationships.
 ## Production
 
 The maintainer (CoolRmal) produced the draft with ChatGPT; no human expert has checked it. The
-Lean development, including `Challenge.lean`, was written by Claude Opus 5.5 in Claude Code,
+initial Lean development, including `Challenge.lean`, was written by Claude Opus 5.5 in Claude Code,
 acting as an agent at the maintainer's direction: one orchestrating session designed the modules
 and delegated proofs to parallel sub-agents and sessions, then merged and checked their work. A
 separate agent audited the statements against the draft and found no wrong or vacuous statement.
+
+OpenAI Codex agents also worked on the unconditional Hilbert closure proofs, checked the
+statements and axiom dependencies, and integrated the release.
 
 ## Licence
 
