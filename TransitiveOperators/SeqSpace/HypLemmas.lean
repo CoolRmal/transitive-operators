@@ -462,7 +462,106 @@ theorem exists_seqPowerFields {d' n : ℕ} (hd : d' ≤ n)
       ‖aeval T'' (expPoly ((μ : ℂ) * Complex.I) deg - 1)‖ ≤ powBound 5 P ∧
       ∀ z, ‖G'' (aeval T'' (expPoly ((μ : ℂ) * Complex.I) deg - 1) z)‖ ≤
         powBound 5 P * ‖G'' z‖ := by
-  sorry
+  have hlipP := lipConst_nonneg P (by norm_num : (0 : ℝ) ≤ 5 + 1)
+  have : CompleteSpace (FinLp p (Fin n) →L[ℂ] FinLp p (Fin n)) :=
+    FiniteDimensional.completeSpace ℂ _
+  set c : ℂ := (μ : ℂ) * Complex.I with hc_def
+  have hc : ‖c‖ = μ := by
+    rw [hc_def, norm_mul, Complex.norm_I, mul_one, Complex.norm_natCast]
+  obtain ⟨deg, hdeg⟩ := exists_expTail_le ((μ : ℝ) * (5 + 1)) (by positivity : (0 : ℝ) < ξ / 4)
+  -- the Taylor tail, for any operator of norm at most `6`
+  have htail : ∀ S : FinLp p (Fin n) →L[ℂ] FinLp p (Fin n), ‖S‖ ≤ 5 + 1 →
+      ‖NormedSpace.exp (c • S) - aeval S (expPoly c deg)‖ ≤ ξ / 4 := fun S hS => by
+    refine (norm_exp_smul_sub_aeval_expPoly_le c S deg).trans
+      ((expTail_mono (by positivity) ?_ deg).trans hdeg)
+    rw [hc]
+    exact mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg μ)
+  have hHE : ‖aeval T'' (expPoly c deg) - NormedSpace.exp (c • T'')‖ ≤ ξ / 4 := by
+    rw [norm_sub_rev]
+    exact htail T'' hT''6
+  -- the same in the auxiliary norm, through the conjugate `G'' T'' G''⁻¹`
+  have hTc : ‖G''.conjContinuousAlgEquiv T''‖ ≤ 5 + 1 :=
+    norm_conjContinuousAlgEquiv_le G'' (by norm_num) hT''y
+  have hHEy : ∀ z, ‖G'' (aeval T'' (expPoly c deg) z - NormedSpace.exp (c • T'') z)‖ ≤
+      ξ / 4 * ‖G'' z‖ := fun z => by
+    rw [map_sub, cle_aeval_apply, cle_exp_apply, map_smul, ← sub_apply]
+    refine (ContinuousLinearMap.le_opNorm _ _).trans
+      (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    rw [norm_sub_rev]
+    exact htail _ hTc
+  -- `T' ⊕ 0` and its distance to `T''`
+  have hTX : ‖T'' - (zeroExtL p d' n).comp (T'.comp (zeroExtL p n d'))‖ ≤ η := by
+    refine ContinuousLinearMap.opNorm_le_bound _ hη fun z => ?_
+    rw [sub_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+      zeroExtL_apply, zeroExtL_apply]
+    exact hnear z
+  have hX6 : ‖(zeroExtL p d' n).comp (T'.comp (zeroExtL p n d'))‖ ≤ 5 + 1 :=
+    (norm_zeroExtL_comp_le T').trans (by linarith)
+  have hPXT : ‖aeval ((zeroExtL p d' n).comp (T'.comp (zeroExtL p n d'))) P - aeval T'' P‖ ≤
+      lipConst P (5 + 1) * η := by
+    refine (norm_aeval_sub_aeval_le P hX6 hT''6).trans ?_
+    rw [norm_sub_rev]
+    exact mul_le_mul_of_nonneg_left hTX hlipP
+  -- `‖e^{iμT''} - 1‖`
+  set Mx := max (∑ k ∈ P.support, ‖P.coeff k‖ * 5 ^ k) (Cpow + 1) with hMx
+  have hMx0 : 0 ≤ Mx + η := by
+    have h1 := Cpow_pos
+    have h2 : Cpow + 1 ≤ Mx := le_max_right _ _
+    linarith
+  have hE1n : ‖NormedSpace.exp (c • T'') - 1‖ ≤ Mx + η :=
+    ContinuousLinearMap.opNorm_le_bound _ hMx0 fun z => by
+      rw [sub_apply, one_apply_eq_self]
+      exact hE2 z
+  generalize hA : lipConst P (5 + 1) = A at hηξ hlipP hPXT
+  have hη4 : η ≤ ξ / 4 := by linarith [mul_nonneg hlipP hη]
+  refine ⟨deg, hdeg.trans (by linarith), fun y => ?_, ?_, fun z => ?_⟩
+  · -- `est`: Taylor tail, `hE1`, and `P(T' ⊕ 0) - P(T'')`
+    have h1 : aeval T'' (expPoly c deg - 1 - P) (zeroExt p y) =
+        (aeval T'' (expPoly c deg) - NormedSpace.exp (c • T'')) (zeroExt p y) +
+          (NormedSpace.exp (c • T'') (zeroExt p y) - zeroExt p (y + aeval T' P y)) +
+          (aeval ((zeroExtL p d' n).comp (T'.comp (zeroExtL p n d'))) P - aeval T'' P)
+            (zeroExt p y) := by
+      simp only [map_sub, map_one, sub_apply, one_apply_eq_self]
+      rw [aeval_zeroExtL_conj hd T' hP, zeroExt_zeroExt hd, map_add]
+      abel
+    rw [h1]
+    have hA1 : ‖(aeval T'' (expPoly c deg) - NormedSpace.exp (c • T'')) (zeroExt p y)‖ ≤
+        ξ / 4 * ‖y‖ := by
+      refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
+      rw [norm_zeroExt p hd]
+      exact mul_le_mul_of_nonneg_right hHE (norm_nonneg _)
+    have hA3 : ‖(aeval ((zeroExtL p d' n).comp (T'.comp (zeroExtL p n d'))) P - aeval T'' P)
+        (zeroExt p y)‖ ≤ A * η * ‖y‖ := by
+      refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
+      rw [norm_zeroExt p hd]
+      exact mul_le_mul_of_nonneg_right hPXT (norm_nonneg _)
+    have h2 := mul_le_mul_of_nonneg_right hηξ (norm_nonneg y)
+    have h3 := mul_nonneg hξ.le (norm_nonneg y)
+    calc _ ≤ ‖(aeval T'' (expPoly c deg) - NormedSpace.exp (c • T'')) (zeroExt p y)‖ +
+          ‖NormedSpace.exp (c • T'') (zeroExt p y) - zeroExt p (y + aeval T' P y)‖ +
+          ‖(aeval ((zeroExtL p d' n).comp (T'.comp (zeroExtL p n d'))) P - aeval T'' P)
+            (zeroExt p y)‖ := norm_add₃_le
+      _ ≤ ξ / 4 * ‖y‖ + η * ‖y‖ + A * η * ‖y‖ := add_le_add_three hA1 (hE1 y) hA3
+      _ ≤ ξ * ‖y‖ := by linarith
+  · -- `bnd`
+    rw [map_sub, map_one, powBound]
+    calc ‖aeval T'' (expPoly c deg) - 1‖ ≤
+          ‖aeval T'' (expPoly c deg) - NormedSpace.exp (c • T'')‖ +
+            ‖NormedSpace.exp (c • T'') - 1‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ ≤ ξ / 4 + (Mx + η) := add_le_add hHE hE1n
+      _ ≤ Mx + 1 := by linarith
+  · -- `bnd_ny`
+    have h1 : aeval T'' (expPoly c deg - 1) z =
+        (aeval T'' (expPoly c deg) z - NormedSpace.exp (c • T'') z) +
+          (NormedSpace.exp (c • T'') z - z) := by
+      rw [map_sub, map_one, sub_apply, one_apply_eq_self]
+      abel
+    rw [h1, map_add, powBound]
+    calc _ ≤ ‖G'' (aeval T'' (expPoly c deg) z - NormedSpace.exp (c • T'') z)‖ +
+          ‖G'' (NormedSpace.exp (c • T'') z - z)‖ := norm_add_le _ _
+      _ ≤ ξ / 4 * ‖G'' z‖ + (Mx + η) * ‖G'' z‖ := add_le_add (hHEy z) (hE2y z)
+      _ = (ξ / 4 + η + Mx) * ‖G'' z‖ := by ring
+      _ ≤ (Mx + 1) * ‖G'' z‖ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
 
 /-- **Transfer of multiplier fields to the enlarged level** (l. 2218–2229; the large-ball
 cutoff as in `exists_liftField`, l. 724–751).
