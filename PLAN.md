@@ -95,9 +95,9 @@ standard axioms.
   `spectra_c0` are written. Proved: the scalar lemmas and certificates, the embeddings, the
   tower, truncation and Lipschitz estimates, Lemma 2A with linear lifts and range information,
   the limit argument of `SeqRecord` (`RecordLimit`, `RecordCyclic`), and the step
-  `exists_seqStepOut` from the four local lemmas of `SeqSpace/StepLemmas.lean`. Open: those four
-  lemmas and the interpolation lemma. Gaps of the draft and their treatment are in the module
-  docstrings.
+  `exists_seqStepOut` from the four local lemmas of `SeqSpace/StepLemmas.lean`, and the
+  interpolation lemma (`Interpolation.lean`, with `InterpCyclic.lean`, `InterpLipschitz.lean`).
+  Open: those four lemmas. Gaps of the draft and their treatment are in the module docstrings.
 
 ### Later sections
 
@@ -229,3 +229,6 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: the six §12 leaves of the square theorem (the twist exclusion, the graded
   lemmas, the initial stage, Lemma `graded` as `exists_gradedCopy` and the graded step) are
   proved. **7/17 targets**: `square_not_transitive` is proved with the standard axioms only.
+* 2026-12-05: the interpolation lemma of the sequence-space step (`exists_interpolation`, by
+  induction on the order with the cyclic algebra of the nilpotent) is proved with the standard
+  axioms only. `spectra_seqLp` and `spectra_c0` now depend only on the four local step lemmas.
