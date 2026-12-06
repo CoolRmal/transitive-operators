@@ -130,11 +130,13 @@ theorem norm_corrFun_le (hr : 0 < r) {s : ℝ} (hrs : r < s) (a : ℕ → ℂ)
         rw [← Finset.sum_mul]
         exact mul_le_mul_of_nonneg_right hsum (norm_nonneg _)
 
+omit [Fact (1 ≤ p)] [Fintype κ] in
 theorem corrFun_cycVec_zero (hN : N ≤ m) (a : ℕ → ℂ) :
     corrFun p m r N κ a (cycVec p m r N κ 0) = 0 := by
   rw [cycVec_zero hN, corrFun_single]
   simp [corrCoeff]
 
+omit [Fact (1 ≤ p)] [Fintype κ] in
 theorem corrFun_cycVec_of_lt (hN : N ≤ m) (hr : 0 < r) (a : ℕ → ℂ) {k : ℕ}
     (hk : k < N) : corrFun p m r N κ a (cycVec p m r N κ (k + 1)) = -a k := by
   have hv : (((k + 1 : ℕ) : Fin (m + 1)) : ℕ) = k + 1 := by
@@ -145,6 +147,7 @@ theorem corrFun_cycVec_of_lt (hN : N ≤ m) (hr : 0 < r) (a : ℕ → ℂ) {k : 
   push_cast
   field_simp
 
+omit [Fact (1 ≤ p)] [Fintype κ] in
 theorem corrFun_cycVec_of_le (a : ℕ → ℂ) {k : ℕ} (hk : N ≤ k) (hkm : k ≤ m) :
     corrFun p m r N κ a (cycVec p m r N κ (k + 1)) = 0 := by
   rw [cycVec, corrFun_single, corrCoeff, if_neg, zero_mul]
@@ -218,5 +221,109 @@ theorem sum_moment_model_le (hN : N ≤ m) (hr : 0 < r) (hr1 : r < 1) {s : ℝ} 
           ring
         rw [this, tsum_mul_left, tsum_geometric_of_lt_one hs0 hs]
         ring
+
+/-! ### Norms of the weighted cycle -/
+
+section Norms
+
+variable {p : ℝ≥0∞} [Fact (1 ≤ p)] {m N : ℕ} {r : ℝ}
+
+/-- The weighted cycle is bounded by its largest weight. -/
+theorem norm_lpOp_cycWShift_le (hN : N ≤ m) (hr : 0 < r) (hr1 : r < 1) :
+    ‖lpOp p (cycWShift m r N)‖ ≤ r ^ (-(N / ((m : ℝ) + 1 - N))) :=
+  ContinuousLinearMap.opNorm_le_bound _ (Real.rpow_pos_of_pos hr _).le
+    (norm_lpOp_monomial_apply_le (cycWShift_apply m r N) (Real.rpow_pos_of_pos hr _).le
+      fun i => by
+        rw [Complex.norm_real, Real.norm_of_nonneg
+          (div_pos (cycWeight_pos hr _) (cycWeight_pos hr _)).le]
+        exact cycWeight_div_le hN hr hr1 i)
+
+/-- The weighted cycle is bounded below by its smallest weight `r`. -/
+theorem mul_norm_le_lpOp_cycWShift (hN : N ≤ m) (hr : 0 < r) (hr1 : r < 1)
+    (y : FinLp p (Fin (m + 1))) : r * ‖y‖ ≤ ‖lpOp p (cycWShift m r N) y‖ :=
+  mul_norm_le_lpOp_monomial_apply (cycWShift_apply m r N) hr.le (fun i => by
+    rw [Complex.norm_real, Real.norm_of_nonneg
+      (div_pos (cycWeight_pos hr _) (cycWeight_pos hr _)).le]
+    exact le_cycWeight_div hN hr hr1 i) y
+
+/-- The cyclic shift is an isometry (lower bound). -/
+theorem norm_le_lpOp_cycShift (y : FinLp p (Fin (m + 1))) :
+    ‖y‖ ≤ ‖lpOp p (cycShift m) y‖ := by
+  have := mul_norm_le_lpOp_monomial_apply (p := p) (cycShift_apply m) zero_le_one
+    (fun _ => by rw [norm_one]) y
+  rwa [one_mul] at this
+
+end Norms
+
+/-! ### Matrix identities of the model -/
+
+section Identities
+
+variable (m r N) in
+/-- The diagonal `Δ`. -/
+def cycDiag : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ := diagonal fun i => (cycWeight m r N i : ℂ)
+
+variable (m r N) in
+/-- The diagonal `Δ⁻¹`. -/
+def cycDiagInv : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ :=
+  diagonal fun i => ((cycWeight m r N i)⁻¹ : ℂ)
+
+theorem cycWShift_eq_diag : cycWShift m r N = cycDiag m r N * cycShift m * cycDiagInv m r N :=
+  rfl
+
+theorem cycDiag_mul_cycDiagInv (hr : 0 < r) : cycDiag m r N * cycDiagInv m r N = 1 := by
+  rw [cycDiag, cycDiagInv, diagonal_mul_diagonal, ← diagonal_one]
+  congr 1
+  ext i
+  rw [mul_inv_cancel₀ (by exact_mod_cast (cycWeight_pos hr i).ne')]
+
+theorem cycDiagInv_mul_cycDiag (hr : 0 < r) : cycDiagInv m r N * cycDiag m r N = 1 := by
+  rw [cycDiag, cycDiagInv, diagonal_mul_diagonal, ← diagonal_one]
+  congr 1
+  ext i
+  rw [inv_mul_cancel₀ (by exact_mod_cast (cycWeight_pos hr i).ne')]
+
+variable (m r N) in
+/-- The eigenvector matrix `W = Δ V` of the weighted cycle. -/
+def cycEigvec : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ := cycDiag m r N * cycVandermonde m
+
+variable (m r N) in
+/-- The inverse `W⁻¹ = V⁻¹ Δ⁻¹`. -/
+def cycEigvecInv : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ :=
+  (cycVandermonde m)⁻¹ * cycDiagInv m r N
+
+theorem cycEigvec_mul_inv (hr : 0 < r) : cycEigvec m r N * cycEigvecInv m r N = 1 := by
+  rw [cycEigvec, cycEigvecInv, mul_assoc, ← mul_assoc (cycVandermonde m),
+    mul_nonsing_inv _ (isUnit_det_cycVandermonde m), one_mul, cycDiag_mul_cycDiagInv hr]
+
+theorem cycEigvecInv_mul (hr : 0 < r) : cycEigvecInv m r N * cycEigvec m r N = 1 := by
+  rw [cycEigvec, cycEigvecInv, mul_assoc, ← mul_assoc (cycDiagInv m r N),
+    cycDiagInv_mul_cycDiag hr, one_mul, nonsing_inv_mul _ (isUnit_det_cycVandermonde m)]
+
+/-- **Diagonalization of the weighted cycle**: `C = W diag(ζ) W⁻¹`. -/
+theorem cycWShift_eq_eigvec :
+    cycWShift m r N = cycEigvec m r N * diagonal (cycEig m) * cycEigvecInv m r N := by
+  rw [cycWShift_eq_diag, cycShift_eq, cycEigvec, cycEigvecInv]
+  simp only [mul_assoc]
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+
+omit [DecidableEq ι] in
+theorem fromBlocks_one_mul (X X' : Matrix ι ι ℂ) (Y : Matrix κ κ ℂ) :
+    fromBlocks X 0 0 (1 : Matrix κ κ ℂ) * fromBlocks X' 0 0 Y = fromBlocks (X * X') 0 0 Y := by
+  rw [fromBlocks_multiply]
+  simp
+
+omit [DecidableEq ι] in
+theorem fromBlocks_mul_one (X X' : Matrix ι ι ℂ) (Y : Matrix κ κ ℂ) :
+    fromBlocks X' 0 0 Y * fromBlocks X 0 0 (1 : Matrix κ κ ℂ) = fromBlocks (X' * X) 0 0 Y := by
+  rw [fromBlocks_multiply]
+  simp
+
+theorem fromBlocks_one_inv {X X' : Matrix ι ι ℂ} (h : X * X' = 1) :
+    fromBlocks X 0 0 (1 : Matrix κ κ ℂ) * fromBlocks X' 0 0 1 = 1 := by
+  rw [fromBlocks_one_mul, h, fromBlocks_one]
+
+end Identities
 
 end TransitiveOperators
