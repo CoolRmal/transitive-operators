@@ -118,6 +118,13 @@ standard axioms.
   `exists_pathNilpotent` does not expose. `Hypercyclic/Exp.lean` (Taylor tails,
   $\sigma(e^{cq})=\lbrace 1\rbrace$ for quasinilpotent $q$) and `Hypercyclic/Orbit.lean` are
   proved.
+* [~] `SeqSpace/Hyp*.lean` (§10 on $\ell^p$ and $c_0$): the same organization on the
+  sequence-space machine. `SeqPowRecord` extends `SeqRecord p α ω {0}` by the power fields and a
+  return bound in the auxiliary norm; its limit argument, the recursion and the wiring of
+  `hypercyclicExponential_seqLp` and `hypercyclicExponential_c0` are proved. The middle of each
+  step carries the power block in both norms (auxiliary map $G'\oplus 1$); the endpoints are
+  $p=1$ and $p=\infty$ of the same machine. Open: the step `exists_seqPowStepOut` and the five
+  sub-leaves of `HypLemmas.lean` planned for it.
 * [x] `Closure/` (§11): the Calkin algebra (`CalkinAlgebra.lean`, `Calkin.lean`), semi-Fredholm
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
   point theorem), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete except for the
@@ -131,9 +138,10 @@ standard axioms.
   `K = {0}` with middle `0`, all proved),
   `SquareConstruction.lean` (proved), `Star.lean` (leaves: Lemma `star`, the
   polynomial approximation `exists_comp_near_id` = Lavrentiev/Mergelyan input, the recovery
-  list), `PrimeStep.lean` (leaves: model-form segment path lemma, Lemma `idle`, change of order,
-  the composite round `exists_prStep`), `PrimeConstruction.lean` (schedule and records, proved
-  except the normalization leaf), `Hilbert.lean` (transfer to `H`, proved).
+  list), `PrimeStep.lean` with `IdleModel.lean`, `IdleChain.lean`, `IdleSplit.lean`,
+  `IdleRecover.lean` (the model-form segment path lemma and Lemma `idle` proved; leaves: change
+  of order, the composite round `exists_prStep`), `PrimeConstruction.lean` (schedule and
+  records, proved except the normalization leaf), `Hilbert.lean` (transfer to `H`, proved).
 
 ## Inputs not in Mathlib
 
@@ -232,3 +240,7 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: the interpolation lemma of the sequence-space step (`exists_interpolation`, by
   induction on the order with the cyclic algebra of the nilpotent) is proved with the standard
   axioms only. `spectra_seqLp` and `spectra_c0` now depend only on the four local step lemmas.
+* 2026-12-05: §12 leaves L10 (`exists_nilpotent_near_segment`) and L11 (`exists_idle`, Lemma
+  `idle`) are proved; L11 uses the statement of the recovery list. Skeleton of §10 on $\ell^p$
+  and $c_0$ (`SeqSpace/Hyp*.lean`) merged: both targets are proved from one step
+  `exists_seqPowStepOut`.
