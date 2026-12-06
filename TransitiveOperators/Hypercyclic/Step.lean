@@ -100,8 +100,8 @@ theorem OrdStep.intro_of_family {t t' : E' →L[ℂ] E'} {F : Finset ℂ[X]} {ε
 /-- **A basis of the actions `f(t)`, `f(0) = 0`, with coefficients bounded by the operator
 norm.** The actions form a finite-dimensional space; take a basis `fs i (t)` of it, and use the
 equivalence of the operator norm with the norm `∑ ‖a i‖ ‖fs i (t)‖` (the argument at the start of
-the proof of `lemma2A_op`). The constant `Clin` depends on `t` only, so the power step can fix it
-before it knows the enlarged step. -/
+the proof of `exists_pairs_linearLift`). The constant `Clin` depends on `t` only, so the power
+step can fix it before it knows the enlarged step. -/
 theorem exists_lift_basis (t : E →L[ℂ] E) :
     ∃ (Clin : ℝ) (n : ℕ) (fs : Fin n → ℂ[X]), 1 ≤ Clin ∧ (∀ i, (fs i).coeff 0 = 0) ∧
       (∀ i, aeval t (fs i) ≠ 0) ∧ ∀ f : ℂ[X], f.coeff 0 = 0 → ∃ a : Fin n → ℂ,
