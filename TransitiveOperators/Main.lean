@@ -46,14 +46,14 @@ theorem spectra_funLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
 
 /-- On `c₀` some invertible transitive operator with spectrum the unit circle has a
 non-transitive inverse. -/
-theorem nontransitiveInverse_c0 : HasNontransitiveInverse C0 := by
-  sorry
+theorem nontransitiveInverse_c0 : HasNontransitiveInverse C0 :=
+  hasNontransitiveInverse_c0
 
 /-- On `ℓ^p`, `1 ≤ p < ∞`, some invertible transitive operator with spectrum the unit circle has
 a non-transitive inverse. -/
 theorem nontransitiveInverse_seqLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
-    HasNontransitiveInverse (SeqLp p) := by
-  sorry
+    HasNontransitiveInverse (SeqLp p) :=
+  hasNontransitiveInverse_seqLp p hp
 
 /-- On `L^p[0,1]`, `1 ≤ p < ∞`, some invertible transitive operator with spectrum the unit
 circle has a non-transitive inverse. -/

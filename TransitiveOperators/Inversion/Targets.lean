@@ -3,6 +3,7 @@ module
 public import TransitiveOperators.Inversion.Certificate
 public import TransitiveOperators.Inversion.Transfer
 public import TransitiveOperators.Inversion.Construction
+public import TransitiveOperators.Inversion.SeqConstruction
 public import TransitiveOperators.Basic.Hilbert
 
 /-!
@@ -12,7 +13,8 @@ A transitive `T₀` with `σ(T₀) = circK = {w : |w + 1| = 1}` and `x`, `Φ` wi
 `Φ((1 + T₀)^{-(k+1)} x) = 0` for all `k` give `T = 1 + T₀`: transitive (translation), with
 `σ(T) = 1 + circK = 𝕋`, and the certificate theorem gives a non-transitive inverse
 (`hasNontransitiveInverse_of_circK`). On `L^p[0,1]` the construction of §8 provides `T₀`, `x`,
-`Φ`; on a separable infinite-dimensional Hilbert space we transfer from `L^2[0,1]`.
+`Φ`, and so does its sequence-space version on `ℓ^p` and `c₀`; on a separable
+infinite-dimensional Hilbert space we transfer from `L^2[0,1]`.
 -/
 
 @[expose] public section
@@ -51,6 +53,15 @@ theorem hasNontransitiveInverse_of_circK {X : Type*} [NormedAddCommGroup X] [Nor
 theorem hasNontransitiveInverse_funLp (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
     HasNontransitiveInverse (FunLp p) := by
   obtain ⟨T₀, hT, hσ, x, Φ, hx, hmom⟩ := exists_inverseCertificate_funLp p hp
+  exact hasNontransitiveInverse_of_circK T₀ hT hσ x Φ hx hmom
+
+theorem hasNontransitiveInverse_seqLp (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
+    HasNontransitiveInverse (SeqLp p) := by
+  obtain ⟨T₀, hT, hσ, x, Φ, hx, hmom⟩ := exists_inverseCertificate_seqLp p hp
+  exact hasNontransitiveInverse_of_circK T₀ hT hσ x Φ hx hmom
+
+theorem hasNontransitiveInverse_c0 : HasNontransitiveInverse C0 := by
+  obtain ⟨T₀, hT, hσ, x, Φ, hx, hmom⟩ := exists_inverseCertificate_c0
   exact hasNontransitiveInverse_of_circK T₀ hT hσ x Φ hx hmom
 
 theorem hasNontransitiveInverse_hilbert (H : Type*) [NormedAddCommGroup H]

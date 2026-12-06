@@ -130,10 +130,10 @@ theorem placeOne_apply (y : FinLp p (Fin L)) (o : Fin 4) (s : Fin L) :
     placeOne p y (o, s) = if o = 1 then y s else 0 := by
   by_cases ho : o = 1
   · subst ho
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     change LinearIsometry.piLpExtendByZero p ℂ ℂ (slotList L 1) y (slotList L 1 s) = y s
     simp [(slotList L 1).injective.extend_apply]
-  · rw [if_neg ho]
+  · rw [ite_eq_right ho]
     refine LinearIsometry.piLpExtendByZero_apply_eq_zero ?_ y
     rintro ⟨t, ht⟩
     rw [slotList_apply] at ht
@@ -160,7 +160,7 @@ theorem midOut_midIn (y : FinLp p (Fin L)) : midOut p d (midIn p d y) = y := by
   change rowL p 1 (extL p d L (midL p d (placeOne p y))) = y
   rw [extL_midL_of_supp (placeOne_supp h y)]
   ext s
-  rw [rowL_apply, rowSlice_apply, placeOne_apply, if_pos rfl]
+  rw [rowL_apply, rowSlice_apply, placeOne_apply, ite_eq_left rfl]
 
 omit h in
 theorem norm_midOut_le (c : FinLp p (Fin (4 * L - 2 * d))) : ‖midOut p d c‖ ≤ ‖c‖ := by
@@ -182,16 +182,16 @@ theorem midOp_midIn (U : FinLp p (Fin L) →L[ℂ] FinLp p (Fin L)) (y : FinLp p
   · subst h1
     have hrow : ofLp (placeOne p y) ∘ slotList L 1 = ofLp y := by
       funext t
-      exact (placeOne_apply y 1 t).trans (if_pos rfl)
-    rw [if_pos (Or.inl rfl), if_pos rfl, hrow, hU y]
+      exact (placeOne_apply y 1 t).trans (ite_eq_left rfl)
+    rw [ite_eq_left (Or.inl rfl), ite_eq_left rfl, hrow, hU y]
   · by_cases h3 : o = 3
     · subst h3
       have hrow : ofLp (placeOne p y) ∘ slotList L 3 = 0 := by
         funext t
-        exact (placeOne_apply y 3 t).trans (if_neg (by decide))
-      rw [if_pos (Or.inr rfl), if_neg (by decide), hrow, mulVec_zero]
+        exact (placeOne_apply y 3 t).trans (ite_eq_right (by decide))
+      rw [ite_eq_left (Or.inr rfl), ite_eq_right (by decide), hrow, mulVec_zero]
       rfl
-    · rw [if_neg (by tauto), if_neg h1]
+    · rw [ite_eq_right (by tauto), ite_eq_right h1]
 
 /-- Inverse powers of `1 + midOp U` on list `1`. -/
 theorem inverse_one_add_midOp_pow_midIn (U : FinLp p (Fin L) →L[ℂ] FinLp p (Fin L))

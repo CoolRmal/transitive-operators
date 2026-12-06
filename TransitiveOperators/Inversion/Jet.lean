@@ -37,7 +37,7 @@ theorem norm_pow_le_of_norm_one_le {A : Type*} [NormedRing A] (h1 : ‖(1 : A)�
 
 /-- The norm of a polynomial in an element of a normed algebra is at most the weighted
 coefficient sum. -/
-theorem norm_aeval_le_sum_coeff {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+theorem norm_aeval_le_sum_coeff_alg {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
     (h1 : ‖(1 : A)‖ ≤ 1) (P : ℂ[X]) (a : A) :
     ‖aeval a P‖ ≤ ∑ i ∈ P.support, ‖P.coeff i‖ * ‖a‖ ^ i := by
   have h : aeval a P = ∑ i ∈ P.support, P.coeff i • a ^ i := by
