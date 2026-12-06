@@ -216,8 +216,39 @@ theorem diff : (hK.tower p).DiffIneq (hK.b p) (fun n => (1 / 2) ^ n) (hK.F p) :=
   rw [← hK.stepH_eq p N K z, ← hK.stepH_eq p N K z']
   exact (hK.outs p (N + K)).diff ⟨N, by omega⟩ z z'
 
+/-- The auxiliary bound of group `N` on level `N + K`. -/
+def pbd (N K : ℕ) : ℝ := (hK.stages p (N + K)).Pbd ⟨N, by omega⟩
+
+/-- After the active steps the auxiliary bounds of a group grow by a summable amount. -/
+theorem pbd_le (N j : ℕ) : hK.pbd p N (N + 1 + j) ≤ hK.pbd p N (N + 1) + (1 - (1 / 2) ^ j) := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    have h1 : hK.pbd p N (N + 1 + j + 1) ≤
+        hK.pbd p N (N + 1 + j) + (1 / 2) ^ (N + (N + 1 + j) + 1) :=
+      (hK.outs p (N + (N + 1 + j))).Pbd_le ⟨N, by omega⟩ (show 2 * N < N + (N + 1 + j) by omega)
+    have h2 : ((1 : ℝ) / 2) ^ (N + (N + 1 + j) + 1) ≤ (1 / 2) ^ (j + 1) :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+    have h3 : ((1 : ℝ) / 2) ^ (j + 1) = (1 / 2) ^ j / 2 := by ring
+    rw [show N + 1 + (j + 1) = N + 1 + j + 1 by omega, pow_succ]
+    linarith
+
+/-- A uniform bound for the auxiliary bounds of a group. -/
+theorem pbd_le_sum (N K : ℕ) :
+    hK.pbd p N K ≤ ∑ j ∈ Finset.range (N + 2), |hK.pbd p N j| + 1 := by
+  have hlow : ∀ K, K ≤ N + 1 → hK.pbd p N K ≤ ∑ j ∈ Finset.range (N + 2), |hK.pbd p N j| :=
+    fun K hKN => (le_abs_self _).trans (Finset.single_le_sum (f := fun j => |hK.pbd p N j|)
+      (fun j _ => abs_nonneg _) (Finset.mem_range.2 (by omega)))
+  rcases le_or_gt K (N + 1) with hKN | hKN
+  · linarith [hlow K hKN]
+  · obtain ⟨j, rfl⟩ : ∃ j, K = N + 1 + j := ⟨K - (N + 1), by omega⟩
+    have := hK.pbd_le p N j
+    have := hlow (N + 1) le_rfl
+    have : (0 : ℝ) ≤ (1 / 2) ^ j := by positivity
+    linarith
+
 /-- (ispseq-M) with the modified representatives of Lemma 7A. `Mb` is
-`1 + max_{K ≤ N + 1} Pbd` of group `N` (`Pbd_le` after the active steps, with
+`1 + ∑_{K ≤ N + 1} |Pbd|` of group `N` (`Pbd_le` after the active steps, with
 `∑ (1/2)^(m+1) ≤ 1`); `g = ∑ a i • q i` from the step's `mod` at level `N + K`, with
 `aeval t g = P N z` (value and auxiliary bound via `P_ny`), the bound on later middles from
 `poly` of the later steps and `req_mono` (as `SpecHyp.mod`). -/
@@ -228,7 +259,33 @@ theorem mod (N : ℕ) : ∃ Mb : ℝ, ∀ K (z : (hK.tower p).E (N + K)),
         Mb * (hK.tower p).ny (N + K) y) ∧
       (∀ k, N + K ≤ k → ‖aeval (hK.outs p k).V g‖ ≤ 1) ∧
       lipConst g (5 + 1) * (hK.outs p (N + K)).r ≤ (1 / 2) ^ (N + K) / 2 := by
-  sorry
+  refine ⟨∑ j ∈ Finset.range (N + 2), |hK.pbd p N j| + 1, fun K z hz => ?_⟩
+  obtain ⟨n, a, q, δ, haeval, hlip, hsum, hq⟩ := (hK.outs p (N + K)).mod ⟨N, by omega⟩ z hz
+  refine ⟨∑ i, a i • q i, ?_, ?_, fun y => ?_, fun k hk => ?_, hlip⟩
+  · simp [(hq _).1]
+  · rw [haeval]
+    rfl
+  · rw [haeval]
+    exact ((hK.stages p (N + K)).P_ny ⟨N, by omega⟩ z y).trans
+      (mul_le_mul_of_nonneg_right (hK.pbd_le_sum p N K) (norm_nonneg _))
+  obtain ⟨hρ, hη, hD, hA⟩ := hK.req_mono p hk
+  have hqk : ∀ i, ‖aeval (hK.outs p k).V (q i)‖ ≤
+      2 * δ + (hK.stages p (N + K + 1)).ηreq := by
+    intro i
+    obtain ⟨hq0, hqD, hqA, hqK⟩ := hq i
+    refine ((hK.outs p k).poly (q i) hq0 (lt_of_lt_of_le hqD hD) (hqA.trans hA) δ
+      fun z hz => hqK z (hz.trans hρ)).trans ?_
+    change 2 * δ + (hK.stages p (k + 1)).ηreq ≤ _
+    linarith
+  rw [map_sum]
+  calc ‖∑ i, aeval (hK.outs p k).V (a i • q i)‖
+      ≤ ∑ i, ‖aeval (hK.outs p k).V (a i • q i)‖ := norm_sum_le _ _
+    _ ≤ ∑ i, ‖a i‖ * (2 * δ + (hK.stages p (N + K + 1)).ηreq) := by
+        refine Finset.sum_le_sum fun i _ => ?_
+        rw [map_smul, norm_smul]
+        exact mul_le_mul_of_nonneg_left (hqk i) (norm_nonneg _)
+    _ = (∑ i, ‖a i‖) * (2 * δ + (hK.stages p (N + K + 1)).ηreq) := by rw [Finset.sum_mul]
+    _ ≤ 1 := hsum
 
 /-- The record of the recursion. -/
 def seqRecord : SeqRecord p α ω K where
