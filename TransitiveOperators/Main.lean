@@ -8,6 +8,7 @@ public import TransitiveOperators.Hypercyclic.FunLp
 public import TransitiveOperators.Polynomial.Hilbert
 public import TransitiveOperators.SeqSpace.Spectra
 public import TransitiveOperators.SeqSpace.HypTargets
+public import TransitiveOperators.Inversion.Targets
 
 /-!
 # The main theorems
@@ -45,27 +46,27 @@ theorem spectra_funLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
 
 /-- On `c₀` some invertible transitive operator with spectrum the unit circle has a
 non-transitive inverse. -/
-theorem nontransitiveInverse_c0 : HasNontransitiveInverse C0 := by
-  sorry
+theorem nontransitiveInverse_c0 : HasNontransitiveInverse C0 :=
+  hasNontransitiveInverse_c0
 
 /-- On `ℓ^p`, `1 ≤ p < ∞`, some invertible transitive operator with spectrum the unit circle has
 a non-transitive inverse. -/
 theorem nontransitiveInverse_seqLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
-    HasNontransitiveInverse (SeqLp p) := by
-  sorry
+    HasNontransitiveInverse (SeqLp p) :=
+  hasNontransitiveInverse_seqLp p hp
 
 /-- On `L^p[0,1]`, `1 ≤ p < ∞`, some invertible transitive operator with spectrum the unit
 circle has a non-transitive inverse. -/
 theorem nontransitiveInverse_funLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
-    HasNontransitiveInverse (FunLp p) := by
-  sorry
+    HasNontransitiveInverse (FunLp p) :=
+  hasNontransitiveInverse_funLp p hp
 
 /-- On every separable infinite-dimensional complex Hilbert space some invertible transitive
 operator with spectrum the unit circle has a non-transitive inverse. -/
 theorem nontransitiveInverse_hilbert (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [TopologicalSpace.SeparableSpace H] (hH : ¬ FiniteDimensional ℂ H) :
-    HasNontransitiveInverse H := by
-  sorry
+    HasNontransitiveInverse H :=
+  hasNontransitiveInverse_hilbert H hH
 
 /-! ### An operator on `c₀` transitive together with its adjoint on `ℓ¹` (§9) -/
 

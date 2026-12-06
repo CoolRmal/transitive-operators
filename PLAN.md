@@ -101,8 +101,23 @@ standard axioms.
 
 ### Later sections
 
-* [ ] `Inversion/` (§8): finite cyclic correction of inverse moments, the jet lemma, the two
-  witnesses, the behaviour of $(T-z)^{-1}$ on both components of the resolvent set.
+* [x] `Inversion/` (§8): the four `nontransitiveInverse_*` targets. Key observation: in the
+  nilpotent variable $w=z-1$ the forward construction of §8 is the §7 construction for the
+  circle `circK` $=\lbrace w : \lvert w+1\rvert=1\rbrace$ (`Circle.lean`), whose middles
+  $U\oplus 0\oplus U$ are exactly those of both §7 machines; so `SpecRecord p circK` and
+  `SeqRecord p α ω circK` with their limit arguments are reused unchanged, and only the
+  recursion changes. `Certificate.lean`: a transitive $T$ with $\sigma(T)=\mathbb T$ and
+  $x,\Phi$ with $\Phi x=1$, $\Phi(T^{-k}x)=0$ ($k\ge1$) has a non-transitive inverse (both
+  components of the resolvent set). `Transfer.lean`: transport along `≃L` (Hilbert case from
+  $L^2$). `Witness.lean`: compatible functionals ($f_{m+1}\circ J=f_m$, replacing the draft's
+  retractions $\pi_m$) extend to $X^*$; the moments survive the limit. `PowBound.lean`:
+  algebraic perturbation of inverse moments (replacing the Cauchy estimate), unipotent power
+  bounds. `Jet.lean`: the jet lemma (polynomials $q_j\equiv X^{j+1}$ mod $X^N$, small at every
+  $U$ with $\lVert 1+U\rVert\le 1+\theta$) and the coefficient bound; they replace Lemma 7A in
+  the `mod` field, with one request `θreq` on all later middles. `Correction*.lean`, `Cycle*.lean`:
+  the finite correction lemma. `Stage`, `Step`, `Construction` ($L^p$) and `SeqAux`, `SeqStage`,
+  `SeqStep`, `SeqConstruction` ($\ell^p$, $c_0$): the recursion with the witnesses carried along;
+  `Targets.lean`: assembly ($T=1+T_0$).
 * [x] `Adjoint/` (§9): `c0_and_adjoint_transitive`. The sequence-space machine on $c_0$ with
   the weights $\omega_m=\sqrt{m+1}$ (`Weights.lean`); the coordinate pairing and the Banach
   adjoint on $\ell^1$ (`Duality.lean`); the limit argument along bounded threads, which gives
@@ -273,3 +288,11 @@ hypotheses in `Challenge.lean`.
 * 2026-12-06: the local preliminary Comparator run (sandbox off, so not a Palomar report) on the
   thirteen proved targets is accepted by the con-ron, NanoDa and Lean kernels (75936
   declarations; 172 s; 6.3 GB peak memory).
+* 2026-12-06: §8 (`Inversion/`) is proved. **17/17 targets**: `nontransitiveInverse_funLp`,
+  `nontransitiveInverse_hilbert`, `nontransitiveInverse_seqLp` and `nontransitiveInverse_c0`
+  are proved with the standard axioms only. The draft's argument holds. The formalization
+  works in the nilpotent variable (the §7 recursions for the circle $\lvert w+1\rvert=1$),
+  replaces the retractions $\pi_m$ by exactly compatible functionals, the Cauchy estimate by an
+  algebraic perturbation bound for inverse powers, and Lemma 7A by the jet lemma with one
+  request $\theta$ on later middles; moment radii $1-1/(4(m+1))$ and budgets $4\cdot 4^{-m}$ are
+  re-chosen so that the zones of §7 for the circle are covered.
