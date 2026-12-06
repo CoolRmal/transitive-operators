@@ -4,6 +4,7 @@ public import TransitiveOperators.Statement
 public import TransitiveOperators.Closure.Main
 public import TransitiveOperators.Spectrum.Hilbert
 public import TransitiveOperators.Hypercyclic.FunLp
+public import TransitiveOperators.Polynomial.Hilbert
 
 /-!
 # The main theorems
@@ -164,8 +165,8 @@ theorem square_not_transitive (H : Type*) [NormedAddCommGroup H] [InnerProductSp
     [CompleteSpace H] [TopologicalSpace.SeparableSpace H] (hH : ¬ FiniteDimensional ℂ H) :
     ∃ T : H →L[ℂ] H, spectrum ℂ T = {0} ∧ IsTransitive T ∧ ¬ IsTransitive (T ^ 2) ∧
       ∃ M : Submodule ℂ H, IsClosed (M : Set H) ∧ M ≠ ⊥ ∧ Mᗮ ≠ ⊥ ∧
-        (∀ x ∈ M, T x ∈ Mᗮ) ∧ ∀ x ∈ Mᗮ, T x ∈ M := by
-  sorry
+        (∀ x ∈ M, T x ∈ Mᗮ) ∧ ∀ x ∈ Mᗮ, T x ∈ M :=
+  square_not_transitive_aux H hH
 
 /-- Theorem 12.2 (prescribed prime divisors): for any set `P` of primes there is a transitive
 quasinilpotent `T` on a separable infinite-dimensional Hilbert space such that, for every
@@ -176,7 +177,7 @@ theorem prescribed_prime_divisors (H : Type*) [NormedAddCommGroup H] [InnerProdu
     (P : Set ℕ) (hP : ∀ ℓ ∈ P, ℓ.Prime) :
     ∃ T : H →L[ℂ] H, spectrum ℂ T = {0} ∧
       ∀ p : ℂ[X], IsTransitive (aeval T p) ↔
-        0 < p.natDegree ∧ ∀ ℓ ∈ P, p ∉ Set.range (expand ℂ ℓ) := by
-  sorry
+        0 < p.natDegree ∧ ∀ ℓ ∈ P, p ∉ Set.range (expand ℂ ℓ) :=
+  prescribed_prime_divisors_aux H hH P hP
 
 end TransitiveOperators
