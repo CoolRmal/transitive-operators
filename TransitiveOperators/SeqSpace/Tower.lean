@@ -47,6 +47,53 @@ open scoped ENNReal NNReal
 
 namespace TransitiveOperators
 
+/-! ### Scalar facts used for the towers -/
+
+section pcombAux
+
+variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
+
+/-- Monotonicity of `pcomb` in nonnegative entries. -/
+theorem pcomb_le_pcomb_of_nonneg {a b c a' b' c' : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (haa : a ≤ a') (hbb : b ≤ b') (hcc : c ≤ c') : pcomb p a b c ≤ pcomb p a' b' c' := by
+  refine pcomb_le_pcomb ?_ ?_ ?_
+  · rwa [abs_of_nonneg ha, abs_of_nonneg (ha.trans haa)]
+  · rwa [abs_of_nonneg hb, abs_of_nonneg (hb.trans hbb)]
+  · rwa [abs_of_nonneg hc, abs_of_nonneg (hc.trans hcc)]
+
+/-- `pcomb` is at most the sum of the moduli of its entries. -/
+theorem pcomb_le_abs_add_abs_add_abs (a b c : ℝ) : pcomb p a b c ≤ |a| + |b| + |c| := by
+  have h1 := pcomb_add_le (p := p) a 0 0 0 b c
+  have h2 := pcomb_add_le (p := p) 0 b 0 0 0 c
+  simp only [add_zero, zero_add] at h1 h2
+  rw [pcomb_left] at h1
+  rw [pcomb_mid, pcomb_right] at h2
+  linarith
+
+/-- One more coordinate of a finite `ℓ^p` vector is one `pcomb` step (`secNorm_succ` from `0`). -/
+theorem norm_toLp_fin_succ (g : ℕ → ℝ) (K : ℕ) :
+    ‖(WithLp.toLp p (fun i : Fin (K + 1) => g i) : PiLp p (fun _ : Fin (K + 1) => ℝ))‖ =
+      pcomb p ‖(WithLp.toLp p (fun i : Fin K => g i) : PiLp p (fun _ : Fin K => ℝ))‖ (g K) 0 := by
+  have h := secNorm_succ (p := p) g 0 K
+  simp only [secNorm, zero_add] at h
+  exact h
+
+theorem pos_toReal_of_ne_top (hp : p ≠ ⊤) : 0 < p.toReal :=
+  ENNReal.toReal_pos (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne' hp
+
+/-- For `p < ∞`, `pcomb p a b c ^ p = |a| ^ p + |b| ^ p + |c| ^ p`. -/
+theorem pcomb_rpow_of_ne_top (hp : p ≠ ⊤) (a b c : ℝ) :
+    pcomb p a b c ^ p.toReal = |a| ^ p.toReal + |b| ^ p.toReal + |c| ^ p.toReal := by
+  have hq := pos_toReal_of_ne_top hp
+  rw [pcomb, PiLp.norm_eq_sum hq, ← Real.rpow_mul (by positivity), one_div_mul_cancel hq.ne',
+    Real.rpow_one]
+  simp [Fin.sum_univ_three, Real.norm_eq_abs]
+
+theorem pw_rpow_of_ne_top (hp : p ≠ ⊤) {a : ℝ} (ha : 0 ≤ a) : pw p a ^ p.toReal = a := by
+  rw [pw, ← Real.rpow_mul ha, one_div_mul_cancel (pos_toReal_of_ne_top hp).ne', Real.rpow_one]
+
+end pcombAux
+
 /-- A step of the sequence construction: coordinates `(u, c, v)` of `E'`, the norm of `E'` in
 difference coordinates, and the auxiliary norm `ny'` of `E'` in terms of the auxiliary norm
 `ny` of `E`. -/
@@ -235,13 +282,75 @@ theorem inverse_diag {A : E →L[ℂ] E} {W : M →L[ℂ] M} {B : E →L[ℂ] E}
     (hW : IsUnit W) (hB : IsUnit B) :
     IsUnit (S.diag A W B) ∧
       Ring.inverse (S.diag A W B) = S.diag (Ring.inverse A) (Ring.inverse W) (Ring.inverse B) := by
-  sorry
+  have h₁ : S.diag A W B * S.diag (Ring.inverse A) (Ring.inverse W) (Ring.inverse B) = 1 := by
+    rw [diag_mul, Ring.mul_inverse_cancel _ hA, Ring.mul_inverse_cancel _ hW,
+      Ring.mul_inverse_cancel _ hB, diag_one]
+  have h₂ : S.diag (Ring.inverse A) (Ring.inverse W) (Ring.inverse B) * S.diag A W B = 1 := by
+    rw [diag_mul, Ring.inverse_mul_cancel _ hA, Ring.inverse_mul_cancel _ hW,
+      Ring.inverse_mul_cancel _ hB, diag_one]
+  exact ⟨⟨⟨_, _, h₁, h₂⟩, rfl⟩, Ring.inverse_unit ⟨_, _, h₁, h₂⟩⟩
 
 /-- `dmap F (u, c, v) = (F u, 0, F v)` (the manuscript's `DF`, l. 450–451). -/
 def dmap (F : E → E) (z : E') : E' := S.tri (F (S.fst z)) 0 (F (S.lst z))
 
 theorem dmap_Jlin (F : E → E) (v : E) : S.dmap F (S.Jlin v) = S.Jlin (F v) := by
   rw [dmap, fst_Jlin, lst_Jlin, Jlin_apply]
+
+/-! #### Coordinates of sums and multiples, and the slots under the two norms -/
+
+private theorem fst_zero : S.fst 0 = 0 := by simp [fst]
+
+private theorem lst_zero : S.lst 0 = 0 := by simp [lst]
+
+private theorem mid_zero : S.mid 0 = 0 := by simp [mid]
+
+private theorem fst_add (z z' : E') : S.fst (z + z') = S.fst z + S.fst z' := by simp [fst]
+
+private theorem lst_add (z z' : E') : S.lst (z + z') = S.lst z + S.lst z' := by simp [lst]
+
+private theorem mid_add (z z' : E') : S.mid (z + z') = S.mid z + S.mid z' := by simp [mid]
+
+private theorem fst_smul (r : ℂ) (z : E') : S.fst (r • z) = r • S.fst z := by simp [fst]
+
+private theorem lst_smul (r : ℂ) (z : E') : S.lst (r • z) = r • S.lst z := by simp [lst]
+
+private theorem mid_smul (r : ℂ) (z : E') : S.mid (r • z) = r • S.mid z := by simp [mid]
+
+/-- Removing the last slot: `z - (t, 0, t) = (u - t, c, v - t)`. -/
+private theorem sub_tri_eq (z : E') (t : E) :
+    z - S.tri t 0 t = S.tri (S.fst z - t) (S.mid z) (S.lst z - t) := by
+  conv_lhs => rw [← S.tri_fst_mid_lst z]
+  rw [← S.tri_sub, sub_zero]
+
+section norms
+
+variable [Fact (1 ≤ p)]
+
+private theorem norm_lst_le' (z : E') : ‖S.lst z‖ ≤ ‖z‖ := by
+  rw [S.norm_eq' z]
+  exact (le_abs_self _).trans (abs_le_pcomb_left _ _ _)
+
+private theorem norm_mid_le' (z : E') : ‖S.mid z‖ ≤ ‖z‖ := by
+  rw [S.norm_eq' z]
+  exact (le_abs_self _).trans (abs_le_pcomb_right _ _ _)
+
+private theorem w_mul_ny_sub_le' (z : E') : w * ny (S.fst z - S.lst z) ≤ ‖z‖ := by
+  rw [S.norm_eq' z]
+  exact (le_abs_self _).trans (abs_le_pcomb_mid _ _ _)
+
+private theorem pw_mul_ny_fst_le' (z : E') : pw p a * ny (S.fst z) ≤ ny' z := by
+  rw [S.ny_eq' z]
+  exact (le_abs_self _).trans (abs_le_pcomb_left _ _ _)
+
+private theorem pw_mul_ny_lst_le' (z : E') : pw p (1 - a) * ny (S.lst z) ≤ ny' z := by
+  rw [S.ny_eq' z]
+  exact (le_abs_self _).trans (abs_le_pcomb_mid _ _ _)
+
+private theorem norm_mid_le_ny' (z : E') : ‖S.mid z‖ ≤ ny' z := by
+  rw [S.ny_eq' z]
+  exact (le_abs_self _).trans (abs_le_pcomb_right _ _ _)
+
+end norms
 
 end SeqStep
 
@@ -284,16 +393,37 @@ theorem ny_nonneg (m : ℕ) (z : 𝔗.E m) : 0 ≤ 𝔗.ny m z := by
   | succ m => rw [(𝔗.step m).ny_eq]; exact pcomb_nonneg _ _ _
 
 theorem ny_zero (m : ℕ) : 𝔗.ny m 0 = 0 := by
-  sorry
+  induction m with
+  | zero => rw [𝔗.ny_zero_eq, norm_zero]
+  | succ m ih =>
+    rw [(𝔗.step m).ny_eq', (𝔗.step m).fst_zero, (𝔗.step m).lst_zero, (𝔗.step m).mid_zero, ih,
+      norm_zero, mul_zero, mul_zero, pcomb_zero]
 
 theorem ny_add_le (m : ℕ) (z z' : 𝔗.E m) : 𝔗.ny m (z + z') ≤ 𝔗.ny m z + 𝔗.ny m z' := by
-  sorry
+  induction m with
+  | zero => rw [𝔗.ny_zero_eq, 𝔗.ny_zero_eq, 𝔗.ny_zero_eq]; exact norm_add_le z z'
+  | succ m ih =>
+    have ha := pw_nonneg p (𝔗.α_pos m).le
+    have hb := pw_nonneg p (sub_nonneg.2 (𝔗.α_lt_one m).le)
+    rw [(𝔗.step m).ny_eq', (𝔗.step m).ny_eq', (𝔗.step m).ny_eq', (𝔗.step m).fst_add,
+      (𝔗.step m).lst_add, (𝔗.step m).mid_add]
+    refine (pcomb_le_pcomb_of_nonneg (mul_nonneg ha (𝔗.ny_nonneg _ _))
+      (mul_nonneg hb (𝔗.ny_nonneg _ _)) (norm_nonneg _)
+      (mul_le_mul_of_nonneg_left (ih _ _) ha) (mul_le_mul_of_nonneg_left (ih _ _) hb)
+      (norm_add_le _ _)).trans ?_
+    rw [mul_add, mul_add]
+    exact pcomb_add_le _ _ _ _ _ _
 
 theorem ny_smul (m : ℕ) (r : ℂ) (z : 𝔗.E m) : 𝔗.ny m (r • z) = ‖r‖ * 𝔗.ny m z := by
-  sorry
+  induction m with
+  | zero => rw [𝔗.ny_zero_eq, 𝔗.ny_zero_eq]; exact norm_smul r z
+  | succ m ih =>
+    rw [(𝔗.step m).ny_eq', (𝔗.step m).ny_eq', (𝔗.step m).fst_smul, (𝔗.step m).lst_smul,
+      (𝔗.step m).mid_smul, ih, ih, norm_smul, ← pcomb_smul (norm_nonneg r)]
+    congr 1 <;> ring
 
 theorem ny_neg (m : ℕ) (z : 𝔗.E m) : 𝔗.ny m (-z) = 𝔗.ny m z := by
-  sorry
+  rw [← neg_one_smul ℂ z, ny_smul, norm_neg, norm_one, one_mul]
 
 theorem ny_sub_comm (m : ℕ) (z z' : 𝔗.E m) : 𝔗.ny m (z - z') = 𝔗.ny m (z' - z) := by
   rw [← neg_sub, ny_neg]
@@ -304,18 +434,105 @@ theorem ny_sub_le (m : ℕ) (z z' z'' : 𝔗.E m) :
   rwa [sub_add_sub_cancel] at this
 
 theorem abs_ny_sub_ny_le (m : ℕ) (z z' : 𝔗.E m) : |𝔗.ny m z - 𝔗.ny m z'| ≤ 𝔗.ny m (z - z') := by
-  sorry
+  have h1 := 𝔗.ny_add_le m (z - z') z'
+  have h2 := 𝔗.ny_add_le m (z' - z) z
+  rw [sub_add_cancel] at h1 h2
+  rw [𝔗.ny_sub_comm m z' z] at h2
+  rw [abs_sub_le_iff]
+  constructor <;> linarith
 
 /-- The auxiliary norms are norms: positive definite (as `0 < α m < 1`, `0 < ω m`). -/
 theorem ny_eq_zero_iff (m : ℕ) (z : 𝔗.E m) : 𝔗.ny m z = 0 ↔ z = 0 := by
-  sorry
+  refine ⟨fun h => ?_, fun h => by rw [h, 𝔗.ny_zero]⟩
+  induction m with
+  | zero => rwa [𝔗.ny_zero_eq, norm_eq_zero] at h
+  | succ m ih =>
+    rw [(𝔗.step m).ny_eq'] at h
+    have h1 := abs_le_pcomb_left (p := p) (pw p (α m) * 𝔗.ny m ((𝔗.step m).fst z))
+      (pw p (1 - α m) * 𝔗.ny m ((𝔗.step m).lst z)) ‖(𝔗.step m).mid z‖
+    have h2 := abs_le_pcomb_mid (p := p) (pw p (α m) * 𝔗.ny m ((𝔗.step m).fst z))
+      (pw p (1 - α m) * 𝔗.ny m ((𝔗.step m).lst z)) ‖(𝔗.step m).mid z‖
+    have h3 := abs_le_pcomb_right (p := p) (pw p (α m) * 𝔗.ny m ((𝔗.step m).fst z))
+      (pw p (1 - α m) * 𝔗.ny m ((𝔗.step m).lst z)) ‖(𝔗.step m).mid z‖
+    rw [h, abs_nonpos_iff] at h1 h2 h3
+    have hu : (𝔗.step m).fst z = 0 :=
+      ih _ ((mul_eq_zero.1 h1).resolve_left (pw_pos p (𝔗.α_pos m)).ne')
+    have hv : (𝔗.step m).lst z = 0 :=
+      ih _ ((mul_eq_zero.1 h2).resolve_left (pw_pos p (sub_pos.2 (𝔗.α_lt_one m))).ne')
+    rw [norm_eq_zero] at h3
+    rw [← (𝔗.step m).tri_fst_mid_lst z, hu, hv, h3, (𝔗.step m).tri_zero]
 
 /-- The two norms of a level are equivalent (finite dimension). -/
 theorem exists_ny_le_norm (m : ℕ) : ∃ C, 0 < C ∧ ∀ z : 𝔗.E m, 𝔗.ny m z ≤ C * ‖z‖ := by
-  sorry
+  induction m with
+  | zero => exact ⟨1, one_pos, fun z => by rw [𝔗.ny_zero_eq, one_mul]⟩
+  | succ m ih =>
+    obtain ⟨C, hC, hCz⟩ := ih
+    have hω := 𝔗.ω_pos m
+    refine ⟨2 * C + (ω m)⁻¹ + 1, by have := inv_pos.2 hω; linarith, fun z => ?_⟩
+    have hv := (𝔗.step m).norm_lst_le' z
+    have hc := (𝔗.step m).norm_mid_le' z
+    have hd : 𝔗.ny m ((𝔗.step m).fst z - (𝔗.step m).lst z) ≤ (ω m)⁻¹ * ‖z‖ := by
+      rw [inv_mul_eq_div, le_div_iff₀ hω, mul_comm]
+      exact (𝔗.step m).w_mul_ny_sub_le' z
+    have hu : 𝔗.ny m ((𝔗.step m).fst z) ≤
+        𝔗.ny m ((𝔗.step m).fst z - (𝔗.step m).lst z) + 𝔗.ny m ((𝔗.step m).lst z) := by
+      have := 𝔗.ny_add_le m ((𝔗.step m).fst z - (𝔗.step m).lst z) ((𝔗.step m).lst z)
+      rwa [sub_add_cancel] at this
+    have hnu := 𝔗.ny_nonneg m ((𝔗.step m).fst z)
+    have hnv := 𝔗.ny_nonneg m ((𝔗.step m).lst z)
+    have e1 : pw p (α m) * 𝔗.ny m ((𝔗.step m).fst z) ≤ 𝔗.ny m ((𝔗.step m).fst z) :=
+      mul_le_of_le_one_left hnu (pw_le_one p (𝔗.α_pos m).le (𝔗.α_lt_one m).le)
+    have e2 : pw p (1 - α m) * 𝔗.ny m ((𝔗.step m).lst z) ≤ 𝔗.ny m ((𝔗.step m).lst z) :=
+      mul_le_of_le_one_left hnv (pw_le_one p (sub_nonneg.2 (𝔗.α_lt_one m).le)
+        (by linarith [𝔗.α_pos m]))
+    have e3 : 𝔗.ny m ((𝔗.step m).lst z) ≤ C * ‖z‖ :=
+      (hCz _).trans (mul_le_mul_of_nonneg_left hv hC.le)
+    rw [(𝔗.step m).ny_eq']
+    refine (pcomb_le_abs_add_abs_add_abs _ _ _).trans ?_
+    rw [abs_of_nonneg (mul_nonneg (pw_nonneg p (𝔗.α_pos m).le) hnu),
+      abs_of_nonneg (mul_nonneg (pw_nonneg p (sub_nonneg.2 (𝔗.α_lt_one m).le)) hnv), abs_norm]
+    calc _ ≤ (ω m)⁻¹ * ‖z‖ + C * ‖z‖ + C * ‖z‖ + ‖z‖ := by linarith
+      _ = _ := by ring
 
 theorem exists_norm_le_ny (m : ℕ) : ∃ C, 0 < C ∧ ∀ z : 𝔗.E m, ‖z‖ ≤ C * 𝔗.ny m z := by
-  sorry
+  induction m with
+  | zero => exact ⟨1, one_pos, fun z => by rw [𝔗.ny_zero_eq, one_mul]⟩
+  | succ m ih =>
+    obtain ⟨C, hC, hCz⟩ := ih
+    have hω := 𝔗.ω_pos m
+    have ha := pw_pos p (𝔗.α_pos m)
+    have hb := pw_pos p (sub_pos.2 (𝔗.α_lt_one m))
+    have ha' := inv_pos.2 ha
+    have hb' := inv_pos.2 hb
+    refine ⟨(C + ω m) * (pw p (1 - α m))⁻¹ + ω m * (pw p (α m))⁻¹ + 1, ?_, fun z => ?_⟩
+    · have : 0 ≤ (C + ω m) * (pw p (1 - α m))⁻¹ := mul_nonneg (by linarith) hb'.le
+      have : 0 ≤ ω m * (pw p (α m))⁻¹ := mul_nonneg hω.le ha'.le
+      linarith
+    have hu : 𝔗.ny m ((𝔗.step m).fst z) ≤ (pw p (α m))⁻¹ * 𝔗.ny (m + 1) z := by
+      rw [inv_mul_eq_div, le_div_iff₀ ha, mul_comm]
+      exact (𝔗.step m).pw_mul_ny_fst_le' z
+    have hv : 𝔗.ny m ((𝔗.step m).lst z) ≤ (pw p (1 - α m))⁻¹ * 𝔗.ny (m + 1) z := by
+      rw [inv_mul_eq_div, le_div_iff₀ hb, mul_comm]
+      exact (𝔗.step m).pw_mul_ny_lst_le' z
+    have hc := (𝔗.step m).norm_mid_le_ny' z
+    have hd : 𝔗.ny m ((𝔗.step m).fst z - (𝔗.step m).lst z) ≤
+        𝔗.ny m ((𝔗.step m).fst z) + 𝔗.ny m ((𝔗.step m).lst z) := by
+      have := 𝔗.ny_add_le m ((𝔗.step m).fst z) (-(𝔗.step m).lst z)
+      rwa [← sub_eq_add_neg, ny_neg] at this
+    have e1 : ω m * 𝔗.ny m ((𝔗.step m).fst z - (𝔗.step m).lst z) ≤
+        ω m * ((pw p (α m))⁻¹ * 𝔗.ny (m + 1) z + (pw p (1 - α m))⁻¹ * 𝔗.ny (m + 1) z) :=
+      mul_le_mul_of_nonneg_left (hd.trans (add_le_add hu hv)) hω.le
+    have e2 : C * 𝔗.ny m ((𝔗.step m).lst z) ≤ C * ((pw p (1 - α m))⁻¹ * 𝔗.ny (m + 1) z) :=
+      mul_le_mul_of_nonneg_left hv hC.le
+    have h1 := hCz ((𝔗.step m).lst z)
+    rw [(𝔗.step m).norm_eq' z]
+    refine (pcomb_le_abs_add_abs_add_abs _ _ _).trans ?_
+    rw [abs_norm, abs_norm, abs_of_nonneg (mul_nonneg hω.le (𝔗.ny_nonneg _ _))]
+    calc _ ≤ C * ((pw p (1 - α m))⁻¹ * 𝔗.ny (m + 1) z) +
+          ω m * ((pw p (α m))⁻¹ * 𝔗.ny (m + 1) z + (pw p (1 - α m))⁻¹ * 𝔗.ny (m + 1) z) +
+          𝔗.ny (m + 1) z := by linarith
+      _ = _ := by ring
 
 /-! ### The embeddings -/
 
@@ -336,7 +553,8 @@ theorem J_apply (m : ℕ) (v : 𝔗.E m) : 𝔗.J m v = (𝔗.step m).tri v 0 v 
 
 /-- `J` is an isometry for the auxiliary norms. -/
 theorem ny_J (m : ℕ) (v : 𝔗.E m) : 𝔗.ny (m + 1) (𝔗.J m v) = 𝔗.ny m v := by
-  sorry
+  rw [J_apply, (𝔗.step m).ny_tri, norm_zero]
+  exact pcomb_pw_self (𝔗.α_pos m).le (𝔗.α_lt_one m).le (𝔗.ny_nonneg m v)
 
 theorem ny_Jpow (N K : ℕ) (v : 𝔗.E N) : 𝔗.ny (N + K) (Jpow 𝔗.J N K v) = 𝔗.ny N v := by
   induction K with
@@ -345,34 +563,42 @@ theorem ny_Jpow (N K : ℕ) (v : 𝔗.E N) : 𝔗.ny (N + K) (Jpow 𝔗.J N K v)
 
 /-! ### Slots and the two norms -/
 
-theorem norm_lst_le (m : ℕ) (z : 𝔗.E (m + 1)) : ‖(𝔗.step m).lst z‖ ≤ ‖z‖ := by
-  sorry
+theorem norm_lst_le (m : ℕ) (z : 𝔗.E (m + 1)) : ‖(𝔗.step m).lst z‖ ≤ ‖z‖ :=
+  (𝔗.step m).norm_lst_le' z
 
-theorem norm_mid_le (m : ℕ) (z : 𝔗.E (m + 1)) : ‖(𝔗.step m).mid z‖ ≤ ‖z‖ := by
-  sorry
+theorem norm_mid_le (m : ℕ) (z : 𝔗.E (m + 1)) : ‖(𝔗.step m).mid z‖ ≤ ‖z‖ :=
+  (𝔗.step m).norm_mid_le' z
 
 /-- The difference coordinate is part of the norm. -/
 theorem ω_mul_ny_sub_le (m : ℕ) (z : 𝔗.E (m + 1)) :
-    ω m * 𝔗.ny m ((𝔗.step m).fst z - (𝔗.step m).lst z) ≤ ‖z‖ := by
-  sorry
+    ω m * 𝔗.ny m ((𝔗.step m).fst z - (𝔗.step m).lst z) ≤ ‖z‖ :=
+  (𝔗.step m).w_mul_ny_sub_le' z
 
 theorem pw_mul_ny_fst_le (m : ℕ) (z : 𝔗.E (m + 1)) :
-    pw p (α m) * 𝔗.ny m ((𝔗.step m).fst z) ≤ 𝔗.ny (m + 1) z := by
-  sorry
+    pw p (α m) * 𝔗.ny m ((𝔗.step m).fst z) ≤ 𝔗.ny (m + 1) z :=
+  (𝔗.step m).pw_mul_ny_fst_le' z
 
 /-- Keeping the last slot (manuscript l. 476–477, 998): `(1 - α)^{1/p} ‖v‖_Y ≤ ‖z‖_Y`. -/
 theorem pw_mul_ny_lst_le (m : ℕ) (z : 𝔗.E (m + 1)) :
-    pw p (1 - α m) * 𝔗.ny m ((𝔗.step m).lst z) ≤ 𝔗.ny (m + 1) z := by
-  sorry
+    pw p (1 - α m) * 𝔗.ny m ((𝔗.step m).lst z) ≤ 𝔗.ny (m + 1) z :=
+  (𝔗.step m).pw_mul_ny_lst_le' z
 
 /-- The power mean inequality (l. 482–485, 1001): `‖v‖_Y - α ‖u - v‖_Y ≤ ‖z‖_Y`. -/
 theorem ny_lst_sub_le (m : ℕ) (z : 𝔗.E (m + 1)) :
     𝔗.ny m ((𝔗.step m).lst z) - α m * 𝔗.ny m ((𝔗.step m).fst z - (𝔗.step m).lst z) ≤
       𝔗.ny (m + 1) z := by
-  sorry
+  have h1 := add_le_pcomb_pw (p := p) (𝔗.α_pos m).le (𝔗.α_lt_one m).le
+    (𝔗.ny_nonneg m ((𝔗.step m).fst z)) (𝔗.ny_nonneg m ((𝔗.step m).lst z)) ‖(𝔗.step m).mid z‖
+  rw [← (𝔗.step m).ny_eq' z] at h1
+  have h2 : 𝔗.ny m ((𝔗.step m).lst z) ≤
+      𝔗.ny m ((𝔗.step m).fst z - (𝔗.step m).lst z) + 𝔗.ny m ((𝔗.step m).fst z) := by
+    have := 𝔗.ny_add_le m ((𝔗.step m).lst z - (𝔗.step m).fst z) ((𝔗.step m).fst z)
+    rwa [sub_add_cancel, ny_sub_comm] at this
+  have h3 := mul_le_mul_of_nonneg_left h2 (𝔗.α_pos m).le
+  nlinarith
 
-theorem ny_mid_le (m : ℕ) (z : 𝔗.E (m + 1)) : ‖(𝔗.step m).mid z‖ ≤ 𝔗.ny (m + 1) z := by
-  sorry
+theorem ny_mid_le (m : ℕ) (z : 𝔗.E (m + 1)) : ‖(𝔗.step m).mid z‖ ≤ 𝔗.ny (m + 1) z :=
+  (𝔗.step m).norm_mid_le_ny' z
 
 /-! ### Block operators -/
 
@@ -381,14 +607,37 @@ and `‖W‖ ≤ C`, then `diag A W A` is bounded by `C` in the norm of the leve
 theorem norm_diag_le (m : ℕ) {A : 𝔗.E m →L[ℂ] 𝔗.E m} {W : 𝔗.M m →L[ℂ] 𝔗.M m} {C : ℝ}
     (hC : 0 ≤ C) (hA : ‖A‖ ≤ C) (hAy : ∀ y, 𝔗.ny m (A y) ≤ C * 𝔗.ny m y) (hW : ‖W‖ ≤ C) :
     ‖(𝔗.step m).diag A W A‖ ≤ C := by
-  sorry
+  refine ContinuousLinearMap.opNorm_le_bound _ hC fun z => ?_
+  have hω := (𝔗.ω_pos m).le
+  rw [(𝔗.step m).diag_apply, (𝔗.step m).norm_tri, ← map_sub A, (𝔗.step m).norm_eq' z,
+    ← pcomb_smul hC]
+  refine pcomb_le_pcomb_of_nonneg (norm_nonneg _) (mul_nonneg hω (𝔗.ny_nonneg _ _))
+    (norm_nonneg _) ?_ ?_ ?_
+  · exact (A.le_opNorm _).trans (mul_le_mul_of_nonneg_right hA (norm_nonneg _))
+  · calc ω m * 𝔗.ny m (A ((𝔗.step m).fst z - (𝔗.step m).lst z))
+        ≤ ω m * (C * 𝔗.ny m ((𝔗.step m).fst z - (𝔗.step m).lst z)) :=
+          mul_le_mul_of_nonneg_left (hAy _) hω
+      _ = C * (ω m * 𝔗.ny m ((𝔗.step m).fst z - (𝔗.step m).lst z)) := by ring
+  · exact (W.le_opNorm _).trans (mul_le_mul_of_nonneg_right hW (norm_nonneg _))
 
 /-- The Y-bound of `diag A W B` only involves the Y-bounds of `A`, `B` and `‖W‖`. -/
 theorem ny_diag_le (m : ℕ) {A B : 𝔗.E m →L[ℂ] 𝔗.E m} {W : 𝔗.M m →L[ℂ] 𝔗.M m} {C : ℝ}
     (hC : 0 ≤ C) (hA : ∀ y, 𝔗.ny m (A y) ≤ C * 𝔗.ny m y)
     (hB : ∀ y, 𝔗.ny m (B y) ≤ C * 𝔗.ny m y) (hW : ‖W‖ ≤ C) (z : 𝔗.E (m + 1)) :
     𝔗.ny (m + 1) ((𝔗.step m).diag A W B z) ≤ C * 𝔗.ny (m + 1) z := by
-  sorry
+  have ha := pw_nonneg p (𝔗.α_pos m).le
+  have hb := pw_nonneg p (sub_nonneg.2 (𝔗.α_lt_one m).le)
+  rw [(𝔗.step m).diag_apply, (𝔗.step m).ny_tri, (𝔗.step m).ny_eq' z, ← pcomb_smul hC]
+  refine pcomb_le_pcomb_of_nonneg (mul_nonneg ha (𝔗.ny_nonneg _ _))
+    (mul_nonneg hb (𝔗.ny_nonneg _ _)) (norm_nonneg _) ?_ ?_ ?_
+  · calc pw p (α m) * 𝔗.ny m (A ((𝔗.step m).fst z))
+        ≤ pw p (α m) * (C * 𝔗.ny m ((𝔗.step m).fst z)) := mul_le_mul_of_nonneg_left (hA _) ha
+      _ = C * (pw p (α m) * 𝔗.ny m ((𝔗.step m).fst z)) := by ring
+  · calc pw p (1 - α m) * 𝔗.ny m (B ((𝔗.step m).lst z))
+        ≤ pw p (1 - α m) * (C * 𝔗.ny m ((𝔗.step m).lst z)) :=
+          mul_le_mul_of_nonneg_left (hB _) hb
+      _ = C * (pw p (1 - α m) * 𝔗.ny m ((𝔗.step m).lst z)) := by ring
+  · exact (W.le_opNorm _).trans (mul_le_mul_of_nonneg_right hW (norm_nonneg _))
 
 /-- The compatible family `A, diag A (W N) A, …` from level `N` on (`0` below `N`). -/
 def iterDiag (W : ∀ m, 𝔗.M m →L[ℂ] 𝔗.M m) (N : ℕ) (A : 𝔗.E N →L[ℂ] 𝔗.E N) :
@@ -436,19 +685,33 @@ theorem isCompat_iterDiag (W : ∀ m, 𝔗.M m →L[ℂ] 𝔗.M m) (N : ℕ) (A 
 theorem ny_iterDiag_le (W : ∀ m, 𝔗.M m →L[ℂ] 𝔗.M m) {N : ℕ} (A : 𝔗.E N →L[ℂ] 𝔗.E N) {C : ℝ}
     (hC : 0 ≤ C) (hA : ∀ y, 𝔗.ny N (A y) ≤ C * 𝔗.ny N y) (hW : ∀ m, N ≤ m → ‖W m‖ ≤ C)
     (m : ℕ) (hm : N ≤ m) (z : 𝔗.E m) : 𝔗.ny m (𝔗.iterDiag W N A m z) ≤ C * 𝔗.ny m z := by
-  sorry
+  induction m, hm using Nat.le_induction with
+  | base => rw [iterDiag_self]; exact hA z
+  | succ m hm ih =>
+    rw [iterDiag_succ _ _ _ hm]
+    exact 𝔗.ny_diag_le m hC ih ih (hW m hm) z
 
 /-- **The extension estimate** (l. 457–460, 1310–1316): the reference family is bounded by
 `max (‖A‖_X, ‖A‖_Y, sup ‖W‖)`. -/
 theorem norm_iterDiag_le (W : ∀ m, 𝔗.M m →L[ℂ] 𝔗.M m) {N : ℕ} (A : 𝔗.E N →L[ℂ] 𝔗.E N) {C : ℝ}
     (hC : 0 ≤ C) (hA : ‖A‖ ≤ C) (hAy : ∀ y, 𝔗.ny N (A y) ≤ C * 𝔗.ny N y)
     (hW : ∀ m, N ≤ m → ‖W m‖ ≤ C) (m : ℕ) (hm : N ≤ m) : ‖𝔗.iterDiag W N A m‖ ≤ C := by
-  sorry
+  induction m, hm using Nat.le_induction with
+  | base => rwa [iterDiag_self]
+  | succ m hm ih =>
+    rw [iterDiag_succ _ _ _ hm]
+    exact 𝔗.norm_diag_le m hC ih (𝔗.ny_iterDiag_le W A hC hAy hW m hm) (hW m hm)
 
 /-- The middles cancel in differences. -/
 theorem iterDiag_sub (W : ∀ m, 𝔗.M m →L[ℂ] 𝔗.M m) {N : ℕ} (A A' : 𝔗.E N →L[ℂ] 𝔗.E N) (m : ℕ) :
     𝔗.iterDiag W N A m - 𝔗.iterDiag W N A' m = 𝔗.iterDiag (fun _ => 0) N (A - A') m := by
-  sorry
+  rcases lt_or_ge m N with hm | hm
+  · rw [𝔗.iterDiag_of_lt _ _ hm, 𝔗.iterDiag_of_lt _ _ hm, 𝔗.iterDiag_of_lt _ _ hm, sub_zero]
+  induction m, hm using Nat.le_induction with
+  | base => rw [iterDiag_self, iterDiag_self, iterDiag_self]
+  | succ m hm ih =>
+    rw [iterDiag_succ _ _ _ hm, iterDiag_succ _ _ _ hm, iterDiag_succ _ _ _ hm,
+      SeqStep.diag_sub, sub_self, ih]
 
 theorem aeval_iterDiag (W : ∀ m, 𝔗.M m →L[ℂ] 𝔗.M m) {N : ℕ} (A : 𝔗.E N →L[ℂ] 𝔗.E N)
     (f : ℂ[X]) (m : ℕ) (hm : N ≤ m) :
@@ -487,7 +750,9 @@ theorem trunc_succ {m k : ℕ} (hk : m ≤ k) (z : 𝔗.E (k + 1)) :
   rfl
 
 theorem trunc_of_le {m k : ℕ} (hk : k ≤ m) : 𝔗.trunc m k = 1 := by
-  sorry
+  cases k with
+  | zero => rfl
+  | succ k => rw [trunc, ite_eq_right (by omega)]
 
 theorem isCompat_trunc (m : ℕ) : IsCompat 𝔗.J m fun k => 𝔗.trunc m k := by
   intro k hk x
@@ -495,7 +760,13 @@ theorem isCompat_trunc (m : ℕ) : IsCompat 𝔗.J m fun k => 𝔗.trunc m k := 
   rw [trunc_succ _ hk, lst_J]
 
 theorem norm_trunc_le (m k : ℕ) (z : 𝔗.E k) : ‖𝔗.trunc m k z‖ ≤ ‖z‖ := by
-  sorry
+  induction k with
+  | zero => exact le_rfl
+  | succ k ih =>
+    by_cases hk : m ≤ k
+    · rw [trunc_succ _ hk, LinearIsometry.norm_map]
+      exact (ih _).trans (𝔗.norm_lst_le k z)
+    · rw [𝔗.trunc_of_le (by omega : k + 1 ≤ m), one_apply_eq_self]
 
 /-- **The tail estimate at finite levels** (l. 460, 1317–1321): beyond level `m` the reference
 family only sees the auxiliary bound of `A` and the middles. -/
@@ -503,7 +774,21 @@ theorem norm_iterDiag_sub_trunc_le (W : ∀ m, 𝔗.M m →L[ℂ] 𝔗.M m) {m :
     (A : 𝔗.E m →L[ℂ] 𝔗.E m) {C : ℝ} (hC : 0 ≤ C) (hAy : ∀ y, 𝔗.ny m (A y) ≤ C * 𝔗.ny m y)
     (hW : ∀ k, m ≤ k → ‖W k‖ ≤ C) (k : ℕ) (hk : m ≤ k) (z : 𝔗.E k) :
     ‖𝔗.iterDiag W m A k (z - 𝔗.trunc m k z)‖ ≤ C * ‖z - 𝔗.trunc m k z‖ := by
-  sorry
+  induction k, hk using Nat.le_induction with
+  | base => simp [𝔗.trunc_of_le le_rfl]
+  | succ k hk ih =>
+    have hω := (𝔗.ω_pos k).le
+    -- in coordinates, `z - trunc z = (u - t, c, v - t)` with `t = trunc (v)`
+    rw [trunc_succ _ hk, J_apply, (𝔗.step k).sub_tri_eq, iterDiag_succ _ _ _ hk,
+      (𝔗.step k).diag_tri, (𝔗.step k).norm_tri, (𝔗.step k).norm_tri,
+      ← map_sub (𝔗.iterDiag W m A k), sub_sub_sub_cancel_right, ← pcomb_smul hC]
+    refine pcomb_le_pcomb_of_nonneg (norm_nonneg _) (mul_nonneg hω (𝔗.ny_nonneg _ _))
+      (norm_nonneg _) (ih _) ?_ ?_
+    · calc ω k * 𝔗.ny k (𝔗.iterDiag W m A k ((𝔗.step k).fst z - (𝔗.step k).lst z))
+          ≤ ω k * (C * 𝔗.ny k ((𝔗.step k).fst z - (𝔗.step k).lst z)) :=
+            mul_le_mul_of_nonneg_left (𝔗.ny_iterDiag_le W A hC hAy hW k hk _) hω
+        _ = C * (ω k * 𝔗.ny k ((𝔗.step k).fst z - (𝔗.step k).lst z)) := by ring
+    · exact ((W k).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hW k hk) (norm_nonneg _))
 
 /-! ### Repeated last slots -/
 
@@ -519,16 +804,38 @@ theorem down_succ (N K : ℕ) (z : 𝔗.E (N + K + 1)) :
     𝔗.down N (K + 1) z = 𝔗.down N K ((𝔗.step (N + K)).lst z) := rfl
 
 theorem down_Jpow (N K : ℕ) (z : 𝔗.E N) : 𝔗.down N K (Jpow 𝔗.J N K z) = z := by
-  sorry
+  induction K with
+  | zero => rfl
+  | succ K ih =>
+    change 𝔗.down N K ((𝔗.step (N + K)).lst (𝔗.J (N + K) (Jpow 𝔗.J N K z))) = z
+    rw [lst_J, ih]
 
 /-- The repeated last slot has weight `ν` in the auxiliary norm (l. 507–515, 1038–1039):
 `ν^{1/p} ‖down z‖_Y ≤ ‖z‖_Y`. -/
 theorem pw_nuW_mul_ny_down_le (N K : ℕ) (z : 𝔗.E (N + K)) :
     pw p (nuW α N (N + K)) * 𝔗.ny N (𝔗.down N K z) ≤ 𝔗.ny (N + K) z := by
-  sorry
+  induction K with
+  | zero =>
+    change pw p (nuW α N N) * 𝔗.ny N z ≤ 𝔗.ny N z
+    rw [nuW_self, pw, Real.one_rpow, one_mul]
+  | succ K ih =>
+    change pw p (nuW α N (N + K + 1)) * 𝔗.ny N (𝔗.down N K ((𝔗.step (N + K)).lst z)) ≤
+      𝔗.ny (N + K + 1) z
+    have h1 := nuW_pos 𝔗.α_lt_one N (N + K)
+    have h2 := sub_nonneg.2 (𝔗.α_lt_one (N + K)).le
+    rw [nuW_succ α (Nat.le_add_right N K), pw_mul p h1.le h2]
+    calc pw p (nuW α N (N + K)) * pw p (1 - α (N + K)) *
+          𝔗.ny N (𝔗.down N K ((𝔗.step (N + K)).lst z))
+        = pw p (1 - α (N + K)) *
+          (pw p (nuW α N (N + K)) * 𝔗.ny N (𝔗.down N K ((𝔗.step (N + K)).lst z))) := by ring
+      _ ≤ pw p (1 - α (N + K)) * 𝔗.ny (N + K) ((𝔗.step (N + K)).lst z) :=
+          mul_le_mul_of_nonneg_left (ih _) (pw_nonneg p h2)
+      _ ≤ 𝔗.ny (N + K + 1) z := 𝔗.pw_mul_ny_lst_le (N + K) z
 
 theorem norm_down_le (N K : ℕ) (z : 𝔗.E (N + K)) : ‖𝔗.down N K z‖ ≤ ‖z‖ := by
-  sorry
+  induction K with
+  | zero => exact le_rfl
+  | succ K ih => exact (ih _).trans (𝔗.norm_lst_le (N + K) z)
 
 /-! ### Disjoint differences -/
 
@@ -543,7 +850,19 @@ of the weighted auxiliary norms `ω_{N+i} ‖y i‖_Y` (l. 445–447, 649–651,
 theorem norm_blockSum (N : ℕ) (y : ∀ i, 𝔗.E (N + i)) (K : ℕ) :
     ‖𝔗.blockSum N y K‖ = ‖(WithLp.toLp p (fun i : Fin K => ω (N + i) * 𝔗.ny (N + i) (y i)) :
       PiLp p (fun _ : Fin K => ℝ))‖ := by
-  sorry
+  induction K with
+  | zero =>
+    have h : (WithLp.toLp p (fun i : Fin 0 => ω (N + i) * 𝔗.ny (N + i) (y i)) :
+        PiLp p (fun _ : Fin 0 => ℝ)) = 0 := PiLp.ext fun i => i.elim0
+    rw [h, norm_zero]
+    exact norm_zero
+  | succ K ih =>
+    have h1 : 𝔗.blockSum N y (K + 1) =
+        (𝔗.step (N + K)).tri (𝔗.blockSum N y K + y K) 0 (𝔗.blockSum N y K) := by
+      change 𝔗.J (N + K) (𝔗.blockSum N y K) + (𝔗.step (N + K)).tri (y K) 0 0 = _
+      rw [J_apply, ← SeqStep.tri_add, add_zero, add_zero]
+    rw [h1, SeqStep.norm_tri, add_sub_cancel_left, norm_zero, ih]
+    exact (norm_toLp_fin_succ (fun i => ω (N + i) * 𝔗.ny (N + i) (y i)) K).symm
 
 end SeqTower
 
