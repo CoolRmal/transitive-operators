@@ -3,6 +3,7 @@ module
 public import TransitiveOperators.SeqSpace.StepLemmas
 public import TransitiveOperators.SeqSpace.StepMiddle
 public import TransitiveOperators.Hypercyclic.Exp
+public import TransitiveOperators.SeqSpace.HypLemmasAux
 
 /-!
 # Lemmas for the power stage of a sequence step (§10 on `ℓ^p` and `c₀`)
@@ -46,7 +47,7 @@ The leaves:
 
 noncomputable section
 
-open Polynomial
+open Polynomial Matrix
 open scoped ENNReal NNReal
 
 namespace TransitiveOperators
@@ -73,7 +74,30 @@ Proof sketch: coordinatewise `‖zeroExt p x j‖ ≤ ‖x (castLE j)‖` or `= 
 suprema (`PiLp.norm_eq_ciSup`). About 25 lines. -/
 theorem norm_zeroExt_le (p : ℝ≥0∞) [Fact (1 ≤ p)] {a b : ℕ} (x : FinLp p (Fin a)) :
     ‖zeroExt p (b := b) x‖ ≤ ‖x‖ := by
-  sorry
+  rcases le_total a b with h | h
+  · exact (norm_zeroExt p h x).le
+  · -- for `b ≤ a`, extend back to `Fin a` (an isometry) and compare coordinatewise
+    rw [← norm_zeroExt p h (zeroExt p (b := b) x)]
+    refine norm_le_norm_of_norm_apply_le fun i => ?_
+    rw [SeqCoord.zeroExt_apply_dite]
+    split_ifs with hi
+    · rw [SeqCoord.zeroExt_apply_dite, dite_eq_left i.2]
+    · rw [norm_zero]
+      exact norm_nonneg _
+
+/-- The inclusion and the restriction have norm at most `1`. -/
+theorem norm_zeroExtL_le (p : ℝ≥0∞) [Fact (1 ≤ p)] (a b : ℕ) : ‖zeroExtL p a b‖ ≤ 1 :=
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => by
+    rw [one_mul, zeroExtL_apply]
+    exact norm_zeroExt_le p x
+
+/-- `ι t π` (`t ⊕ 0`) is bounded by `‖t‖`. -/
+theorem norm_zeroExtL_comp_le {a b : ℕ} (t : FinLp p (Fin a) →L[ℂ] FinLp p (Fin a)) :
+    ‖(zeroExtL p a b).comp (t.comp (zeroExtL p b a))‖ ≤ ‖t‖ := by
+  refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+  refine (mul_le_of_le_one_left (norm_nonneg _) (norm_zeroExtL_le p a b)).trans ?_
+  refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+  exact mul_le_of_le_one_right (norm_nonneg _) (norm_zeroExtL_le p b a)
 
 /-- `G''` on `ℓ^p(Fin n)` is `G' ⊕ 1` with respect to the first `d'` coordinates: it maps the
 first `d'` coordinates by `G'` and fixes the vectors supported on the others. -/
@@ -82,6 +106,67 @@ structure IsExtOne {d' n : ℕ} (G' : FinLp p (Fin d') ≃L[ℂ] FinLp p (Fin d'
   proj : ∀ z : FinLp p (Fin n), zeroExt p (G'' z) = G' (zeroExt p z)
   incl : ∀ z : FinLp p (Fin d'), G'' (zeroExt p z) = zeroExt p (G' z)
   rest : ∀ z : FinLp p (Fin n), zeroExt p (b := d') z = 0 → G'' z = z
+
+namespace IsExtOne
+
+variable {d' : ℕ} {G' : FinLp p (Fin d') ≃L[ℂ] FinLp p (Fin d')}
+
+omit [Fact (1 ≤ p)] in
+/-- The inverse of `G' ⊕ 1` is `G'⁻¹ ⊕ 1`. -/
+theorem symm {n : ℕ} {G'' : FinLp p (Fin n) ≃L[ℂ] FinLp p (Fin n)} (h : IsExtOne G' G'') :
+    IsExtOne G'.symm G''.symm where
+  proj z := by
+    apply G'.injective
+    rw [ContinuousLinearEquiv.apply_symm_apply, ← h.proj, ContinuousLinearEquiv.apply_symm_apply]
+  incl z := by
+    apply G''.injective
+    rw [ContinuousLinearEquiv.apply_symm_apply, h.incl, ContinuousLinearEquiv.apply_symm_apply]
+  rest z hz := by
+    apply G''.injective
+    rw [ContinuousLinearEquiv.apply_symm_apply, h.rest z hz]
+
+/-- **`G' ⊕ 1` as a block matrix**: on `ℓ^p(Fin (d' + N))`, reindexed by `finSumFinEquiv`, the
+automorphism `G''` is the block-diagonal matrix with blocks `G'` and `1`. -/
+theorem coe_eq {N : ℕ} {G'' : FinLp p (Fin (d' + N)) ≃L[ℂ] FinLp p (Fin (d' + N))}
+    (h : IsExtOne G' G'') :
+    (G'' : FinLp p (Fin (d' + N)) →L[ℂ] FinLp p (Fin (d' + N))) =
+      sumConj p d' N (matOp p (fromBlocks
+        ((matOpAlgEquiv p).symm (G' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))) 0 0 1)) := by
+  ext1 z
+  set g := (matOpAlgEquiv p).symm (G' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))
+  have hmg : matOp p g = G' := by
+    rw [← matOpAlgEquiv_apply]
+    exact AlgEquiv.apply_symm_apply _ _
+  have hfb : (fromBlocks g 0 0 1 : Matrix (Fin d' ⊕ Fin N) (Fin d' ⊕ Fin N) ℂ) =
+      fromBlocks (g - 1) 0 0 0 + 1 := by
+    rw [← fromBlocks_one, fromBlocks_add]
+    simp
+  -- `z` splits into its restriction and a vector with zero restriction
+  have hdec : G'' z = zeroExt p (G' (zeroExt p (b := d') z)) +
+      (z - zeroExt p (zeroExt p (b := d') z)) := by
+    have h0 : zeroExt p (b := d') (z - zeroExt p (zeroExt p (b := d') z)) = 0 := by
+      rw [map_sub, zeroExt_zeroExt (Nat.le_add_right d' N), sub_self]
+    conv_lhs => rw [show z = zeroExt p (zeroExt p (b := d') z) +
+      (z - zeroExt p (zeroExt p (b := d') z)) by abel]
+    rw [map_add, h.incl, h.rest _ h0]
+  rw [ContinuousLinearEquiv.coe_coe, hdec, hfb, matOp_add, matOp_one, map_add, map_one,
+    add_apply, one_apply_eq_self, sumConj_matOp_fromBlocks_zero,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, matOp_sub, matOp_one,
+    sub_apply, one_apply_eq_self, hmg, ContinuousLinearEquiv.coe_coe, zeroExtL_apply,
+    zeroExtL_apply, map_sub]
+  abel
+
+/-- `‖G' ⊕ 1‖ ≤ max (‖G'‖, 1)`, whatever the number of new coordinates. -/
+theorem norm_le {n : ℕ} {G'' : FinLp p (Fin n) ≃L[ℂ] FinLp p (Fin n)} (hn : d' ≤ n)
+    (h : IsExtOne G' G'') :
+    ‖(G'' : FinLp p (Fin n) →L[ℂ] FinLp p (Fin n))‖ ≤
+      max ‖(G' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))‖ 1 := by
+  obtain ⟨N, rfl⟩ := Nat.exists_eq_add_of_le hn
+  rw [h.coe_eq, norm_sumConj, norm_matOp_fromBlocks_diag]
+  refine max_le_max (le_of_eq ?_) (norm_matOp_one_le p)
+  rw [← matOpAlgEquiv_apply, AlgEquiv.apply_symm_apply]
+
+end IsExtOne
 
 /-- **The coordinate step and its enlargements** (l. 426–431, 1262–1267, 2147–2167).
 
@@ -111,7 +196,42 @@ theorem exists_seqPowCoordStep (p : ℝ≥0∞) [Fact (1 ≤ p)] {a w : ℝ} (ha
         (∀ x, S''.Jlin x = zeroExt p x) ∧ IsExtOne G' G'' ∧
         (∀ z, S''.fst z = S.fst (zeroExt p z)) ∧ (∀ z, S''.lst z = S.lst (zeroExt p z)) ∧
         ∀ u v, S''.tri u 0 v = zeroExt p (S.tri u 0 v) := by
-  sorry
+  obtain ⟨G', S, hJ, htri, hG'⟩ := exists_seqCoordStep p ha0 ha1 hw (k := k) G
+  refine ⟨G', S, hJ, fun N => ?_⟩
+  obtain ⟨G'', S'', hJ'', htri'', hG''⟩ := exists_seqCoordStep p ha0 ha1 hw (k := k + N) G
+  -- the restriction and the inclusion only act on the middle
+  have hr : ∀ u c v, zeroExt p (S''.tri u c v) = S.tri u (zeroExt p c) v := fun u c v => by
+    rw [htri'', htri, zeroExt_toLp_append]
+  have hi : ∀ u c v, zeroExt p (S.tri u c v) = S''.tri u (zeroExt p c) v := fun u c v => by
+    rw [htri'', htri, zeroExt_toLp_append]
+  have hGr : ∀ u c v, zeroExt p (G'' (S''.tri u c v)) = G' (S.tri u (zeroExt p c) v) :=
+    fun u c v => by rw [hG'', hG', zeroExt_toLp_append]
+  have hGi : ∀ u c v, zeroExt p (G' (S.tri u c v)) = G'' (S''.tri u (zeroExt p c) v) :=
+    fun u c v => by rw [hG'', hG', zeroExt_toLp_append]
+  have hz'' : ∀ z, ∃ u c v, z = S''.tri u c v := fun z =>
+    ⟨_, _, _, (S''.tri_fst_mid_lst z).symm⟩
+  have hz : ∀ z, ∃ u c v, z = S.tri u c v := fun z => ⟨_, _, _, (S.tri_fst_mid_lst z).symm⟩
+  refine ⟨G'', S'', hJ'', ⟨fun z => ?_, fun z => ?_, fun z hz0 => ?_⟩, fun z => ?_, fun z => ?_,
+    fun u v => ?_⟩
+  · obtain ⟨u, c, v, rfl⟩ := hz'' z
+    rw [hGr, hr]
+  · obtain ⟨u, c, v, rfl⟩ := hz z
+    rw [hi, hGi]
+  · obtain ⟨u, c, v, rfl⟩ := hz'' z
+    rw [hr] at hz0
+    have hu : u = 0 := by
+      have h := congrArg S.fst hz0
+      rwa [SeqStep.fst_tri, SeqStep.fst_zero] at h
+    have hv : v = 0 := by
+      have h := congrArg S.lst hz0
+      rwa [SeqStep.lst_tri, SeqStep.lst_zero] at h
+    rw [hu, hv, hG'', htri'']
+    simp
+  · obtain ⟨u, c, v, rfl⟩ := hz'' z
+    rw [hr, SeqStep.fst_tri, SeqStep.fst_tri]
+  · obtain ⟨u, c, v, rfl⟩ := hz'' z
+    rw [hr, SeqStep.lst_tri, SeqStep.lst_tri]
+  · rw [hi, map_zero]
 
 /-- **The finite power lemma in both norms, operator form** (§10, (P1)–(P2), l. 2036–2121).
 
