@@ -91,6 +91,29 @@ theorem ShiftLike.exists_poly_of_lt {m : ℕ} {S : Matrix (Fin m) (Fin m) ℂ} (
     rwa [Fin.ext (hj.trans hj'.symm)]
   exact hS.exists_poly hlt heq v fun j hj => hv j (by omega)
 
+/-- For a matrix with nonzero subdiagonal, every vector vanishing at the indices `< k` lies in
+the range of `S ^ k`. (Conversely, `StrictLower.pow_mulVec_eq_zero`: the range of `S ^ k`
+vanishes there.) -/
+theorem ShiftLike.mem_range_pow {m : ℕ} {S : Matrix (Fin m) (Fin m) ℂ} (hS : ShiftLike S)
+    {k : ℕ} {v : Fin m → ℂ} (hv : ∀ j : Fin m, (j : ℕ) < k → v j = 0) :
+    v ∈ LinearMap.range (Matrix.mulVecLin (S ^ k)) := by
+  rw [LinearMap.mem_range]
+  simp only [Matrix.mulVecLin_apply]
+  rcases k with _ | k
+  · exact ⟨v, by simp⟩
+  have h0 : ∀ j : Fin m, (j : ℕ) < 0 → e0 m j = 0 := fun _ h => absurd h (Nat.not_lt_zero _)
+  -- `S ^ k e₀` has its first nonzero coordinate at index `k`
+  obtain ⟨f, hf0, hf⟩ := hS.exists_poly (a := k) (z := (S ^ k) *ᵥ e0 m)
+    (fun j hj => hS.strictLower.pow_mulVec_eq_zero h0 k j (by omega))
+    (fun j hj => hS.pow_mulVec_ne_zero h0 (fun j hj => by simp [e0, hj]) k j (by omega))
+    v (fun j hj => hv j (by omega))
+  obtain ⟨g, rfl⟩ := X_dvd_iff.mpr hf0
+  have hc : S ^ (k + 1) * aeval S g = S * aeval S g * S ^ k := by
+    rw [pow_succ', Matrix.mul_assoc, Matrix.mul_assoc,
+      (aeval_commute ((Commute.refl S).pow_right k) g).eq]
+  refine ⟨aeval S g *ᵥ e0 m, ?_⟩
+  rw [← hf, map_mul, aeval_X, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hc]
+
 /-! ### The four lists -/
 
 variable {L : ℕ}
