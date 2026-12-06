@@ -111,7 +111,50 @@ theorem schedFam_familyOK (hP : ∀ ℓ ∈ P, ℓ.Prime) (m : ℕ) :
 support after multiplication by a nonzero scalar (the inverse of its trailing coefficient). -/
 theorem exists_stratum_of_admissible {f : ℂ[X]} (hf : Admissible P f) :
     ∃ (I : Finset ℕ) (M : ℕ) (a : ℂ), a ≠ 0 ∧ AdmSupport P I ∧ C a * f ∈ stratum I M := by
-  sorry
+  obtain ⟨hf0, hdeg, hexp⟩ := hf
+  have hne : f ≠ 0 := by
+    rintro rfl
+    simp at hdeg
+  have htc : f.trailingCoeff ≠ 0 := mt trailingCoeff_eq_zero.1 hne
+  have ha : f.trailingCoeff⁻¹ ≠ 0 := inv_ne_zero htc
+  refine ⟨f.support, ⌈∑ i ∈ f.support,
+    (‖f.trailingCoeff⁻¹ * f.coeff i‖ + ‖f.trailingCoeff⁻¹ * f.coeff i‖⁻¹)⌉₊,
+    f.trailingCoeff⁻¹, ha, ⟨?_, ?_⟩, ?_, ?_, ?_⟩
+  · rw [mem_support_iff, not_not]
+    exact hf0
+  · intro ℓ hℓ
+    by_contra hall
+    push Not at hall
+    rcases Nat.eq_zero_or_pos ℓ with rfl | hℓ0
+    · have h0 := hall _ (natDegree_mem_support_of_ne_zero hne)
+      rw [zero_dvd_iff] at h0
+      omega
+    · refine hexp ℓ hℓ ⟨contract ℓ f, ?_⟩
+      ext n
+      rw [coeff_expand hℓ0]
+      split_ifs with h
+      · rw [coeff_contract hℓ0.ne', Nat.div_mul_cancel h]
+      · by_contra hn
+        exact h (hall n (mem_support_iff.2 (Ne.symm hn)))
+  · ext n
+    rw [mem_support_iff, mem_support_iff, coeff_C_mul]
+    exact ⟨fun h => right_ne_zero_of_mul h, fun h => mul_ne_zero ha h⟩
+  · rw [trailingCoeff_mul]
+    have hC : (C f.trailingCoeff⁻¹).trailingCoeff = f.trailingCoeff⁻¹ := by
+      rw [trailingCoeff, natTrailingDegree_C, coeff_C_zero]
+    rw [hC, inv_mul_cancel₀ htc]
+  · intro i hi
+    rw [coeff_C_mul]
+    have hpos : 0 < ‖f.trailingCoeff⁻¹ * f.coeff i‖ :=
+      norm_pos_iff.2 (mul_ne_zero ha (mem_support_iff.1 hi))
+    have hle : ‖f.trailingCoeff⁻¹ * f.coeff i‖ + ‖f.trailingCoeff⁻¹ * f.coeff i‖⁻¹ ≤
+        (⌈∑ i ∈ f.support,
+          (‖f.trailingCoeff⁻¹ * f.coeff i‖ + ‖f.trailingCoeff⁻¹ * f.coeff i‖⁻¹)⌉₊ : ℕ) :=
+      (Finset.single_le_sum (f := fun i =>
+        ‖f.trailingCoeff⁻¹ * f.coeff i‖ + ‖f.trailingCoeff⁻¹ * f.coeff i‖⁻¹)
+        (fun j _ => by positivity) hi).trans (Nat.le_ceil _)
+    have hinv := inv_pos.2 hpos
+    refine ⟨(inv_le_comm₀ (by linarith) hpos).2 (by linarith), by linarith⟩
 
 variable (P) in
 /-- The decoration of a stage of the prime construction. -/
