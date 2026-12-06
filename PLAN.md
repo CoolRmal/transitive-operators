@@ -92,9 +92,12 @@ standard axioms.
   certificate `SeqWeights` differs between $\ell^p$ ($1\lt p\lt\infty$), $c_0$ and $\ell^1$.
   Levels are $\ell^p(\mathrm{Fin}\,d)$ in difference coordinates with a second norm; the record
   `SeqRecord`, its limit argument, the recursion and the assembly of `spectra_seqLp`,
-  `spectra_c0` are written; the `sorry`s are leaves (tower estimates, truncation and detection,
-  the interpolation lemma, Lemma 2A with linear lifts and range information, the step
-  `exists_seqStepOut`). Gaps of the draft and their treatment are in the module docstrings.
+  `spectra_c0` are written. Proved: the scalar lemmas and certificates, the embeddings, the
+  tower, truncation and Lipschitz estimates, Lemma 2A with linear lifts and range information,
+  and the step `exists_seqStepOut` from the four local lemmas of `SeqSpace/StepLemmas.lean`.
+  Open: those four lemmas, the interpolation lemma, and the limit argument of `SeqRecord`
+  (`RecordLimit`, `RecordCyclic`). Gaps of the draft and their treatment are in the module
+  docstrings.
 
 ### Later sections
 
@@ -212,3 +215,9 @@ hypotheses in `Challenge.lean`.
   $\ell^p$ with $1\lt p\lt\infty$, for $c_0$ and for $\ell^1$, checked against the draft) and
   `SeqSpace/Embedding.lean` (dense embeddings into $\ell^p$ and $c_0$) are proved with the
   standard axioms only.
+* 2026-12-05: the step of the sequence-space recursion (`exists_seqStepOut` and `SeqHyp.mod`,
+  with `SeqSpace/StepMiddle.lean` and `SeqSpace/StepAux.lean`) and the tower, truncation and
+  Lipschitz estimates (`SeqSpace/Tower.lean`, `Truncation.lean`, `Lipschitz.lean`; 43 lemmas)
+  are proved. `spectra_seqLp` and `spectra_c0` now depend on 8 open declarations (the four
+  local step lemmas and four lemmas of the limit argument of `SeqRecord`) and on the
+  interpolation lemma.
