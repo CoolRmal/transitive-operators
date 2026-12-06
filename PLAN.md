@@ -263,4 +263,6 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: §9 (`Adjoint/`) is proved. **10/17 targets**: `c0_and_adjoint_transitive` is
   proved with the standard axioms only. The draft's argument holds; the formalization re-indexes
   the weights, uses one group per level, absorbs the cutoff loss through the growth of the
-  weights, and replaces the bidual operator by finite truncations.
+  weights, and replaces the bidual operator by finite truncations. The local preliminary
+  Comparator run (sandbox off) on the ten proved targets is accepted by the con-ron, NanoDa
+  and Lean kernels (69784 declarations; 173 s; 4.7 GB peak memory).
