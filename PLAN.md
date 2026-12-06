@@ -145,8 +145,8 @@ standard axioms.
   `hypercyclicExponential_c0` are proved.
 * [x] `Closure/` (§11): the Calkin algebra (`CalkinAlgebra.lean`, `Calkin.lean`), semi-Fredholm
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
-  point theorem), Riesz idempotents (`Riesz/`), and Propositions C1, C4 and Theorem C2
-  (`Main.lean`). Complete.
+  point theorem), Riesz idempotents (`Riesz/`), spectral conditions passing to norm limits
+  (`Limits.lean`), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete.
 * [x] `Polynomial/` (§12): `square_not_transitive` and `prescribed_prime_divisors`.
   `DecRecursion.lean` (the §7 recursion with decorated stages), `Twist.lean` (twisting
   symmetries and their limits), `SquareRecord.lean` and `PolyRecord.lean` (the limit arguments
@@ -299,3 +299,8 @@ hypotheses in `Challenge.lean`.
 * 2026-12-06: the local preliminary Comparator run (sandbox off, so not a Palomar report) on all
   17 targets with `comparator.json` is accepted by the con-ron, NanoDa and Lean kernels (76819
   declarations; 203 s; 5.3 GB peak memory).
+* 2026-12-06: the Banach-space half of `Closure/Classical.lean` is proved: the necessity half of
+  the theorem of Apostol–Foiaş–Voiculescu (`spectralConditions_of_mem_closure_isNilpotent`) and
+  the spectral conditions for quasinilpotents (`spectralConditions_of_spectrum_eq_zero`). The
+  limit arguments of Proposition C1 are generalized to norm limits of any set of operators in
+  `Closure/Limits.lean`, which now also holds `spectrum_eq_zero_of_isNilpotent`; C1 uses them.
