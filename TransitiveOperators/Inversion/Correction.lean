@@ -42,7 +42,7 @@ open scoped ENNReal Real
 namespace TransitiveOperators
 
 /-- Conjugation by a linear isometry does not increase the operator norm. -/
-theorem norm_conjContinuousAlgEquiv_le {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+theorem norm_conjContinuousAlgEquiv_le_of_iso {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] (e : E ≃ₗᵢ[ℂ] F) (T : E →L[ℂ] E) :
     ‖e.toContinuousLinearEquiv.conjContinuousAlgEquiv T‖ ≤ ‖T‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x => by
@@ -228,7 +228,7 @@ theorem exists_model_perturb (p : ℝ≥0∞) [Fact (1 ≤ p)] {m N N' : ℕ} {r
       exact inv_le_one_of_one_le₀ (one_le_cycWeight hNm hr hr1 i)
   have hB₀pow : ∀ i : ℕ, ‖Ring.inverse B₀ ^ i‖ ≤ K * ρ ^ i := by
     intro i
-    rw [hB₀S, ringInverse_conj hSop hSop' hQunit, conj_pow hSop hSop']
+    rw [hB₀S, ringInverse_conj hSop hSop' hQunit, monoid_conj_pow hSop hSop']
     have h1 : ‖Ring.inverse (lpOp p Q) ^ i‖ ≤ ρ ^ i :=
       (norm_clm_pow_le _ i).trans (pow_le_pow_left₀ (norm_nonneg _) hQinv i)
     calc _ ≤ ‖lpOp p S‖ * ‖Ring.inverse (lpOp p Q) ^ i‖ * ‖lpOp p Sinv‖ := norm_mul₃_le
@@ -427,7 +427,7 @@ theorem exists_correction (p : ℝ≥0∞) [Fact (1 ≤ p)] {r s : ℝ} (hr : 0 
     refine (g.le_opNorm _).trans ?_
     simp
   · rw [h1U]
-    exact (norm_conjContinuousAlgEquiv_le e _).trans hup
+    exact (norm_conjContinuousAlgEquiv_le_of_iso e _).trans hup
   · rw [h1U, hΦ, LinearIsometryEquiv.norm_map]
     have := hlow (e.symm y)
     rwa [LinearIsometryEquiv.norm_map] at this

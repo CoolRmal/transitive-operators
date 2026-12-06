@@ -10,7 +10,7 @@ Auxiliary facts for `exists_correction`:
 
 * `isUnit_of_mul_norm_le`, `norm_ringInverse_le_of_mul_norm_le`: on a finite-dimensional space an
   operator with `‖T x‖ ≥ c ‖x‖` (`c > 0`) is invertible with `‖T⁻¹‖ ≤ c⁻¹`;
-* `conj_pow`, `ringInverse_conj`: conjugation by `a` with two-sided inverse `b` commutes with
+* `monoid_conj_pow`, `ringInverse_conj`: conjugation by `a` with two-sided inverse `b` commutes with
   powers and with `Ring.inverse`;
 * `sum_moment_perturb_le`: the moment sum `∑ s^(k+1) ‖(X + E)^(k+1) - X^(k+1)‖` is linear in
   `‖E‖`, uniformly in the ring (a form of `exists_inverse_moment_perturb` whose closeness does not
@@ -75,7 +75,7 @@ end Lower
 section Conj
 
 /-- Conjugation commutes with powers. -/
-theorem conj_pow {R : Type*} [Monoid R] {a b : R} (hab : a * b = 1) (hba : b * a = 1) (x : R)
+theorem monoid_conj_pow {R : Type*} [Monoid R] {a b : R} (hab : a * b = 1) (hba : b * a = 1) (x : R)
     (n : ℕ) : (a * x * b) ^ n = a * x ^ n * b := by
   induction n with
   | zero => simp [hab]
@@ -98,7 +98,7 @@ theorem ringInverse_conj {R : Type*} [MonoidWithZero R] {a b x : R} (hab : a * b
 theorem IsNilpotent.conj {R : Type*} [MonoidWithZero R] {a b x : R} (hab : a * b = 1)
     (hba : b * a = 1) (hx : IsNilpotent x) : IsNilpotent (a * x * b) := by
   obtain ⟨n, hn⟩ := hx
-  exact ⟨n, by rw [conj_pow hab hba, hn, mul_zero, zero_mul]⟩
+  exact ⟨n, by rw [monoid_conj_pow hab hba, hn, mul_zero, zero_mul]⟩
 
 end Conj
 
