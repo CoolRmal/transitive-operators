@@ -517,7 +517,8 @@ theorem exists_seqStepOut (p : ℝ≥0∞) [Fact (1 ≤ p)] (α ω : ℕ → ℝ
   obtain ⟨ε, hεdef⟩ : ∃ x : ℝ, x = (1 / 2) ^ (m + 1) / 2 := ⟨_, rfl⟩
   have hε : 0 < ε := hεdef ▸ by positivity
   choose ηf hηf hliftf using fun N : Fin (m + 1) =>
-    exists_liftField S (hα0 m) (hα1 m) (hω m) (st.P_field N) (st.P_ny N) ((m : ℝ) + 2) hε
+    exists_liftField S (hα0 m) (hα1 m) (hω m) st.one_le_d (st.P_field N) (st.P_ny N)
+      ((m : ℝ) + 2) hε
   obtain ⟨η, hηdef⟩ : ∃ x : ℝ, x = Finset.univ.inf' Finset.univ_nonempty ηf := ⟨_, rfl⟩
   have hη : 0 < η := by
     rw [hηdef]

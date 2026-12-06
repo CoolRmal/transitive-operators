@@ -25,9 +25,9 @@ coordinates to auxiliary coordinates). The lemmas:
   step with a linear lift `Λ` (`lemma2A_range`) and a large-ball cutoff `ψ`:
   `Q(z) = ψ(z) Λ(P(u), P(v))` approximates `DF` (`F(y) = P(y) y`) on the test ball, its
   auxiliary differences are those of `DF` up to `ε ‖Δz‖_Y`, and its auxiliary bound grows by at
-  most `ε` (because `‖diag(P, 0, Q)‖_Y = max(‖P‖_Y, ‖Q‖_Y)`, l. 748–750). As stated it fails
-  for `d = 0`; it is proved as `exists_liftField_of_nonneg` (for `0 ≤ Pbd`) and
-  `exists_liftField_of_one_le` (for `1 ≤ d`, which forces `0 ≤ Pbd`).
+  most `ε` (because `‖diag(P, 0, Q)‖_Y = max(‖P‖_Y, ‖Q‖_Y)`, l. 748–750). It needs `1 ≤ d`
+  (false for `d = 0`, see its docstring) and is derived from `exists_liftField_of_nonneg`
+  (for `0 ≤ Pbd`).
 * `exists_newField` (l. 752–759, 1279–1282): the new term `c φ(rd(u)) (0, 0, v₀)` of a group
   is realized by the interpolation lemma with `k = 4d - 1`, given the range conditions of
   `lemma2A_range` (`u ≠ 0 → z ∉ ran t^{4d}`, last slot `⊆ ran t^{8d}`) and a reading `rd`
@@ -149,35 +149,6 @@ section fields
 
 variable {a w : ℝ} {d k d' : ℕ} {G : FinLp p (Fin d) ≃L[ℂ] FinLp p (Fin d)}
   {G' : FinLp p (Fin d') ≃L[ℂ] FinLp p (Fin d')}
-
--- The statement below fails for `d = 0`: then `hPbd` holds for every `Pbd`, and for
--- `Pbd + ε < 0` the auxiliary bound of `Q` is impossible as soon as `d' ≥ 1` (e.g. `k = d' = 1`,
--- `P = 0`, `Pbd = -2`, `ε = 1`, `t' = 0`, `Λ = 0`). `exists_liftField_of_one_le` proves it under
--- the additional hypothesis `1 ≤ d`.
-/-- **Lifting the old multipliers** (l. 724–751, 1276–1277, 1283–1284). For every tolerance
-`ε` and test radius `ρ` there is `η > 0` such that any linear lift `Λ` of the pairs of actions
-of `t`, `η`-close to `diag(·, 0, ·)` and with values in `I(t')`, yields a multiplier field `Q`
-for `t'` which approximates `DF` on the test ball, has the auxiliary differences of `DF` up to
-`ε ‖Δz‖_Y`, and auxiliary bound at most `Pbd + ε`. -/
-theorem exists_liftField
-    (S : SeqStep p a w (FinLp p (Fin d)) (FinLp p (Fin k)) (FinLp p (Fin d'))
-      (fun z => ‖G z‖) (fun z => ‖G' z‖))
-    (ha0 : 0 < a) (ha1 : a < 1) (hw : 0 < w) {t : FinLp p (Fin d) →L[ℂ] FinLp p (Fin d)}
-    {P : FinLp p (Fin d) → (FinLp p (Fin d) →L[ℂ] FinLp p (Fin d))} (hP : MultField t P)
-    {Pbd : ℝ} (hPbd : ∀ z y, ‖G (P z y)‖ ≤ Pbd * ‖G y‖) (ρ : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ η > 0, ∀ (t' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))
-      (Λ : (FinLp p (Fin d) →L[ℂ] FinLp p (Fin d)) × (FinLp p (Fin d) →L[ℂ] FinLp p (Fin d)) →ₗ[ℂ]
-        (FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))),
-      (∀ f g : ℂ[X], f.coeff 0 = 0 → g.coeff 0 = 0 →
-        (∃ h : ℂ[X], h.coeff 0 = 0 ∧ Λ (aeval t f, aeval t g) = aeval t' h) ∧
-        ‖Λ (aeval t f, aeval t g) - S.diag (aeval t f) 0 (aeval t g)‖ ≤
-          η * (‖aeval t f‖ + ‖aeval t g‖)) →
-      ∃ Q : FinLp p (Fin d') → (FinLp p (Fin d') →L[ℂ] FinLp p (Fin d')), MultField t' Q ∧
-        (∀ z y, ‖G' (Q z y)‖ ≤ (Pbd + ε) * ‖G' y‖) ∧
-        (∀ z, ‖z‖ ≤ ρ → ‖Q z z - S.dmap (fun y => P y y) z‖ ≤ ε) ∧
-        ∀ z z', ‖G' (Q z z - Q z' z')‖ ≤
-          ‖G' (S.dmap (fun y => P y y) z - S.dmap (fun y => P y y) z')‖ + ε * ‖G' (z - z')‖ := by
-  sorry
 
 /-- **Lifting the old multipliers, for a nonnegative auxiliary bound** (the content of
 `exists_liftField`). `Q z = ψ(z) Λ(P(u), P(v))` with a large-ball cutoff `ψ` of width `Lψ`;
@@ -452,9 +423,16 @@ theorem exists_liftField_of_nonneg
             mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
           nlinarith [h2, h3]
 
-/-- `exists_liftField` under the additional hypothesis `1 ≤ d` (which forces `0 ≤ Pbd`); for
-`d = 0` the statement of `exists_liftField` fails when `Pbd + ε < 0` and `d' ≥ 1`. -/
-theorem exists_liftField_of_one_le
+/-- **Lifting the old multipliers** (l. 724–751, 1276–1277, 1283–1284). For every tolerance
+`ε` and test radius `ρ` there is `η > 0` such that any linear lift `Λ` of the pairs of actions
+of `t`, `η`-close to `diag(·, 0, ·)` and with values in `I(t')`, yields a multiplier field `Q`
+for `t'` which approximates `DF` on the test ball, has the auxiliary differences of `DF` up to
+`ε ‖Δz‖_Y`, and auxiliary bound at most `Pbd + ε`.
+
+The hypothesis `1 ≤ d` forces `0 ≤ Pbd`. It cannot be dropped: for `d = 0` the hypothesis
+`hPbd` holds for every `Pbd`, and for `Pbd + ε < 0` and `d' ≥ 1` no `Q` has the auxiliary
+bound (e.g. `k = d' = 1`, `P = 0`, `Pbd = -2`, `ε = 1`, `t' = 0`, `Λ = 0`). -/
+theorem exists_liftField
     (S : SeqStep p a w (FinLp p (Fin d)) (FinLp p (Fin k)) (FinLp p (Fin d'))
       (fun z => ‖G z‖) (fun z => ‖G' z‖))
     (ha0 : 0 < a) (ha1 : a < 1) (_hw : 0 < w) (hd : 1 ≤ d)
