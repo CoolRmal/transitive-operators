@@ -5,6 +5,7 @@ public import TransitiveOperators.Polynomial.Star
 public import TransitiveOperators.Polynomial.IdleModel
 public import TransitiveOperators.Polynomial.IdleSplit
 public import TransitiveOperators.Polynomial.IdleRecover
+public import TransitiveOperators.Polynomial.RefineChain
 
 /-!
 # The steps of the prime construction (§12, Lemma `idle` and Theorem `prime`)
@@ -359,8 +360,8 @@ theorem exists_refine {q q' : ℕ} (hq : 0 < q) (hq' : 0 < q') (hqq' : q ∣ q')
     ∃ (n : ℕ) (S G' : Matrix (ι ⊕ Fin n) (ι ⊕ Fin n) ℂ) (e' : ι ⊕ Fin n → ℂ)
       (Wf : Matrix (Fin n) (Fin n) ℂ),
       IsNilpotent S ∧ IsGraded q' S G' e' ∧ Wf ∈ Matrix.unitaryGroup (Fin n) ℂ ∧
-      G' ^ (q' / q) = fromBlocks G 0 0 Wf ∧ ‖matOp 2 S - matOp 2 (fromBlocks t 0 0 0)‖ < δ := by
-  sorry
+      G' ^ (q' / q) = fromBlocks G 0 0 Wf ∧ ‖matOp 2 S - matOp 2 (fromBlocks t 0 0 0)‖ < δ :=
+  RefineChain.exists_refinement hq hq' hqq' ht hg hδ
 
 /-- **One round of the prime construction** as one ordinary step for `K = {0}`: middle action
 `0`, the grading order passes from `q` to `q'`, the radius meets the recovery requirement
