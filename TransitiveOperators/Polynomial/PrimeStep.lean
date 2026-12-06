@@ -5,7 +5,7 @@ public import TransitiveOperators.Polynomial.Star
 public import TransitiveOperators.Polynomial.IdleModel
 public import TransitiveOperators.Polynomial.IdleSplit
 public import TransitiveOperators.Polynomial.IdleRecover
-public import TransitiveOperators.Polynomial.RefineChain
+public import TransitiveOperators.Polynomial.PrimeRound
 
 /-!
 # The steps of the prime construction (§12, Lemma `idle` and Theorem `prime`)
@@ -377,7 +377,9 @@ theorem exists_prStep {q q' m : ℕ} (hq : 0 < q) (hq' : 0 < q') (hqq' : q ∣ q
       matOp 2 G' ^ (q' / q) =
         (coordStep 2 two_ne_top_ennreal o.ch).diag (matOp 2 G) W (matOp 2 G) ∧
       ∀ f ∈ 𝓕, ∃ r : ℂ[X], r.coeff 0 = 0 ∧ ‖aeval (matOp 2 o.nx.T) (r.comp f - X)‖ ≤ ρ ∧
-        lipConst (r.comp f - X) (5 + 1) ≤ Λ' := by
-  sorry
+        lipConst (r.comp f - X) (5 + 1) ≤ Λ' :=
+  PrimeRound.exists_prStep_of hq hq' hqq'
+    (fun _ _ hd _ _ _ ht hg _ _ _ h𝓕 _ _ hδ hε => exists_idle hq hd ht hg h𝓕 hδ hε) st hd hg h𝓕
+    Λ hρ
 
 end TransitiveOperators
