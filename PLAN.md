@@ -270,3 +270,6 @@ hypotheses in `Challenge.lean`.
   are proved. **13/17 targets**: `hypercyclicExponential_seqLp`, `hypercyclicExponential_c0`
   and `prescribed_prime_divisors` are proved with the standard axioms only. Open: the four
   targets of §8.
+* 2026-12-06: the local preliminary Comparator run (sandbox off, so not a Palomar report) on the
+  thirteen proved targets is accepted by the con-ron, NanoDa and Lean kernels (75936
+  declarations; 172 s; 6.3 GB peak memory).
