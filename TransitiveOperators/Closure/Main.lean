@@ -4,6 +4,7 @@ public import TransitiveOperators.Basic.Spectrum
 public import TransitiveOperators.Closure.Calkin
 public import TransitiveOperators.Closure.SemiFredholm
 public import TransitiveOperators.Closure.Hilden
+public import TransitiveOperators.Closure.Limits
 public import TransitiveOperators.Closure.Classical
 
 /-!
@@ -16,7 +17,8 @@ Section 11 of the manuscript.
   zero at every semi-Fredholm point. A disconnection of `σ(A)` or `σₑ(A)` would survive small
   perturbations (Riesz idempotents, in `L(X)` and in the Calkin algebra), but transitive operators
   `T` have `σₑ(T) = σ(T)` connected. A semi-Fredholm point with unequal defect numbers would also
-  survive small perturbations, but `T - z` is injective with dense range for transitive `T`.
+  survive small perturbations, but `T - z` is injective with dense range for transitive `T`. The
+  perturbation arguments, for norm limits of any set of operators, are in `Closure/Limits.lean`.
 * Proposition C4 (`transitive_nowhereDense_aux`): every operator `A` is a limit of operators with
   disconnected spectrum. Take `z₀ ∈ σ(A)` of maximal real part and `z = z₀ + t`; a rank-one
   perturbation `K = f ⊗ (z - A) u` of norm `< 2 t` makes `z` an eigenvalue of `A + K`. On the
@@ -98,20 +100,6 @@ theorem IsTransitive.indexZeroAtSemiFredholmPoints (hX : 1 < Module.rank ℂ X) 
   · exact absurd hcl (hT.not_isClosed_range_sub hX hz)
   · exact rank_ker_eq_rank_coker_of_notMem_spectrum hz
 
-/-- A nilpotent operator on a nonzero Banach space has spectrum `{0}`. -/
-theorem spectrum_eq_zero_of_isNilpotent [Nontrivial X] {N : X →L[ℂ] X} (hN : IsNilpotent N) :
-    spectrum ℂ N = {0} := by
-  have hsub : spectrum ℂ N ⊆ {0} := by
-    intro w hw
-    by_contra hw0
-    apply spectrum.mem_iff.mp hw
-    have hu : IsUnit (algebraMap ℂ (X →L[ℂ] X) w) :=
-      (isUnit_iff_ne_zero.mpr hw0).map (algebraMap ℂ (X →L[ℂ] X))
-    have h := hN.neg.isUnit_add_left_of_commute hu
-      (Algebra.commute_algebraMap_left w (-N)).symm
-    simpa [sub_eq_add_neg] using h
-  exact (Set.Nonempty.subset_singleton_iff (spectrum.nonempty N)).mp hsub
-
 end General
 
 /-! ### Proposition C1 -/
@@ -131,55 +119,23 @@ theorem exists_isTransitive_of_mem_closure {A : X →L[ℂ] X}
 theorem isConnected_spectrum_of_mem_closure (hX : ¬ FiniteDimensional ℂ X) {A : X →L[ℂ] X}
     (hA : A ∈ closure {T : X →L[ℂ] X | IsTransitive T}) : IsConnected (spectrum ℂ A) := by
   have := nontrivial_of_not_finiteDimensional hX
-  refine ⟨spectrum.nonempty A, ?_⟩
-  by_contra h
-  obtain ⟨T, hT, hT'⟩ := exists_isTransitive_of_mem_closure hA
-    (eventually_not_isPreconnected_spectrum h)
-  exact hT' hT.isConnected_spectrum.isPreconnected
+  exact ⟨spectrum.nonempty A, isPreconnected_spectrum_of_mem_closure
+    (fun _ hT => (IsTransitive.isConnected_spectrum hT).isPreconnected) hA⟩
 
 theorem isConnected_essentialSpectrum_of_mem_closure (hX : ¬ FiniteDimensional ℂ X)
     {A : X →L[ℂ] X} (hA : A ∈ closure {T : X →L[ℂ] X | IsTransitive T}) :
-    IsConnected (essentialSpectrum A) := by
-  refine ⟨essentialSpectrum_nonempty hX A, ?_⟩
-  by_contra h
-  obtain ⟨T, hT, hT'⟩ := exists_isTransitive_of_mem_closure hA
-    (eventually_not_isPreconnected_essentialSpectrum h)
-  exact hT' (hT.isConnected_essentialSpectrum hX).isPreconnected
+    IsConnected (essentialSpectrum A) :=
+  ⟨essentialSpectrum_nonempty hX A, isPreconnected_essentialSpectrum_of_mem_closure
+    (fun _ hT => (IsTransitive.isConnected_essentialSpectrum hX hT).isPreconnected) hA⟩
 
 theorem indexZeroAtSemiFredholmPoints_of_mem_closure (hX : ¬ FiniteDimensional ℂ X)
     {A : X →L[ℂ] X} (hA : A ∈ closure {T : X →L[ℂ] X | IsTransitive T}) :
     IndexZeroAtSemiFredholmPoints A := by
-  intro z hcl hfin
   have hrank := one_lt_rank_of_not_finiteDimensional hX
-  have htend : Tendsto (fun B : X →L[ℂ] X => B - algebraMap ℂ (X →L[ℂ] X) z) (𝓝 A)
-      (𝓝 (A - algebraMap ℂ (X →L[ℂ] X) z)) := (continuous_sub_right _).tendsto A
-  rcases lt_trichotomy
-      (Module.rank ℂ (LinearMap.ker ((A - algebraMap ℂ (X →L[ℂ] X) z : X →L[ℂ] X) :
-        X →ₗ[ℂ] X)))
-      (Module.rank ℂ (X ⧸ (A - algebraMap ℂ (X →L[ℂ] X) z).range)) with hlt | heq | hgt
-  · exfalso
-    have hker : FiniteDimensional ℂ
-        (LinearMap.ker ((A - algebraMap ℂ (X →L[ℂ] X) z : X →L[ℂ] X) : X →ₗ[ℂ] X)) := by
-      rcases hfin with h | h
-      · exact h
-      · exact Module.rank_lt_aleph0_iff.mp (hlt.trans (Module.rank_lt_aleph0_iff.mpr h))
-    obtain ⟨T, hT, hTcl, hTne⟩ := exists_isTransitive_of_mem_closure hA
-      (htend.eventually (eventually_isClosed_range_ne_top hcl hker hlt))
-    apply hTne
-    have hdense : Dense ((T - algebraMap ℂ (X →L[ℂ] X) z).range : Set X) := by
-      rw [LinearMap.coe_range]
-      exact hT.denseRange_sub hrank z
-    rw [← hTcl.submodule_topologicalClosure_eq]
-    exact Submodule.dense_iff_topologicalClosure_eq_top.mp hdense
-  · exact heq
-  · exfalso
-    have hcoker : FiniteDimensional ℂ (X ⧸ (A - algebraMap ℂ (X →L[ℂ] X) z).range) := by
-      rcases hfin with h | h
-      · exact Module.rank_lt_aleph0_iff.mp (hgt.trans (Module.rank_lt_aleph0_iff.mpr h))
-      · exact h
-    obtain ⟨T, hT, hTker⟩ := exists_isTransitive_of_mem_closure hA
-      (htend.eventually (eventually_ker_ne_bot hcl hcoker hgt))
-    exact hTker (LinearMap.ker_eq_bot.mpr (hT.injective_sub hrank z))
+  refine indexZeroAtSemiFredholmPoints_of_forall_mem_closure fun z =>
+    map_mem_closure (f := fun B : X →L[ℂ] X => B - algebraMap ℂ (X →L[ℂ] X) z)
+      (continuous_sub_right _) hA fun T hT => ?_
+  exact ⟨IsTransitive.injective_sub hT hrank z, IsTransitive.denseRange_sub hT hrank z⟩
 
 end Closure
 
