@@ -196,3 +196,7 @@ hypotheses in `Challenge.lean`.
   `prescribed_prime_divisors` from 14 leaves) and of the sequence-space machine (`SeqSpace/`:
   `spectra_seqLp` and `spectra_c0` from leaf lemmas) merged; `Main.lean` wires all four
   targets through them.
+* 2026-12-05: `lemma2A_range` (`Matrix/Lemma2ARange.lean`: Lemma 2A with a linear lift map and
+  the range conditions used by the sequence-space step) is proved with the standard axioms only;
+  `lemma2A` and `lemma2A_op` are now derived from the more informative `lemma2A_ranges` and
+  `exists_pairs_linearLift`.
