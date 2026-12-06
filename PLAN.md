@@ -17,7 +17,7 @@ standard axioms.
 | `c0_and_adjoint_transitive` | §9 (the $c_0$ construction together with its transpose on $\ell^1$) |
 | `hypercyclicExponential_*` | §10 (power stages inserted into the constructions of §3–§5) |
 | `closure_transitive_subset` | §11.1: Riesz idempotents, Fredholm stability, nonzero Calkin algebra |
-| `closure_transitive_hilbert_*` | §11.2, relative to the hypotheses `ClosureOfNilpotentsTheorem` and `UniversalQuasinilpotentTheorem` |
+| `closure_transitive_hilbert_*` | §11.2 and the theorems of Apostol–Foiaş–Voiculescu and Apostol–Herrero (`Closure/Classical.lean`, `Approx/`) |
 | `transitive_nowhereDense` | §11 |
 | `square_not_transitive`, `prescribed_prime_divisors` | §12 (graded constructions; the prime case also uses a polynomial approximation lemma) |
 
@@ -159,14 +159,31 @@ standard axioms.
   `RefineChain.lean` (the change of grading order) and `PrimeRound.lean` (one round of the prime
   construction), `PrimeConstruction.lean` (schedule, records and normalization), `Hilbert.lean`
   (transfer to `H`); all proved.
+* [~] `Closure/Classical.lean` with `Approx/`: the theorems of Apostol–Foiaş–Voiculescu
+  (closure of the nilpotents) and Apostol–Herrero (universal quasinilpotents) on a separable
+  infinite-dimensional Hilbert space, no longer hypotheses of Theorem C2. Necessity in the first
+  theorem and the spectral conditions for quasinilpotents are proved on every Banach space. Two
+  `sorry` leaves remain: sufficiency (`mem_closure_isNilpotent_of_spectralConditions`) and
+  universality for nilpotent targets (`isNilpotent_mem_closure_similarityOrbit`); the plan is
+  `scratch/design-afv-ah.md` (not committed). Proved infrastructure in `Approx/`:
+  `Similarity.lean` (closures of similarity orbits are invariant under similarity, compressions
+  $PTP + \lambda(1-P)$ and idempotent corners), `NilClosure.lean` (nilpotent approximation along
+  invariant flags), `Rota.lean` (Rota's similarity $\lVert V T V^{-1}\rVert \le \rho$ for
+  $r(T) \lt \rho$; $0 \in \overline{S(Q)}$ for quasinilpotent $Q$), `Diagonal.lean` (diagonal
+  operators, unitary matching of diagonals with $\varepsilon$-close entries),
+  `HerreroMatrix.lean` and `HerreroNormal.lean` (diagonal operators with preconnected spectrum
+  containing $0$ are norm limits of nilpotents), `ReducingKernel.lean` and
+  `ApostolSalinas.lean` (approximately reducing kernels give nilpotents, after Apostol–Salinas),
+  `LeftEssential.lean` and `Splitting.lean` (left and right essential spectra, index zero puts
+  $\sigma_e$ into both, the three-block splitting at a uniformly diagonal part).
 
 ## Inputs not in Mathlib
 
 Riesz idempotents, the Calkin algebra and Atkinson-type facts beyond Mathlib's
-`ContinuousLinearMap.IsFredholm` API, $L^p$ models by disjoint indicators, and the
-polynomial approximation used in §12 (the draft cites Mergelyan's theorem). Each is proved in
-this repository; nothing is assumed except the two Hilbert-space theorems stated as explicit
-hypotheses in `Challenge.lean`.
+`ContinuousLinearMap.IsFredholm` API, $L^p$ models by disjoint indicators, the polynomial
+approximation used in §12 (the draft cites Mergelyan's theorem), and the two classical
+Hilbert-space theorems of §11 with the tools of `Approx/`. Each is proved, or being proved, in
+this repository; `Challenge.lean` assumes nothing beyond Mathlib.
 
 ## Progress log
 
@@ -304,3 +321,8 @@ hypotheses in `Challenge.lean`.
   the spectral conditions for quasinilpotents (`spectralConditions_of_spectrum_eq_zero`). The
   limit arguments of Proposition C1 are generalized to norm limits of any set of operators in
   `Closure/Limits.lean`, which now also holds `spectrum_eq_zero_of_isNilpotent`; C1 uses them.
+* 2026-12-06: `Approx/` (4506 lines, ten modules) is proved: similarity orbits, nilpotents along
+  flags, Rota's similarity, diagonal operators with Herrero's theorem in the diagonal case,
+  reducing kernels and the Apostol–Salinas lemma, left and right essential spectra and the
+  three-block splitting. The design's window lemma (§10.2 of the plan) is false (a $3\times3$
+  counterexample); the replacement allows a perturbation after the similarity.
