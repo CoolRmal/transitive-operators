@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import TransitiveOperators.Basic.PolyLip
 
 /-!
 # Bounds for powers of perturbations and of compressions
@@ -8,10 +8,11 @@ public import Mathlib
 Two elementary facts about powers, used to control the powers of compressions and of small
 perturbations in the approximation of quasinilpotent operators by nilpotent ones.
 
-* **POW.** In a seminormed ring, `‖xⁿ - yⁿ‖ ≤ n ‖x - y‖ max(‖x‖, ‖y‖)ⁿ⁻¹`. The proof is the
-  identity `xⁿ⁺¹ - yⁿ⁺¹ = xⁿ (x - y) + (xⁿ - yⁿ) y` and induction from `n = 1`, so `‖1‖ = 1` is
-  not needed (operators on a possibly trivial space are covered). Mathlib's identity
-  `Commute.geom_sum₂_mul` needs `x` and `y` to commute and is not used.
+* **POW.** In a normed ring, `‖xⁿ - yⁿ‖ ≤ n ‖x - y‖ max(‖x‖, ‖y‖)ⁿ⁻¹`. This is the form
+  `‖aʲ - bʲ‖ ≤ j Cʲ⁻¹ ‖a - b‖` for `‖a‖, ‖b‖ ≤ C` already proved in `Basic/PolyLip.lean`
+  (`norm_pow_sub_pow_le`, by the identity `aʲ⁺¹ - bʲ⁺¹ = a (aʲ - bʲ) + (a - b) bʲ` from `j = 1` on,
+  so `‖1‖ = 1` is not needed and operators on a possibly trivial space are covered), with
+  `C = max(‖x‖, ‖y‖)`. Mathlib's identity `Commute.geom_sum₂_mul` needs `x` and `y` to commute.
 * **COMP.** If `(1 - p) a p = 0`, that is, `a` leaves the range of `p` invariant, then `a p = p a p`
   and `(1 - p) a = (1 - p) a (1 - p)`. Hence `(p a p)ᵐ = (a p)ᵐ = aᵐ p = p aᵐ p` and
   `((1 - p) a (1 - p))ᵐ = ((1 - p) a)ᵐ = (1 - p) aᵐ = (1 - p) aᵐ (1 - p)` for `m ≥ 1` (no
@@ -20,7 +21,7 @@ perturbations in the approximation of quasinilpotent operators by nilpotent ones
 
 ## Main results
 
-* `norm_pow_sub_pow_le` (POW) and its corollary `norm_pow_le_of_norm_sub_le`.
+* `norm_pow_sub_pow_le_max` (POW) and its corollary `norm_pow_le_of_norm_sub_le`.
 * `corner_pow_eq_of_triangular`, `corner_pow_eq_of_triangular'` (COMP, algebraic form).
 * `norm_corner_pow_le_of_triangular` (COMP, norm form).
 -/
@@ -33,55 +34,25 @@ namespace TransitiveOperators
 
 section POW
 
-/-- `xⁿ⁺¹ - yⁿ⁺¹ = xⁿ (x - y) + (xⁿ - yⁿ) y` in any ring. -/
-theorem pow_succ_sub_pow_succ {R : Type*} [Ring R] (x y : R) (n : ℕ) :
-    x ^ (n + 1) - y ^ (n + 1) = x ^ n * (x - y) + (x ^ n - y ^ n) * y := by
-  rw [pow_succ, pow_succ, mul_sub, sub_mul]
-  abel
+variable {A : Type*} [NormedRing A]
 
-variable {A : Type*} [SeminormedRing A]
-
-/-- **POW.** In a seminormed ring, `‖xⁿ - yⁿ‖ ≤ n ‖x - y‖ max(‖x‖, ‖y‖)ⁿ⁻¹`. No `‖1‖ = 1` is
-needed: the case `n = 0` is trivial and the induction starts at `n = 1`. -/
-theorem norm_pow_sub_pow_le (x y : A) (n : ℕ) :
-    ‖x ^ n - y ^ n‖ ≤ n * ‖x - y‖ * max ‖x‖ ‖y‖ ^ (n - 1) := by
-  set M := max ‖x‖ ‖y‖ with hMdef
-  have hxM : ‖x‖ ≤ M := le_max_left _ _
-  have hyM : ‖y‖ ≤ M := le_max_right _ _
-  have key : ∀ k : ℕ, ‖x ^ (k + 1) - y ^ (k + 1)‖ ≤ (k + 1 : ℕ) * ‖x - y‖ * M ^ k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have hxk : ‖x ^ (k + 1)‖ ≤ M ^ (k + 1) :=
-        (norm_pow_le' x k.succ_pos).trans (pow_le_pow_left₀ (norm_nonneg x) hxM _)
-      rw [pow_succ_sub_pow_succ]
-      calc ‖x ^ (k + 1) * (x - y) + (x ^ (k + 1) - y ^ (k + 1)) * y‖
-          ≤ ‖x ^ (k + 1)‖ * ‖x - y‖ + ‖x ^ (k + 1) - y ^ (k + 1)‖ * ‖y‖ :=
-            (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
-        _ ≤ M ^ (k + 1) * ‖x - y‖ + ((k + 1 : ℕ) * ‖x - y‖ * M ^ k) * M := by
-            gcongr
-        _ = ((k + 1 + 1 : ℕ) : ℝ) * ‖x - y‖ * M ^ (k + 1) := by
-            push_cast
-            ring
-  rcases n with _ | k
-  · simp
-  · simpa using key k
+/-- **POW.** In a normed ring, `‖xⁿ - yⁿ‖ ≤ n ‖x - y‖ max(‖x‖, ‖y‖)ⁿ⁻¹` (no `‖1‖ = 1` needed).
+This is `norm_pow_sub_pow_le` of `Basic/PolyLip.lean` with `C = max(‖x‖, ‖y‖)`. -/
+theorem norm_pow_sub_pow_le_max (x y : A) (n : ℕ) :
+    ‖x ^ n - y ^ n‖ ≤ n * ‖x - y‖ * max ‖x‖ ‖y‖ ^ (n - 1) :=
+  (norm_pow_sub_pow_le (le_max_left ‖x‖ ‖y‖) (le_max_right ‖x‖ ‖y‖) n).trans_eq (by ring)
 
 /-- A corollary of POW: if `‖x - y‖ ≤ δ` and `‖x‖, ‖y‖ ≤ C`, then `‖xⁿ‖ ≤ ‖yⁿ‖ + n δ Cⁿ⁻¹`. -/
 theorem norm_pow_le_of_norm_sub_le {x y : A} {δ C : ℝ} (hxy : ‖x - y‖ ≤ δ) (hx : ‖x‖ ≤ C)
     (hy : ‖y‖ ≤ C) (n : ℕ) : ‖x ^ n‖ ≤ ‖y ^ n‖ + n * δ * C ^ (n - 1) := by
-  have hM : max ‖x‖ ‖y‖ ≤ C := max_le hx hy
-  have hM0 : 0 ≤ max ‖x‖ ‖y‖ := le_max_of_le_left (norm_nonneg x)
-  have hδ : 0 ≤ δ := (norm_nonneg _).trans hxy
+  have hC : 0 ≤ C := (norm_nonneg x).trans hx
   calc ‖x ^ n‖ = ‖(x ^ n - y ^ n) + y ^ n‖ := by rw [sub_add_cancel]
     _ ≤ ‖x ^ n - y ^ n‖ + ‖y ^ n‖ := norm_add_le _ _
-    _ ≤ n * ‖x - y‖ * max ‖x‖ ‖y‖ ^ (n - 1) + ‖y ^ n‖ := by
+    _ ≤ n * C ^ (n - 1) * ‖x - y‖ + ‖y ^ n‖ := by
         gcongr
-        exact norm_pow_sub_pow_le x y n
-    _ ≤ n * δ * C ^ (n - 1) + ‖y ^ n‖ := by
-        gcongr
-    _ = ‖y ^ n‖ + n * δ * C ^ (n - 1) := add_comm _ _
+        exact norm_pow_sub_pow_le hx hy n
+    _ ≤ n * C ^ (n - 1) * δ + ‖y ^ n‖ := by gcongr
+    _ = ‖y ^ n‖ + n * δ * C ^ (n - 1) := by ring
 
 end POW
 
