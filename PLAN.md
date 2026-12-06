@@ -101,7 +101,7 @@ standard axioms.
 * [ ] `Inversion/` (§8): finite cyclic correction of inverse moments, the jet lemma, the two
   witnesses, the behaviour of $(T-z)^{-1}$ on both components of the resolvent set.
 * [ ] `Adjoint/` (§9): weighted difference coordinates and weak-star cyclicity.
-* [~] `Hypercyclic/` (§10), function-space case; organization in the docstring of
+* [x] `Hypercyclic/` (§10), function-space case; organization in the docstring of
   `Hypercyclic/FunLp.lean`. The power stage of the draft is merged into the middle of each §7
   step at $K=\lbrace 0\rbrace$ with $V=0$ (its new coordinates are extra roots), so the tower is
   still a binary splitting tree and no idle stages occur. `PowRecord p` extends
@@ -205,3 +205,6 @@ hypotheses in `Challenge.lean`.
   proved; the numbers of a §7 step are factored out as `exists_stepNumbers`, shared by
   `exists_stepOut` and `exists_powStepOut`. `hypercyclicExponential_funLp` now depends only on
   the finite power lemma (`exists_powerBlock`, `norm_matOp_fromBlocks_diag`).
+* 2026-12-05: the finite power lemma of §10 (`Hypercyclic/PowerLemma.lean`, with the block form
+  of the chain construction in `Path/BlockForm.lean`) is proved. **6/17 targets**:
+  `hypercyclicExponential_funLp` is proved with the standard axioms only.
