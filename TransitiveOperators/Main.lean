@@ -1,6 +1,7 @@
 module
 
 public import TransitiveOperators.Statement
+public import TransitiveOperators.Adjoint.Assembly
 public import TransitiveOperators.Closure.Main
 public import TransitiveOperators.Spectrum.Hilbert
 public import TransitiveOperators.Hypercyclic.FunLp
@@ -74,8 +75,8 @@ theorem nontransitiveInverse_hilbert (H : Type*) [NormedAddCommGroup H] [InnerPr
 theorem c0_and_adjoint_transitive (K : Set ℂ) (hK : IsCompact K) (hK' : IsConnected K) :
     ∃ (T : C0 →L[ℂ] C0) (S : SeqLp 1 →L[ℂ] SeqLp 1),
       spectrum ℂ T = K ∧ IsTransitive T ∧ IsTransitive S ∧
-      ∀ (f : SeqLp 1) (x : C0), ∑' i, (S f) i * x i = ∑' i, f i * (T x) i := by
-  sorry
+      ∀ (f : SeqLp 1) (x : C0), ∑' i, (S f) i * x i = ∑' i, f i * (T x) i :=
+  c0AndAdjointTransitive K hK hK'
 
 /-! ### Dense orbits of an exponential (§10) -/
 
