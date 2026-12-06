@@ -77,7 +77,8 @@ def stratum (I : Finset ℕ) (M : ℕ) : Set ℂ[X] :=
 finitely many compact pieces, each injective on a common star with `q` rays. -/
 theorem familyOK_stratum {q : ℕ} (hq : 0 < q) {I : Finset ℕ} (hI0 : 0 ∉ I)
     (hI : Nat.Coprime q (I.gcd id)) (M : ℕ) : FamilyOK q (stratum I M) := by
-  sorry
+  exact ShortStar.exists_cover hq hI0 hI M
+    ((isPrimitiveRoot_rootQ hq.ne').norm'_eq_one hq.ne') (isPrimitiveRoot_rootQ hq.ne').pow_eq_one
 
 /-- **Polynomial approximation of an inverse branch** (Mergelyan/Lavrentiev for `f(K)`). If
 `f(0) = 0` and `f` is injective on a star `K`, then `r(f(z))` approximates `z` uniformly on `K`
