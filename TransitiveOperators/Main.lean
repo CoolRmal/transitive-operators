@@ -109,37 +109,38 @@ theorem closure_transitive_subset {X : Type*} [NormedAddCommGroup X] [NormedSpac
       IndexZeroAtSemiFredholmPoints A :=
   closure_transitive_subset_aux hX A hA
 
-/-- Theorem C2, relative to the two classical approximation theorems taken as hypotheses: on a
-separable infinite-dimensional Hilbert space, for any transitive quasinilpotent `Q` and any
-operator `A`, the following are equivalent: `A` is a norm limit of transitive operators; `A`
-satisfies the conditions of Proposition C1; `A - z` is a norm limit of operators similar to `Q`
-for every `z` in the essential spectrum of `A`; `A - z` is a norm limit of nilpotents for some
-`z`. -/
+/-- Theorem C2: on a separable infinite-dimensional Hilbert space, for any transitive
+quasinilpotent `Q` and any operator `A`, the following are equivalent: `A` is a norm limit of
+transitive operators; `A` satisfies the conditions of Proposition C1; `A - z` is a norm limit of
+operators similar to `Q` for every `z` in the essential spectrum of `A`; `A - z` is a norm limit
+of nilpotents for some `z`. -/
 theorem closure_transitive_hilbert_tfae (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
-    (hH : ¬ FiniteDimensional ℂ H) (hAFV : ClosureOfNilpotentsTheorem H)
-    (hAH : UniversalQuasinilpotentTheorem H) (Q : H →L[ℂ] H) (hQ : spectrum ℂ Q = {0})
+    (hH : ¬ FiniteDimensional ℂ H) (Q : H →L[ℂ] H) (hQ : spectrum ℂ Q = {0})
     (hQT : IsTransitive Q) (A : H →L[ℂ] H) :
     [A ∈ closure {T : H →L[ℂ] H | IsTransitive T},
       IsConnected (spectrum ℂ A) ∧ IsConnected (essentialSpectrum A) ∧
         IndexZeroAtSemiFredholmPoints A,
       ∀ z ∈ essentialSpectrum A, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure (similarityOrbit Q),
       ∃ z : ℂ, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure {N : H →L[ℂ] H | IsNilpotent N}].TFAE :=
-  closure_transitive_hilbert_tfae_aux H hH hAFV hAH Q hQ hQT A
+  closure_transitive_hilbert_tfae_aux H hH (closureOfNilpotentsTheorem hH)
+    (universalQuasinilpotentTheorem hH) Q hQ hQT A
 
-/-- Theorem C2, second form, relative to the same two hypotheses: the norm closure of the
-transitive operators is `ℂ I + closure (similarity orbit of Q)` for any transitive quasinilpotent
-`Q`, and also `ℂ I + closure (nilpotents)`; and a transitive quasinilpotent exists. -/
+/-- Theorem C2, second form: on a separable infinite-dimensional Hilbert space a transitive
+quasinilpotent exists, and the norm closure of the transitive operators is
+`ℂ I + closure (similarity orbit of Q)` for any transitive quasinilpotent `Q`, and also
+`ℂ I + closure (nilpotents)`. -/
 theorem closure_transitive_hilbert_eq (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
-    (hH : ¬ FiniteDimensional ℂ H) (hAFV : ClosureOfNilpotentsTheorem H)
-    (hAH : UniversalQuasinilpotentTheorem H) :
+    (hH : ¬ FiniteDimensional ℂ H) :
     (∃ Q : H →L[ℂ] H, spectrum ℂ Q = {0} ∧ IsTransitive Q) ∧
     (∀ Q : H →L[ℂ] H, spectrum ℂ Q = {0} → IsTransitive Q →
       closure {T : H →L[ℂ] H | IsTransitive T} =
         {A | ∃ z : ℂ, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure (similarityOrbit Q)}) ∧
     closure {T : H →L[ℂ] H | IsTransitive T} =
       {A | ∃ z : ℂ, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure {N : H →L[ℂ] H | IsNilpotent N}} := by
+  have hAFV := closureOfNilpotentsTheorem (H := H) hH
+  have hAH := universalQuasinilpotentTheorem (H := H) hH
   obtain ⟨Q₀, hQ₀, hQ₀T⟩ := exists_transitive_quasinilpotent H hH
   refine ⟨⟨Q₀, hQ₀, hQ₀T⟩, fun Q hQ hQT => Set.ext fun A => ?_, Set.ext fun A => ?_⟩
   · have h := closure_transitive_hilbert_tfae_aux H hH hAFV hAH Q hQ hQT A

@@ -106,27 +106,4 @@ def HasHypercyclicExponential : Prop :=
 
 end Properties
 
-section HilbertHypotheses
-
-variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-/-- **Hypothesis**: the theorem of Apostol, Foiaş and Voiculescu on `H` (On the norm-closure of
-nilpotents II, Rev. Roumaine Math. Pures Appl. 19 (1974), 549–557): an operator `B` is a norm
-limit of nilpotent operators exactly when `σ(B)` and the essential spectrum `σₑ(B)` are
-connected, `0 ∈ σₑ(B)`, and the index of `B - z` vanishes at every semi-Fredholm point. -/
-def ClosureOfNilpotentsTheorem : Prop :=
-  ∀ B : H →L[ℂ] H, B ∈ closure {N : H →L[ℂ] H | IsNilpotent N} ↔
-    IsConnected (spectrum ℂ B) ∧ IsConnected (essentialSpectrum B) ∧
-      IndexZeroAtSemiFredholmPoints B ∧ 0 ∈ essentialSpectrum B
-
-/-- **Hypothesis**: the universal quasinilpotent theorem of Apostol and Herrero on `H`
-(D. A. Herrero, Proc. Amer. Math. Soc. 71 (1978), 212–216): if `Q` is quasinilpotent and no
-positive power of `Q` is compact, then every quasinilpotent operator is a norm limit of
-operators `V Q V⁻¹` similar to `Q`. -/
-def UniversalQuasinilpotentTheorem : Prop :=
-  ∀ Q : H →L[ℂ] H, spectrum ℂ Q = {0} → (∀ j : ℕ, 1 ≤ j → ¬ IsCompactOperator (Q ^ j)) →
-    ∀ B : H →L[ℂ] H, spectrum ℂ B = {0} → B ∈ closure (similarityOrbit Q)
-
-end HilbertHypotheses
-
 end TransitiveOperators

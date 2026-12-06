@@ -26,11 +26,11 @@ The results, by section of the manuscript:
 * §10: on `c₀`, `ℓ^p`, `L^p[0,1]` there is a transitive quasinilpotent `Q` such that every nonzero
   vector has a dense orbit under `exp (i Q)`.
 * §11: norm limits of transitive operators on a Banach space have connected spectrum and
-  essential spectrum and index zero at semi-Fredholm points; on a separable Hilbert space these
-  conditions characterise the norm closure of the transitive operators, *assuming* the two
-  classical approximation theorems of Apostol–Foiaş–Voiculescu and of Apostol–Herrero, which
-  enter as explicit hypotheses. The transitive operators are nowhere dense on every
-  infinite-dimensional Banach space.
+  essential spectrum and index zero at semi-Fredholm points; on a separable infinite-dimensional
+  Hilbert space these conditions characterise the norm closure of the transitive operators, which
+  is also the set of translates of norm limits of nilpotents (as in the theorems of
+  Apostol–Foiaş–Voiculescu and of Apostol–Herrero, which are proved, not assumed). The
+  transitive operators are nowhere dense on every infinite-dimensional Banach space.
 * §12: on a separable infinite-dimensional Hilbert space there is a transitive quasinilpotent
   whose square is not transitive; more generally, for any set of primes `P` there is a
   transitive quasinilpotent `T` such that `p(T)` is transitive exactly when `p` is nonconstant
@@ -132,29 +132,6 @@ def HasHypercyclicExponential : Prop :=
 
 end Properties
 
-section HilbertHypotheses
-
-variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-/-- **Hypothesis**: the theorem of Apostol, Foiaş and Voiculescu on `H` (On the norm-closure of
-nilpotents II, Rev. Roumaine Math. Pures Appl. 19 (1974), 549–557): an operator `B` is a norm
-limit of nilpotent operators exactly when `σ(B)` and the essential spectrum `σₑ(B)` are
-connected, `0 ∈ σₑ(B)`, and the index of `B - z` vanishes at every semi-Fredholm point. -/
-def ClosureOfNilpotentsTheorem : Prop :=
-  ∀ B : H →L[ℂ] H, B ∈ closure {N : H →L[ℂ] H | IsNilpotent N} ↔
-    IsConnected (spectrum ℂ B) ∧ IsConnected (essentialSpectrum B) ∧
-      IndexZeroAtSemiFredholmPoints B ∧ 0 ∈ essentialSpectrum B
-
-/-- **Hypothesis**: the universal quasinilpotent theorem of Apostol and Herrero on `H`
-(D. A. Herrero, Proc. Amer. Math. Soc. 71 (1978), 212–216): if `Q` is quasinilpotent and no
-positive power of `Q` is compact, then every quasinilpotent operator is a norm limit of
-operators `V Q V⁻¹` similar to `Q`. -/
-def UniversalQuasinilpotentTheorem : Prop :=
-  ∀ Q : H →L[ℂ] H, spectrum ℂ Q = {0} → (∀ j : ℕ, 1 ≤ j → ¬ IsCompactOperator (Q ^ j)) →
-    ∀ B : H →L[ℂ] H, spectrum ℂ B = {0} → B ∈ closure (similarityOrbit Q)
-
-end HilbertHypotheses
-
 /-! ### Prescribed spectra (§1 and §7) -/
 
 /-- On `c₀` the spectra of transitive operators are exactly the nonempty compact connected sets. -/
@@ -240,16 +217,14 @@ theorem closure_transitive_subset {X : Type*} [NormedAddCommGroup X] [NormedSpac
       IndexZeroAtSemiFredholmPoints A := by
   sorry
 
-/-- Theorem C2, relative to the two classical approximation theorems taken as hypotheses: on a
-separable infinite-dimensional Hilbert space, for any transitive quasinilpotent `Q` and any
-operator `A`, the following are equivalent: `A` is a norm limit of transitive operators; `A`
-satisfies the conditions of Proposition C1; `A - z` is a norm limit of operators similar to `Q`
-for every `z` in the essential spectrum of `A`; `A - z` is a norm limit of nilpotents for some
-`z`. -/
+/-- Theorem C2: on a separable infinite-dimensional Hilbert space, for any transitive
+quasinilpotent `Q` and any operator `A`, the following are equivalent: `A` is a norm limit of
+transitive operators; `A` satisfies the conditions of Proposition C1; `A - z` is a norm limit of
+operators similar to `Q` for every `z` in the essential spectrum of `A`; `A - z` is a norm limit
+of nilpotents for some `z`. -/
 theorem closure_transitive_hilbert_tfae (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
-    (hH : ¬ FiniteDimensional ℂ H) (hAFV : ClosureOfNilpotentsTheorem H)
-    (hAH : UniversalQuasinilpotentTheorem H) (Q : H →L[ℂ] H) (hQ : spectrum ℂ Q = {0})
+    (hH : ¬ FiniteDimensional ℂ H) (Q : H →L[ℂ] H) (hQ : spectrum ℂ Q = {0})
     (hQT : IsTransitive Q) (A : H →L[ℂ] H) :
     [A ∈ closure {T : H →L[ℂ] H | IsTransitive T},
       IsConnected (spectrum ℂ A) ∧ IsConnected (essentialSpectrum A) ∧
@@ -258,13 +233,13 @@ theorem closure_transitive_hilbert_tfae (H : Type*) [NormedAddCommGroup H]
       ∃ z : ℂ, A - algebraMap ℂ (H →L[ℂ] H) z ∈ closure {N : H →L[ℂ] H | IsNilpotent N}].TFAE := by
   sorry
 
-/-- Theorem C2, second form, relative to the same two hypotheses: the norm closure of the
-transitive operators is `ℂ I + closure (similarity orbit of Q)` for any transitive quasinilpotent
-`Q`, and also `ℂ I + closure (nilpotents)`; and a transitive quasinilpotent exists. -/
+/-- Theorem C2, second form: on a separable infinite-dimensional Hilbert space a transitive
+quasinilpotent exists, and the norm closure of the transitive operators is
+`ℂ I + closure (similarity orbit of Q)` for any transitive quasinilpotent `Q`, and also
+`ℂ I + closure (nilpotents)`. -/
 theorem closure_transitive_hilbert_eq (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
-    (hH : ¬ FiniteDimensional ℂ H) (hAFV : ClosureOfNilpotentsTheorem H)
-    (hAH : UniversalQuasinilpotentTheorem H) :
+    (hH : ¬ FiniteDimensional ℂ H) :
     (∃ Q : H →L[ℂ] H, spectrum ℂ Q = {0} ∧ IsTransitive Q) ∧
     (∀ Q : H →L[ℂ] H, spectrum ℂ Q = {0} → IsTransitive Q →
       closure {T : H →L[ℂ] H | IsTransitive T} =

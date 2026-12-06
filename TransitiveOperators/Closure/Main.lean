@@ -4,6 +4,7 @@ public import TransitiveOperators.Basic.Spectrum
 public import TransitiveOperators.Closure.Calkin
 public import TransitiveOperators.Closure.SemiFredholm
 public import TransitiveOperators.Closure.Hilden
+public import TransitiveOperators.Closure.Classical
 
 /-!
 # The norm closure of the transitive operators
