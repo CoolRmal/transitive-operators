@@ -32,6 +32,10 @@ is compact. The rank-one operators are Mathlib's `InnerProductSpace.rankOne ℂ 
   operators converges to a compact operator, of norm at most the sum of the norms.
 * `mul_starProjection_eq_tsum`: if `P` projects onto the closed span of an orthonormal sequence
   `f` and `∑ ‖A fₖ‖ < ∞`, then `A P = ∑ₖ ⟪fₖ, ·⟫ A fₖ`.
+* `hasReducingKernel_compression_of_summable`: the internal estimate of E4. For an orthonormal
+  sequence `f` with summable defects and `P` the projection onto its closed span,
+  `‖T - (1 - P) T (1 - P)‖ ≤ ∑ₖ (‖T fₖ‖ + ‖T† fₖ‖)`, the compression has reducing kernel `ran P`,
+  and the difference is compact.
 * `exists_hasReducingKernel_compression` (E4), and its short form
   `HasApproxReducingKernel.exists_hasReducingKernel`.
 -/
@@ -146,46 +150,41 @@ end Projection
 
 section E4
 
-/-- **Leaf E4.** An approximate reducing kernel becomes an exact reducing kernel after a small
-compact perturbation: if `‖T eₙ‖ + ‖T† eₙ‖ → 0` along an orthonormal sequence, then for every
-`ε > 0` there is a closed subspace `K` such that `T' = (1 - P) T (1 - P)`, with `P` the
-orthogonal projection onto `K`, has reducing kernel `K`, `‖T - T'‖ ≤ ε`, and `T - T'` is
-compact. -/
-theorem exists_hasReducingKernel_compression {T : H →L[ℂ] H} (hT : HasApproxReducingKernel T)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∃ (K : Submodule ℂ H) (_ : K.HasOrthogonalProjection),
-      HasReducingKernel ((1 - K.starProjection) * T * (1 - K.starProjection)) K ∧
-      ‖T - (1 - K.starProjection) * T * (1 - K.starProjection)‖ ≤ ε ∧
+/-- **The internal estimate of leaf E4.** Let `f` be an orthonormal sequence with summable
+defects `∑ₖ (‖T fₖ‖ + ‖T† fₖ‖) < ∞`, let `K` be a subspace that contains the `fₖ` and lies in their
+closed span (so `K` is the closed span of the `fₖ`), and let `P` be the orthogonal projection onto
+`K`. Then `T' = (1 - P) T (1 - P)` has reducing kernel `K`, `‖T - T'‖ ≤ ∑ₖ (‖T fₖ‖ + ‖T† fₖ‖)`,
+and `T - T'` is compact.
+
+Indeed `T - T' = T P + P T (1 - P)`, where `T P = ∑ₖ ⟪fₖ, ·⟫ T fₖ` and `T† P = ∑ₖ ⟪fₖ, ·⟫ T† fₖ`
+are norm-summable series of rank-one operators (`mul_starProjection_eq_tsum`), so
+`‖T P‖ ≤ ∑ ‖T fₖ‖` and `‖P T‖ = ‖(T† P)†‖ ≤ ∑ ‖T† fₖ‖`. No subsequence is needed. -/
+theorem hasReducingKernel_compression_of_summable {T : H →L[ℂ] H} {f : ℕ → H}
+    (hf : Orthonormal ℂ f) {K : Submodule ℂ H} [K.HasOrthogonalProjection] (hfK : ∀ k, f k ∈ K)
+    (hK : K ≤ (Submodule.span ℂ (Set.range f)).topologicalClosure)
+    (hs : Summable fun k => ‖T (f k)‖ + ‖ContinuousLinearMap.adjoint T (f k)‖) :
+    HasReducingKernel ((1 - K.starProjection) * T * (1 - K.starProjection)) K ∧
+      ‖T - (1 - K.starProjection) * T * (1 - K.starProjection)‖ ≤
+        ∑' k, (‖T (f k)‖ + ‖ContinuousLinearMap.adjoint T (f k)‖) ∧
       IsCompactOperator (T - (1 - K.starProjection) * T * (1 - K.starProjection) : H →L[ℂ] H) := by
-  obtain ⟨e, he, hlim⟩ := hT
-  -- a subsequence with summable defects
-  obtain ⟨f, hf, hfk⟩ : ∃ f : ℕ → H, Orthonormal ℂ f ∧
-      ∀ k, ‖T (f k)‖ + ‖ContinuousLinearMap.adjoint T (f k)‖ < ε / 2 / 2 ^ k := by
-    have hev : ∀ k : ℕ, ∀ᶠ m in atTop,
-        ‖T (e m)‖ + ‖ContinuousLinearMap.adjoint T (e m)‖ < ε / 2 / 2 ^ k :=
-      fun k => (tendsto_order.1 hlim).2 _ (by positivity)
-    obtain ⟨φ, hφ, hφk⟩ := Filter.extraction_forall_of_eventually hev
-    exact ⟨e ∘ φ, he.comp φ hφ.injective, hφk⟩
-  set K := (Submodule.span ℂ (Set.range f)).topologicalClosure with hKdef
-  have hfK : ∀ k, f k ∈ K := fun k =>
-    Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨k, rfl⟩)
-  refine ⟨K, inferInstance, ?_⟩
   set P := K.starProjection with hPdef
   have hPproj : IsStarProjection P := isStarProjection_starProjection
-  -- summability of the defects
-  have hgeom := summable_geometric_two' ε
+  have hKc : IsClosed (K : Set H) := by
+    have := ContinuousLinearMap.IsIdempotentElem.isClosed_range hPproj.isIdempotentElem
+    rwa [hPdef, Submodule.range_starProjection] at this
+  -- summability of the two kinds of defects
   have hTf : Summable fun k => ‖T (f k)‖ :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-      (fun k => (le_add_of_nonneg_right (norm_nonneg _)).trans (hfk k).le) hgeom
+      (fun _ => le_add_of_nonneg_right (norm_nonneg _)) hs
   have hTsf : Summable fun k => ‖ContinuousLinearMap.adjoint T (f k)‖ :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-      (fun k => (le_add_of_nonneg_left (norm_nonneg _)).trans (hfk k).le) hgeom
+      (fun _ => le_add_of_nonneg_left (norm_nonneg _)) hs
   have hsum1 : Summable fun k => ‖T (f k)‖ * ‖f k‖ := by simpa [hf.1 _] using hTf
   have hsum2 : Summable fun k => ‖ContinuousLinearMap.adjoint T (f k)‖ * ‖f k‖ := by
     simpa [hf.1 _] using hTsf
   -- `T P` and `T† P` as series of rank-one operators
-  have hA := mul_starProjection_eq_tsum hf hfK le_rfl T hTf
-  have hA' := mul_starProjection_eq_tsum hf hfK le_rfl (ContinuousLinearMap.adjoint T) hTsf
+  have hA := mul_starProjection_eq_tsum hf hfK hK T hTf
+  have hA' := mul_starProjection_eq_tsum hf hfK hK (ContinuousLinearMap.adjoint T) hTsf
   have hTP_norm : ‖T * P‖ ≤ ∑' k, ‖T (f k)‖ := by
     rw [hA]
     simpa [hf.1 _] using norm_tsum_rankOne_le hsum1
@@ -211,7 +210,7 @@ theorem exists_hasReducingKernel_compression {T : H →L[ℂ] H} (hT : HasApprox
       (1 - P) * ContinuousLinearMap.adjoint T * (1 - P) := by
     rw [← ContinuousLinearMap.star_eq_adjoint, ← ContinuousLinearMap.star_eq_adjoint, star_mul,
       star_mul, hPproj.one_sub.isSelfAdjoint.star_eq, mul_assoc]
-  refine ⟨⟨Submodule.isClosed_topologicalClosure _, ?_, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨hKc, ?_, ?_⟩, ?_, ?_⟩
   · intro hfin
     have hli : LinearIndependent ℂ (fun k => (⟨f k, hfK k⟩ : K)) :=
       LinearIndependent.of_comp K.subtype hf.linearIndependent
@@ -228,11 +227,40 @@ theorem exists_hasReducingKernel_compression {T : H →L[ℂ] H} (hT : HasApprox
       _ ≤ ‖T * P‖ + ‖P * T‖ * 1 := by gcongr; exact hPproj.one_sub.norm_le
       _ ≤ (∑' k, ‖T (f k)‖) + ∑' k, ‖ContinuousLinearMap.adjoint T (f k)‖ := by linarith
       _ = ∑' k, (‖T (f k)‖ + ‖ContinuousLinearMap.adjoint T (f k)‖) := (hTf.tsum_add hTsf).symm
-      _ ≤ ∑' k : ℕ, ε / 2 / 2 ^ k :=
-          Summable.tsum_le_tsum (fun k => (hfk k).le) (hTf.add hTsf) hgeom
-      _ = ε := tsum_geometric_two' ε
   · rw [hdiff]
     exact hTP_cpt.add (hPT_cpt.comp_clm (1 - P))
+
+/-- **Leaf E4.** An approximate reducing kernel becomes an exact reducing kernel after a small
+compact perturbation: if `‖T eₙ‖ + ‖T† eₙ‖ → 0` along an orthonormal sequence, then for every
+`ε > 0` there is a closed subspace `K` such that `T' = (1 - P) T (1 - P)`, with `P` the
+orthogonal projection onto `K`, has reducing kernel `K`, `‖T - T'‖ ≤ ε`, and `T - T'` is
+compact. -/
+theorem exists_hasReducingKernel_compression {T : H →L[ℂ] H} (hT : HasApproxReducingKernel T)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (K : Submodule ℂ H) (_ : K.HasOrthogonalProjection),
+      HasReducingKernel ((1 - K.starProjection) * T * (1 - K.starProjection)) K ∧
+      ‖T - (1 - K.starProjection) * T * (1 - K.starProjection)‖ ≤ ε ∧
+      IsCompactOperator (T - (1 - K.starProjection) * T * (1 - K.starProjection) : H →L[ℂ] H) := by
+  obtain ⟨e, he, hlim⟩ := hT
+  -- a subsequence with summable defects
+  obtain ⟨f, hf, hfk⟩ : ∃ f : ℕ → H, Orthonormal ℂ f ∧
+      ∀ k, ‖T (f k)‖ + ‖ContinuousLinearMap.adjoint T (f k)‖ < ε / 2 / 2 ^ k := by
+    have hev : ∀ k : ℕ, ∀ᶠ m in atTop,
+        ‖T (e m)‖ + ‖ContinuousLinearMap.adjoint T (e m)‖ < ε / 2 / 2 ^ k :=
+      fun k => (tendsto_order.1 hlim).2 _ (by positivity)
+    obtain ⟨φ, hφ, hφk⟩ := Filter.extraction_forall_of_eventually hev
+    exact ⟨e ∘ φ, he.comp φ hφ.injective, hφk⟩
+  set K := (Submodule.span ℂ (Set.range f)).topologicalClosure with hKdef
+  have hfK : ∀ k, f k ∈ K := fun k =>
+    Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨k, rfl⟩)
+  have hgeom := summable_geometric_two' ε
+  have hs : Summable fun k => ‖T (f k)‖ + ‖ContinuousLinearMap.adjoint T (f k)‖ :=
+    Summable.of_nonneg_of_le (fun _ => by positivity) (fun k => (hfk k).le) hgeom
+  obtain ⟨h1, h2, h3⟩ := hasReducingKernel_compression_of_summable hf hfK le_rfl hs
+  refine ⟨K, inferInstance, h1, h2.trans ?_, h3⟩
+  calc ∑' k, (‖T (f k)‖ + ‖ContinuousLinearMap.adjoint T (f k)‖) ≤ ∑' k : ℕ, ε / 2 / 2 ^ k :=
+        Summable.tsum_le_tsum (fun k => (hfk k).le) hs hgeom
+    _ = ε := tsum_geometric_two' ε
 
 /-- Short form of leaf E4: an operator with an approximate reducing kernel is within `ε` of an
 operator with a reducing kernel, the difference being compact. -/
