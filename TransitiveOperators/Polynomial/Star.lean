@@ -1,6 +1,7 @@
 module
 
 public import TransitiveOperators.Polynomial.Twist
+public import TransitiveOperators.Polynomial.StarApprox
 
 /-!
 # Short stars and the polynomial approximation of inverse branches (§12)
@@ -86,7 +87,7 @@ theorem exists_comp_near_id {q : ℕ} (hq : 0 < q) {θ h : ℝ} (hh : 0 < h) {f 
     (hf0 : f.coeff 0 = 0) (hinj : Set.InjOn (fun z => f.eval z) (star q θ h)) {ε : ℝ}
     (hε : 0 < ε) :
     ∃ r : ℂ[X], r.coeff 0 = 0 ∧ ∀ z ∈ star q θ h, ‖(r.comp f).eval z - z‖ < ε := by
-  sorry
+  exact exists_comp_near_id_of_rays hq hh hf0 hinj hε
 
 /-- **The recovery list** of a star family: finitely many polynomials `r` with `r(0) = 0` such
 that every member `f` of the family has `r(f(z))` uniformly `ε`-close to `z` on the star for one
