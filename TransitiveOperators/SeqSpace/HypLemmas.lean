@@ -1,0 +1,226 @@
+module
+
+public import TransitiveOperators.SeqSpace.StepLemmas
+public import TransitiveOperators.SeqSpace.StepMiddle
+public import TransitiveOperators.Hypercyclic.Exp
+
+/-!
+# Lemmas for the power stage of a sequence step (§10 on `ℓ^p` and `c₀`)
+
+The power stage of step `m` (manuscript §10, l. 2134–2178) is merged into the middle of the
+ordinary step: the step `S : E × M × E ≃ E'` of `exists_seqStepOut` (at `K = {0}`, with the zero
+middle action) is enlarged to `S'' : E × (M ⊕ ℓ^p_N) × E ≃ E''`, where the `N` new middle
+coordinates carry the large nilpotent block of the finite power lemma (l. 2036–2121). In the
+coordinates of the levels, `E' = ℓ^p(Fin (d + d + k))` and `E'' = ℓ^p(Fin (d + d + (k + N)))`:
+the new coordinates are the *last* `N` coordinates, `zeroExt p : E' → E''` is the inclusion and
+`zeroExt p : E'' → E'` the restriction (both written `zeroExt`, `Embedding.lean`). The middle
+enters both norms of the level unchanged, so the auxiliary coordinates of `E''` are
+`G'' = G' ⊕ 1` (`IsExtOne`), and `J` is still extension by zero.
+
+The draft states the power lemma for several norms at once (l. 2036–2121: "for each of the
+finitely many norms"); here only two norms occur, the norm of the level and the auxiliary norm
+`‖G'' ·‖`, and since `G'' = G' ⊕ 1` commutes with the block decomposition, the two-norm version
+follows from the one-norm lemma `exists_powerBlock` by conjugation, with a tolerance divided by
+`max (‖G'‖, 1) · max (‖G'⁻¹‖, 1)`, a number that does not depend on `N`.
+
+The leaves:
+
+* `norm_zeroExt_le`: the restriction does not increase the norm (any `p`, also `∞`).
+* `exists_seqPowCoordStep` (l. 2147–2167): the coordinate step and its enlargements by `N`
+  middle coordinates, with the relations between them.
+* `exists_seqPowerBlock` (l. 2036–2121, (P1)–(P2)): the finite power lemma in operator form, in
+  both norms, on `ℓ^p(Fin (d' + N))` with `G'' = G' ⊕ 1`.
+* `exists_seqPowerFields` (l. 2169–2212): the Taylor degree and the fields `est`, `bnd`,
+  `bnd_ny` of the power stage, from the estimates of `exists_seqPowerBlock`.
+* `exists_seqTransferField` (l. 2218–2229, "shrink the ball"): multiplier fields for the
+  nilpotent `T'` of `E'` transfer to multiplier fields for any `T''` on `E''` close to `T' ⊕ 0`,
+  with tolerances that do not depend on `N`. This is what makes the order of choices of the
+  step non-circular: the fields of the groups are built on `E'` first (with the exact range
+  conditions of `exists_seqCoupling`, which do not survive the perturbation), the power lemma
+  comes next, and the transfer last.
+
+`midOp_zero` (proved) is the zero middle action of the sequence coupling.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Polynomial
+open scoped ENNReal NNReal
+
+namespace TransitiveOperators
+
+variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
+
+/-- The middle action of the sequence coupling for `U = 0` is `0` (the steps at `K = {0}` have
+no middle block). -/
+theorem midOp_zero (p : ℝ≥0∞) [Fact (1 ≤ p)] (d : ℕ) {L : ℕ} :
+    midOp p d (0 : FinLp p (Fin L) →L[ℂ] FinLp p (Fin L)) = 0 := by
+  have h : matOp p (midMat ((matOpAlgEquiv p).symm
+      (0 : FinLp p (Fin L) →L[ℂ] FinLp p (Fin L)))) = 0 := by
+    rw [map_zero]
+    simp only [midMat, placeMat_zero, add_zero]
+    rw [← matOpAlgEquiv_apply, map_zero]
+  rw [midOp, h, ContinuousLinearMap.zero_comp, ContinuousLinearMap.comp_zero]
+
+/-- **The restriction to the first coordinates does not increase the norm** (any `p`, also
+`p = ∞`). `zeroExt p` from `Fin a` to `Fin b` keeps the coordinates `j < min a b` and pads with
+zeros; its norm is at most `1`.
+
+Proof sketch: coordinatewise `‖zeroExt p x j‖ ≤ ‖x (castLE j)‖` or `= 0`; for `p < ∞` compare
+`∑_j ‖·‖^p` over the injection `Fin (min a b) → Fin a` (`PiLp.norm_eq_sum`), for `p = ∞` the
+suprema (`PiLp.norm_eq_ciSup`). About 25 lines. -/
+theorem norm_zeroExt_le (p : ℝ≥0∞) [Fact (1 ≤ p)] {a b : ℕ} (x : FinLp p (Fin a)) :
+    ‖zeroExt p (b := b) x‖ ≤ ‖x‖ := by
+  sorry
+
+/-- `G''` on `ℓ^p(Fin n)` is `G' ⊕ 1` with respect to the first `d'` coordinates: it maps the
+first `d'` coordinates by `G'` and fixes the vectors supported on the others. -/
+structure IsExtOne {d' n : ℕ} (G' : FinLp p (Fin d') ≃L[ℂ] FinLp p (Fin d'))
+    (G'' : FinLp p (Fin n) ≃L[ℂ] FinLp p (Fin n)) : Prop where
+  proj : ∀ z : FinLp p (Fin n), zeroExt p (G'' z) = G' (zeroExt p z)
+  incl : ∀ z : FinLp p (Fin d'), G'' (zeroExt p z) = zeroExt p (G' z)
+  rest : ∀ z : FinLp p (Fin n), zeroExt p (b := d') z = 0 → G'' z = z
+
+/-- **The coordinate step and its enlargements** (l. 426–431, 1262–1267, 2147–2167).
+
+The step `S` of `exists_seqCoordStep` with a middle of `k` coordinates, and for every `N` the
+step `S''` with a middle of `k + N` coordinates (the same `G`, `a`, `w`), related as follows:
+`J` is extension by zero for both; the auxiliary coordinates are `G'' = G' ⊕ 1`; the head and
+the last slot of `z ∈ E''` are those of its restriction to `E'`; and vectors with zero middle
+are the same in both (`S''.tri u 0 v = zeroExt (S.tri u 0 v)`). Consequently
+`S''.diag A 0 B = zeroExt ∘ S.diag A 0 B ∘ zeroExt`, `S''.dmap F = zeroExt ∘ S.dmap F ∘ zeroExt`
+and `stepH α st S'' N = zeroExt ∘ stepH α st S N ∘ zeroExt` (all three only read `fst`, `lst`
+and write vectors with zero middle).
+
+Proof sketch: both steps come from `exists_seqCoordStep` (with `k` and with `k + N`); its
+explicit formulas `S.tri u c v = (v, w G (u - v), c)` and
+`G' (S.tri u c v) = (a^{1/p} G u, (1-a)^{1/p} G v, c)` (in `Fin.append` form) give each relation
+by a computation with `Fin.append` and the coordinates of `zeroExt` (`zeroExt_apply`, private in
+`Embedding.lean`: reprove it). About 150 lines. -/
+theorem exists_seqPowCoordStep (p : ℝ≥0∞) [Fact (1 ≤ p)] {a w : ℝ} (ha0 : 0 < a)
+    (ha1 : a < 1) (hw : 0 < w) {d k : ℕ} (G : FinLp p (Fin d) ≃L[ℂ] FinLp p (Fin d)) :
+    ∃ (G' : FinLp p (Fin (d + d + k)) ≃L[ℂ] FinLp p (Fin (d + d + k)))
+      (S : SeqStep p a w (FinLp p (Fin d)) (FinLp p (Fin k)) (FinLp p (Fin (d + d + k)))
+        (fun z => ‖G z‖) (fun z => ‖G' z‖)),
+      (∀ x, S.Jlin x = zeroExt p x) ∧
+      ∀ N : ℕ, ∃ (G'' : FinLp p (Fin (d + d + (k + N))) ≃L[ℂ] FinLp p (Fin (d + d + (k + N))))
+        (S'' : SeqStep p a w (FinLp p (Fin d)) (FinLp p (Fin (k + N)))
+          (FinLp p (Fin (d + d + (k + N)))) (fun z => ‖G z‖) (fun z => ‖G'' z‖)),
+        (∀ x, S''.Jlin x = zeroExt p x) ∧ IsExtOne G' G'' ∧
+        (∀ z, S''.fst z = S.fst (zeroExt p z)) ∧ (∀ z, S''.lst z = S.lst (zeroExt p z)) ∧
+        ∀ u v, S''.tri u 0 v = zeroExt p (S.tri u 0 v) := by
+  sorry
+
+/-- **The finite power lemma in both norms, operator form** (§10, (P1)–(P2), l. 2036–2121).
+
+For a nilpotent `T'` on `ℓ^p(Fin d')` bounded by `5` in both norms (`‖·‖` and `‖G' ·‖`), a
+polynomial `P` with `P(0) = 0` and `η > 0` there are a time `μ` and a number `N` of new
+coordinates such that on `ℓ^p(Fin n)`, `n = d' + N`, with any `G'' = G' ⊕ 1`, some nilpotent
+`T''` satisfies, in both norms: `T'' ≈ T' ⊕ 0` within `η`; on the old coordinates
+`e^{i μ T''} ≈ 1 + P(T')` within `η` (norm of the level only); and
+`‖e^{i μ T''} - 1‖ ≤ max (∑ |P_k| 5^k, C_p + 1) + η`.
+
+Proof sketch: write `T' = matOp p t` (`matOpAlgEquiv`), apply `exists_powerBlock` to `t`, `P`
+and `η / (c + 1)` with `c = max (‖G'‖, 1) · max (‖G'⁻¹‖, 1)` (it does not depend on `N`), take
+`μ = μ₀` and the block data `N, s, Z`, and transport `s` to `Fin n` by
+`σ = finSumFinEquiv.trans (finCongr _)` (`T'' = matOp p (reindex σ σ s)`). Then
+`matOp p (reindex σ σ (fromBlocks A 0 0 0)) z = zeroExt (matOp p A (zeroExt z))` (`σ (inl i)` is
+the `i`-th coordinate), `‖G''‖ ≤ max (‖G'‖, 1)`, `‖G''⁻¹‖ ≤ max (‖G'⁻¹‖, 1)` (from `IsExtOne`, as
+the two parts of a vector are disjointly supported), and the block-diagonal norm
+`‖fromBlocks A 0 0 B‖ = max (‖A‖, ‖B‖)` (`norm_matOp_fromBlocks_diag`, any `p`) applied to
+`(1 + P(t)) - 1` and `Z - 1` (`‖Z‖ ≤ C_p`), and to their conjugates by `G' ⊕ 1`
+(`‖G' P(T') G'⁻¹‖ ≤ ∑ |P_k| 5^k` by `norm_aeval_le_sum_coeff`). About 200 lines. -/
+theorem exists_seqPowerBlock (p : ℝ≥0∞) [Fact (1 ≤ p)] {d' : ℕ}
+    (G' : FinLp p (Fin d') ≃L[ℂ] FinLp p (Fin d')) {T' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d')}
+    (hT' : IsNilpotent T') (hT'5 : ‖T'‖ ≤ 5) (hT'y : ∀ y, ‖G' (T' y)‖ ≤ 5 * ‖G' y‖)
+    (P : ℂ[X]) (hP : P.coeff 0 = 0) {η : ℝ} (hη : 0 < η) :
+    ∃ μ N : ℕ, ∀ n : ℕ, n = d' + N → ∀ G'' : FinLp p (Fin n) ≃L[ℂ] FinLp p (Fin n),
+      IsExtOne G' G'' → ∃ T'' : FinLp p (Fin n) →L[ℂ] FinLp p (Fin n), IsNilpotent T'' ∧
+        (∀ z, ‖T'' z - zeroExt p (T' (zeroExt p z))‖ ≤ η * ‖z‖) ∧
+        (∀ z, ‖G'' (T'' z - zeroExt p (T' (zeroExt p z)))‖ ≤ η * ‖G'' z‖) ∧
+        (∀ y, ‖NormedSpace.exp (((μ : ℂ) * Complex.I) • T'') (zeroExt p y) -
+          zeroExt p (y + aeval T' P y)‖ ≤ η * ‖y‖) ∧
+        (∀ z, ‖NormedSpace.exp (((μ : ℂ) * Complex.I) • T'') z - z‖ ≤
+          (max (∑ k ∈ P.support, ‖P.coeff k‖ * 5 ^ k) (Cpow + 1) + η) * ‖z‖) ∧
+        ∀ z, ‖G'' (NormedSpace.exp (((μ : ℂ) * Complex.I) • T'') z - z)‖ ≤
+          (max (∑ k ∈ P.support, ‖P.coeff k‖ * 5 ^ k) (Cpow + 1) + η) * ‖G'' z‖ := by
+  sorry
+
+/-- **The fields of the power stage** (l. 2169–2212): from the estimates of
+`exists_seqPowerBlock`, a Taylor degree `deg` with `expTail (6 μ) deg ≤ ξ`, the power estimate
+`est` on the old coordinates and the bound `bnd` of the returns in both norms, for the Taylor
+polynomial `h = expPoly (μ i) deg` of `z ↦ e^{i μ z}`.
+
+Proof sketch (as `exists_powerFields` in `Hypercyclic/Step.lean`): `deg` with
+`expTail (6 μ) deg ≤ ξ / 4` (`exists_expTail_le`); the Taylor tail
+`‖e^{i μ T''} - h(T'')‖ ≤ ξ / 4` (`norm_exp_smul_sub_aeval_expPoly_le`, `‖T''‖ ≤ 6`), and the same
+in the auxiliary norm for the conjugate `G'' T'' G''⁻¹` (norm `≤ 6`; `exp` and `aeval` commute
+with the conjugation). For `est` on `zeroExt y`: split
+`(h - 1 - P)(T'') = (h(T'') - e^{iμT''}) + (e^{iμT''} - 1 - P(T' ⊕ 0)) + (P(T' ⊕ 0) - P(T''))`;
+`P(T' ⊕ 0) (zeroExt y) = zeroExt (P(T') y)` (`P(0) = 0`), the middle term is `hE1`, the last at
+most `lipConst P 6 · η ‖y‖` (`norm_aeval_sub_aeval_le`); total `ξ / 4 + η + lipConst P 6 · η ≤ ξ`.
+For `bnd`, `bnd_ny`: `ξ / 4 + max (∑ |P_k| 5^k, C_p + 1) + η ≤ powBound 5 P` as `ξ / 4 + η ≤ 1`.
+About 120 lines. -/
+theorem exists_seqPowerFields {d' n : ℕ} (hd : d' ≤ n)
+    {G'' : FinLp p (Fin n) ≃L[ℂ] FinLp p (Fin n)} {T' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d')}
+    {T'' : FinLp p (Fin n) →L[ℂ] FinLp p (Fin n)}
+    (P : ℂ[X]) (hP : P.coeff 0 = 0) (μ : ℕ) {ξ η : ℝ} (hξ : 0 < ξ) (hξ1 : ξ ≤ 1) (hη : 0 ≤ η)
+    (hηξ : (lipConst P (5 + 1) + 1) * η ≤ ξ / 4) (hT'5 : ‖T'‖ ≤ 5) (hT''6 : ‖T''‖ ≤ 5 + 1)
+    (hT''y : ∀ z, ‖G'' (T'' z)‖ ≤ (5 + 1) * ‖G'' z‖)
+    (hnear : ∀ z, ‖T'' z - zeroExt p (T' (zeroExt p z))‖ ≤ η * ‖z‖)
+    (hE1 : ∀ y, ‖NormedSpace.exp (((μ : ℂ) * Complex.I) • T'') (zeroExt p y) -
+      zeroExt p (y + aeval T' P y)‖ ≤ η * ‖y‖)
+    (hE2 : ∀ z, ‖NormedSpace.exp (((μ : ℂ) * Complex.I) • T'') z - z‖ ≤
+      (max (∑ k ∈ P.support, ‖P.coeff k‖ * 5 ^ k) (Cpow + 1) + η) * ‖z‖)
+    (hE2y : ∀ z, ‖G'' (NormedSpace.exp (((μ : ℂ) * Complex.I) • T'') z - z)‖ ≤
+      (max (∑ k ∈ P.support, ‖P.coeff k‖ * 5 ^ k) (Cpow + 1) + η) * ‖G'' z‖) :
+    ∃ deg : ℕ, expTail ((μ : ℝ) * (5 + 1)) deg ≤ ξ ∧
+      (∀ y : FinLp p (Fin d'),
+        ‖aeval T'' (expPoly ((μ : ℂ) * Complex.I) deg - 1 - P) (zeroExt p y)‖ ≤ ξ * ‖y‖) ∧
+      ‖aeval T'' (expPoly ((μ : ℂ) * Complex.I) deg - 1)‖ ≤ powBound 5 P ∧
+      ∀ z, ‖G'' (aeval T'' (expPoly ((μ : ℂ) * Complex.I) deg - 1) z)‖ ≤
+        powBound 5 P * ‖G'' z‖ := by
+  sorry
+
+/-- **Transfer of multiplier fields to the enlarged level** (l. 2218–2229; the large-ball
+cutoff as in `exists_liftField`, l. 724–751).
+
+A multiplier field `Q` of `T'` on `E' = ℓ^p(Fin d')` with auxiliary bound `Qbd` gives, for every
+test radius `ρ` and tolerance `δ`, a margin `η > 0` *independent of `n`* such that on every
+`E'' = ℓ^p(Fin n)`, `n ≥ d'`, with `G'' = G' ⊕ 1` and any `T''` within `η` of `T' ⊕ 0`, there is
+a multiplier field `Q''` of `T''` with auxiliary bound `Qbd + δ`, which on the test ball is
+`zeroExt ∘ (y ↦ Q(y) y) ∘ zeroExt` up to `δ`, and whose auxiliary differences are those of
+`y ↦ Q(y) y` on the restrictions up to `δ ‖Δz‖_Y`. Applied to the fields `Q_N + Q'_N` of the
+groups (lifted and new terms on `E'`), with `S''.dmap F = zeroExt ∘ S.dmap F ∘ zeroExt` and
+`stepH α st S'' N = zeroExt ∘ stepH α st S N ∘ zeroExt`, this gives `approx` and `diff` for the
+enlarged step.
+
+Proof sketch: `I(T') = {f(T') : f(0) = 0}` is finite-dimensional; fix polynomials `f_i`,
+`f_i(0) = 0`, with `f_i(T')` a basis and linear coordinates `c_i` (`exists_lift_basis` in
+`Hypercyclic/Step.lean` gives such a basis with bounded coefficients). Put
+`Q''(z) = ψ(z) ∑ c_i(Q(zeroExt z)) f_i(T'')`, `ψ` the cutoff equal to `1` on the ball of radius
+`R ≥ ρ` and `0` outside `2R` (Lipschitz constant `1/R`). Since `f_i(T' ⊕ 0) = f_i(T') ⊕ 0` and
+`‖f_i(T'') - f_i(T' ⊕ 0)‖ ≤ lipConst f_i 6 · η`, `Q''(z) z = ψ(z) (zeroExt (Q(y) y) + D(z))`,
+`y = zeroExt z`, with `D` small and Lipschitz with a small constant on the ball of radius `2R`
+(uniformly in `n`: only operator norms and `‖G''^{±1}‖ ≤ max (‖G'^{±1}‖, 1)` enter). The cutoff
+costs `sup ‖G'(Q(y) y)‖ · ‖G''⁻¹‖ / R · ‖Δz‖_Y` (bounded support of `Q`): choose `R` first, then
+`η`. The auxiliary bound uses `‖G' (zeroExt y)‖ = ‖zeroExt (G'' y)‖ ≤ ‖G'' y‖` (`IsExtOne.proj`,
+`norm_zeroExt_le`); `1 ≤ d'` gives `0 ≤ Qbd`. About 250 lines. -/
+theorem exists_seqTransferField {d' : ℕ} (hd' : 1 ≤ d')
+    (G' : FinLp p (Fin d') ≃L[ℂ] FinLp p (Fin d')) {T' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d')}
+    {Q : FinLp p (Fin d') → (FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))} (hQ : MultField T' Q)
+    {Qbd : ℝ} (hQbd : ∀ z y, ‖G' (Q z y)‖ ≤ Qbd * ‖G' y‖) (ρ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ η > 0, ∀ n : ℕ, d' ≤ n → ∀ (G'' : FinLp p (Fin n) ≃L[ℂ] FinLp p (Fin n))
+      (T'' : FinLp p (Fin n) →L[ℂ] FinLp p (Fin n)), IsExtOne G' G'' →
+      (∀ z, ‖T'' z - zeroExt p (T' (zeroExt p z))‖ ≤ η * ‖z‖) →
+      ∃ Q'' : FinLp p (Fin n) → (FinLp p (Fin n) →L[ℂ] FinLp p (Fin n)), MultField T'' Q'' ∧
+        (∀ z y, ‖G'' (Q'' z y)‖ ≤ (Qbd + δ) * ‖G'' y‖) ∧
+        (∀ z, ‖z‖ ≤ ρ → ‖Q'' z z - zeroExt p (Q (zeroExt p z) (zeroExt p z))‖ ≤ δ) ∧
+        ∀ z z', ‖G'' (Q'' z z - Q'' z' z')‖ ≤
+          ‖G' (Q (zeroExt p z) (zeroExt p z) - Q (zeroExt p z') (zeroExt p z'))‖ +
+            δ * ‖G'' (z - z')‖ := by
+  sorry
+
+end TransitiveOperators

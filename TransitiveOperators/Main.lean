@@ -6,6 +6,7 @@ public import TransitiveOperators.Spectrum.Hilbert
 public import TransitiveOperators.Hypercyclic.FunLp
 public import TransitiveOperators.Polynomial.Hilbert
 public import TransitiveOperators.SeqSpace.Spectra
+public import TransitiveOperators.SeqSpace.HypTargets
 
 /-!
 # The main theorems
@@ -79,14 +80,14 @@ theorem c0_and_adjoint_transitive (K : Set ℂ) (hK : IsCompact K) (hK' : IsConn
 /-! ### Dense orbits of an exponential (§10) -/
 
 /-- On `c₀` some transitive quasinilpotent `Q` makes every nonzero orbit of `exp (i Q)` dense. -/
-theorem hypercyclicExponential_c0 : HasHypercyclicExponential C0 := by
-  sorry
+theorem hypercyclicExponential_c0 : HasHypercyclicExponential C0 :=
+  hasHypercyclicExponential_c0
 
 /-- On `ℓ^p`, `1 ≤ p < ∞`, some transitive quasinilpotent `Q` makes every nonzero orbit of
 `exp (i Q)` dense. -/
 theorem hypercyclicExponential_seqLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
-    HasHypercyclicExponential (SeqLp p) := by
-  sorry
+    HasHypercyclicExponential (SeqLp p) :=
+  hasHypercyclicExponential_seqLp p hp
 
 /-- On `L^p[0,1]`, `1 ≤ p < ∞`, some transitive quasinilpotent `Q` makes every nonzero orbit of
 `exp (i Q)` dense. -/

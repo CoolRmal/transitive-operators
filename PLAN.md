@@ -87,17 +87,17 @@ standard axioms.
   docstring.
 * [x] `Spectrum/FunLp.lean`: `spectra_funLp` (affine normalization of $K$, necessity from
   `Basic/Spectrum.lean`).
-* [~] `SeqSpace/` (with `Matrix/Lemma2ARange.lean`): one machine with parameters
+* [x] `SeqSpace/` (with `Matrix/Lemma2ARange.lean`): one machine with parameters
   $(p,\alpha,\omega)$, $p\in[1,\infty]$, for §4, §5 and §7 on $\ell^p$ and $c_0$; only the
   certificate `SeqWeights` differs between $\ell^p$ ($1\lt p\lt\infty$), $c_0$ and $\ell^1$.
-  Levels are $\ell^p(\mathrm{Fin}\,d)$ in difference coordinates with a second norm; the record
-  `SeqRecord`, its limit argument, the recursion and the assembly of `spectra_seqLp`,
-  `spectra_c0` are written. Proved: the scalar lemmas and certificates, the embeddings, the
-  tower, truncation and Lipschitz estimates, Lemma 2A with linear lifts and range information,
-  the limit argument of `SeqRecord` (`RecordLimit`, `RecordCyclic`), and the step
-  `exists_seqStepOut` from the four local lemmas of `SeqSpace/StepLemmas.lean`. Open: those four
-  lemmas and the interpolation lemma. Gaps of the draft and their treatment are in the module
-  docstrings.
+  Levels are $\ell^p(\mathrm{Fin}\,d)$ in difference coordinates with a second norm. The scalar
+  lemmas and certificates, the embeddings, the tower, truncation and Lipschitz estimates,
+  Lemma 2A with linear lifts and range information, the record `SeqRecord` and its limit
+  argument (`RecordLimit`, `RecordCyclic`), the interpolation lemma (`Interpolation.lean`, with
+  `InterpCyclic.lean`, `InterpLipschitz.lean`), the local step lemmas (`StepLemmas.lean`, with
+  `StepLemmas/Coord.lean`, `StepLemmas/Analytic.lean`), the step `exists_seqStepOut`, the
+  recursion and the assembly of `spectra_seqLp` and `spectra_c0` are proved. Gaps of the draft
+  and their treatment are in the module docstrings.
 
 ### Later sections
 
@@ -118,6 +118,13 @@ standard axioms.
   `exists_pathNilpotent` does not expose. `Hypercyclic/Exp.lean` (Taylor tails,
   $\sigma(e^{cq})=\lbrace 1\rbrace$ for quasinilpotent $q$) and `Hypercyclic/Orbit.lean` are
   proved.
+* [~] `SeqSpace/Hyp*.lean` (§10 on $\ell^p$ and $c_0$): the same organization on the
+  sequence-space machine. `SeqPowRecord` extends `SeqRecord p α ω {0}` by the power fields and a
+  return bound in the auxiliary norm; its limit argument, the recursion and the wiring of
+  `hypercyclicExponential_seqLp` and `hypercyclicExponential_c0` are proved. The middle of each
+  step carries the power block in both norms (auxiliary map $G'\oplus 1$); the endpoints are
+  $p=1$ and $p=\infty$ of the same machine. Open: the step `exists_seqPowStepOut` and the five
+  sub-leaves of `HypLemmas.lean` planned for it.
 * [x] `Closure/` (§11): the Calkin algebra (`CalkinAlgebra.lean`, `Calkin.lean`), semi-Fredholm
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
   point theorem), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete except for the
@@ -131,9 +138,10 @@ standard axioms.
   `K = {0}` with middle `0`, all proved),
   `SquareConstruction.lean` (proved), `Star.lean` (leaves: Lemma `star`, the
   polynomial approximation `exists_comp_near_id` = Lavrentiev/Mergelyan input, the recovery
-  list), `PrimeStep.lean` (leaves: model-form segment path lemma, Lemma `idle`, change of order,
-  the composite round `exists_prStep`), `PrimeConstruction.lean` (schedule and records, proved
-  except the normalization leaf), `Hilbert.lean` (transfer to `H`, proved).
+  list), `PrimeStep.lean` with `IdleModel.lean`, `IdleChain.lean`, `IdleSplit.lean`,
+  `IdleRecover.lean` (the model-form segment path lemma and Lemma `idle` proved; leaves: change
+  of order, the composite round `exists_prStep`), `PrimeConstruction.lean` (schedule and
+  records, proved except the normalization leaf), `Hilbert.lean` (transfer to `H`, proved).
 
 ## Inputs not in Mathlib
 
@@ -229,3 +237,15 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: the six §12 leaves of the square theorem (the twist exclusion, the graded
   lemmas, the initial stage, Lemma `graded` as `exists_gradedCopy` and the graded step) are
   proved. **7/17 targets**: `square_not_transitive` is proved with the standard axioms only.
+* 2026-12-05: the interpolation lemma of the sequence-space step (`exists_interpolation`, by
+  induction on the order with the cyclic algebra of the nilpotent) is proved with the standard
+  axioms only. `spectra_seqLp` and `spectra_c0` now depend only on the four local step lemmas.
+* 2026-12-05: §12 leaves L10 (`exists_nilpotent_near_segment`) and L11 (`exists_idle`, Lemma
+  `idle`) are proved; L11 uses the statement of the recovery list. Skeleton of §10 on $\ell^p$
+  and $c_0$ (`SeqSpace/Hyp*.lean`) merged: both targets are proved from one step
+  `exists_seqPowStepOut`.
+* 2026-12-05: the local lemmas of the sequence-space step (`exists_seqCoordStep`,
+  `exists_resolventBound`, `exists_liftField`, `exists_newField`) are proved. The skeleton's
+  statement of `exists_liftField` was false for `d = 0` (a negative auxiliary bound is then
+  admissible); it now assumes `1 ≤ d`, which every stage has. **9/17 targets**: `spectra_seqLp`
+  and `spectra_c0` are proved with the standard axioms only.
