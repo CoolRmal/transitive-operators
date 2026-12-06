@@ -242,16 +242,16 @@ coordinates such that on `ℓ^p(Fin n)`, `n = d' + N`, with any `G'' = G' ⊕ 1`
 `e^{i μ T''} ≈ 1 + P(T')` within `η` (norm of the level only); and
 `‖e^{i μ T''} - 1‖ ≤ max (∑ |P_k| 5^k, C_p + 1) + η`.
 
-Proof sketch: write `T' = matOp p t` (`matOpAlgEquiv`), apply `exists_powerBlock` to `t`, `P`
-and `η / (c + 1)` with `c = max (‖G'‖, 1) · max (‖G'⁻¹‖, 1)` (it does not depend on `N`), take
-`μ = μ₀` and the block data `N, s, Z`, and transport `s` to `Fin n` by
-`σ = finSumFinEquiv.trans (finCongr _)` (`T'' = matOp p (reindex σ σ s)`). Then
-`matOp p (reindex σ σ (fromBlocks A 0 0 0)) z = zeroExt (matOp p A (zeroExt z))` (`σ (inl i)` is
-the `i`-th coordinate), `‖G''‖ ≤ max (‖G'‖, 1)`, `‖G''⁻¹‖ ≤ max (‖G'⁻¹‖, 1)` (from `IsExtOne`, as
-the two parts of a vector are disjointly supported), and the block-diagonal norm
+Proof: write `T' = matOp p t` (`matOpAlgEquiv`), apply `exists_powerBlock` to `t`, `P` and
+`η / c` with `c = max (‖G'‖, 1) · max (‖G'⁻¹‖, 1)` (it does not depend on `N`), take `μ = μ₀` and
+the block data `N, s, Z`, and transport `s` to `Fin (d' + N)` by `finSumFinEquiv`
+(`T'' = sumConj p d' N (matOp p s)`, an isometric algebra isomorphism). Then
+`sumConj (matOp p (fromBlocks A 0 0 0)) z = zeroExt (matOp p A (zeroExt z))`,
+`G'' = sumConj (matOp p (fromBlocks G' 0 0 1))` (`IsExtOne.coe_eq`), so `‖G''‖ ≤ max (‖G'‖, 1)`
+and `‖G''⁻¹‖ ≤ max (‖G'⁻¹‖, 1)`, and the block-diagonal norm
 `‖fromBlocks A 0 0 B‖ = max (‖A‖, ‖B‖)` (`norm_matOp_fromBlocks_diag`, any `p`) applied to
 `(1 + P(t)) - 1` and `Z - 1` (`‖Z‖ ≤ C_p`), and to their conjugates by `G' ⊕ 1`
-(`‖G' P(T') G'⁻¹‖ ≤ ∑ |P_k| 5^k` by `norm_aeval_le_sum_coeff`). About 200 lines. -/
+(`G' P(T') G'⁻¹ = P(G' T' G'⁻¹)`, bounded by `∑ |P_k| 5^k` by `norm_aeval_le_sum_coeff`). -/
 theorem exists_seqPowerBlock (p : ℝ≥0∞) [Fact (1 ≤ p)] {d' : ℕ}
     (G' : FinLp p (Fin d') ≃L[ℂ] FinLp p (Fin d')) {T' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d')}
     (hT' : IsNilpotent T') (hT'5 : ‖T'‖ ≤ 5) (hT'y : ∀ y, ‖G' (T' y)‖ ≤ 5 * ‖G' y‖)
@@ -266,7 +266,167 @@ theorem exists_seqPowerBlock (p : ℝ≥0∞) [Fact (1 ≤ p)] {d' : ℕ}
           (max (∑ k ∈ P.support, ‖P.coeff k‖ * 5 ^ k) (Cpow + 1) + η) * ‖z‖) ∧
         ∀ z, ‖G'' (NormedSpace.exp (((μ : ℂ) * Complex.I) • T'') z - z)‖ ≤
           (max (∑ k ∈ P.support, ‖P.coeff k‖ * 5 ^ k) (Cpow + 1) + η) * ‖G'' z‖ := by
-  sorry
+  -- the tolerance of the one-norm lemma: `η` divided by the bounds of `G'⁺¹` and `G'⁻¹`
+  set c₁ := max ‖(G' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))‖ 1 with hc₁
+  set c₂ := max ‖(G'.symm : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))‖ 1 with hc₂
+  have hc₁1 : 1 ≤ c₁ := le_max_right _ _
+  have hc₂1 : 1 ≤ c₂ := le_max_right _ _
+  have hc₁0 : 0 < c₁ := lt_of_lt_of_le one_pos hc₁1
+  have hc₂0 : 0 < c₂ := lt_of_lt_of_le one_pos hc₂1
+  have hc0 : 0 < c₁ * c₂ := mul_pos hc₁0 hc₂0
+  have hc0' : c₁ * c₂ ≠ 0 := hc0.ne'
+  set η₀ := η / (c₁ * c₂) with hη₀
+  have hη₀0 : 0 < η₀ := div_pos hη hc0
+  have hη₀c : c₁ * c₂ * η₀ = η := by
+    rw [hη₀]
+    field_simp
+  have hη₀η : η₀ ≤ η := div_le_self hη.le (one_le_mul_of_one_le_of_one_le hc₁1 hc₂1)
+  -- the matrix of `T'` and the block data of the one-norm lemma
+  set t := (matOpAlgEquiv p).symm T' with ht
+  have hmt : matOp p t = T' := by
+    rw [← matOpAlgEquiv_apply]
+    exact AlgEquiv.apply_symm_apply _ _
+  have htn : IsNilpotent t := by
+    rw [← isNilpotent_matOp_iff p, hmt]
+    exact hT'
+  obtain ⟨μ₀, hμ₀⟩ := exists_powerBlock p t htn P hP hη₀0
+  obtain ⟨N, s, Z, hs, hsnear, hsexp, hZ⟩ := hμ₀ μ₀ le_rfl
+  refine ⟨μ₀, N, fun n hn G'' hG'' => ?_⟩
+  subst hn
+  have hdN : d' ≤ d' + N := Nat.le_add_right d' N
+  -- an operator `Y` costs `c₁ c₂ ‖Y‖` in the auxiliary norm
+  have hG''n : ‖(G'' : FinLp p (Fin (d' + N)) →L[ℂ] FinLp p (Fin (d' + N)))‖ ≤ c₁ :=
+    hG''.norm_le hdN
+  have hG''in : ‖(G''.symm : FinLp p (Fin (d' + N)) →L[ℂ] FinLp p (Fin (d' + N)))‖ ≤ c₂ :=
+    hG''.symm.norm_le hdN
+  have hY : ∀ (Y : FinLp p (Fin (d' + N)) →L[ℂ] FinLp p (Fin (d' + N))) z,
+      ‖G'' (Y z)‖ ≤ c₁ * c₂ * ‖Y‖ * ‖G'' z‖ := fun Y z => by
+    have h1 : ‖G'' (Y z)‖ ≤ c₁ * (‖Y‖ * ‖z‖) :=
+      (StepAn.norm_cle_le G'' (Y z)).trans
+        (mul_le_mul hG''n (Y.le_opNorm z) (norm_nonneg _) hc₁0.le)
+    have h2 : ‖z‖ ≤ c₂ * ‖G'' z‖ :=
+      (StepAn.norm_le_cle_symm G'' z).trans (mul_le_mul_of_nonneg_right hG''in (norm_nonneg _))
+    calc ‖G'' (Y z)‖ ≤ c₁ * (‖Y‖ * ‖z‖) := h1
+      _ ≤ c₁ * (‖Y‖ * (c₂ * ‖G'' z‖)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 (norm_nonneg _)) hc₁0.le
+      _ = c₁ * c₂ * ‖Y‖ * ‖G'' z‖ := by ring
+  -- `T''` and `T' ⊕ 0`
+  set T'' := sumConj p d' N (matOp p s) with hT''
+  set X := sumConj p d' N (matOp p (fromBlocks t 0 0 (0 : Matrix (Fin N) (Fin N) ℂ))) with hX
+  have hT''n : IsNilpotent T'' := ((isNilpotent_matOp_iff p s).2 hs.1).map (sumConj p d' N)
+  have hXz : ∀ z, X z = zeroExt p (T' (zeroExt p z)) := fun z => by
+    rw [hX, sumConj_matOp_fromBlocks_zero, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.comp_apply, zeroExtL_apply, zeroExtL_apply, hmt]
+  have hTX : ‖T'' - X‖ ≤ η₀ := by
+    rw [hT'', hX, ← map_sub (sumConj p d' N), norm_sumConj, ← matOp_sub]
+    exact hsnear
+  have h2 : ∀ z, ‖T'' z - zeroExt p (T' (zeroExt p z))‖ ≤ η * ‖z‖ := fun z => by
+    rw [← hXz, ← sub_apply]
+    exact ((T'' - X).le_opNorm z).trans
+      (mul_le_mul_of_nonneg_right (hTX.trans hη₀η) (norm_nonneg _))
+  have h3 : ∀ z, ‖G'' (T'' z - zeroExt p (T' (zeroExt p z)))‖ ≤ η * ‖G'' z‖ := fun z => by
+    rw [← hXz, ← sub_apply]
+    refine (hY _ z).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    rw [← hη₀c]
+    exact mul_le_mul_of_nonneg_left hTX hc0.le
+  -- the exponential and the block-diagonal matrix `(1 + P(t)) ⊕ Z`
+  set B : Matrix (Fin d' ⊕ Fin N) (Fin d' ⊕ Fin N) ℂ := fromBlocks (1 + aeval t P) 0 0 Z
+    with hB
+  set E := NormedSpace.exp (((μ₀ : ℂ) * Complex.I) • T'') with hE
+  have hET : E = sumConj p d' N (NormedSpace.exp (((μ₀ : ℂ) * Complex.I) • matOp p s)) := by
+    rw [hE, hT'', sumConj_exp, map_smul]
+  have hEB : ‖E - sumConj p d' N (matOp p B)‖ ≤ η₀ := by
+    rw [hET, ← map_sub (sumConj p d' N), norm_sumConj]
+    exact hsexp
+  have hBz : ∀ y, sumConj p d' N (matOp p B) (zeroExt p y) = zeroExt p (y + aeval T' P y) :=
+    fun y => by
+      rw [hB, sumConj_matOp_fromBlocks_zeroExt, matOp_add, matOp_one, ← aeval_matOp, hmt,
+        add_apply, one_apply_eq_self]
+  have h4 : ∀ y, ‖E (zeroExt p y) - zeroExt p (y + aeval T' P y)‖ ≤ η * ‖y‖ := fun y => by
+    have h := (E - sumConj p d' N (matOp p B)).le_opNorm (zeroExt p y)
+    rw [sub_apply, hBz, norm_zeroExt p hdN] at h
+    exact h.trans (mul_le_mul_of_nonneg_right (hEB.trans hη₀η) (norm_nonneg _))
+  -- `B - 1 = P(t) ⊕ (Z - 1)` and its norm
+  have hB1m : B - 1 = fromBlocks (aeval t P) 0 0 (Z - 1) := by
+    rw [sub_eq_iff_eq_add, hB, ← fromBlocks_one, fromBlocks_add]
+    simp [add_comm]
+  have hB1 : sumConj p d' N (matOp p B) - 1 =
+      sumConj p d' N (matOp p (fromBlocks (aeval t P) 0 0 (Z - 1))) := by
+    rw [← hB1m, matOp_sub, matOp_one, map_sub, map_one]
+  set Mx := max (∑ k ∈ P.support, ‖P.coeff k‖ * 5 ^ k) (Cpow + 1) with hMx
+  have hZ1 : ‖matOp p (Z - 1 : Matrix (Fin N) (Fin N) ℂ)‖ ≤ Cpow + 1 := by
+    rw [matOp_sub]
+    exact (norm_sub_le _ _).trans (add_le_add hZ (norm_matOp_one_le p))
+  have hB1n : ‖sumConj p d' N (matOp p (fromBlocks (aeval t P) 0 0 (Z - 1)))‖ ≤ Mx := by
+    rw [norm_sumConj, norm_matOp_fromBlocks_diag, ← aeval_matOp, hmt]
+    exact max_le_max (norm_aeval_le_sum_coeff hT'5 P) hZ1
+  have hE1 : E - 1 = (E - sumConj p d' N (matOp p B)) +
+      sumConj p d' N (matOp p (fromBlocks (aeval t P) 0 0 (Z - 1))) := by
+    rw [← hB1]
+    abel
+  have hE1n : ‖E - 1‖ ≤ Mx + η := by
+    rw [hE1]
+    refine (norm_add_le _ _).trans ?_
+    linarith [hEB, hB1n, hη₀η]
+  have h5 : ∀ z, ‖E z - z‖ ≤ (Mx + η) * ‖z‖ := fun z => by
+    have h := (E - 1).le_opNorm z
+    rw [sub_apply, one_apply_eq_self] at h
+    exact h.trans (mul_le_mul_of_nonneg_right hE1n (norm_nonneg _))
+  -- the auxiliary norm: conjugate `P(t) ⊕ (Z - 1)` by `G'' = G' ⊕ 1`
+  set g := (matOpAlgEquiv p).symm (G' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d')) with hg
+  set gi := (matOpAlgEquiv p).symm (G'.symm : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))
+    with hgi
+  have hmg : matOp p g = G' := by
+    rw [← matOpAlgEquiv_apply]
+    exact AlgEquiv.apply_symm_apply _ _
+  have hmgi : matOp p gi = G'.symm := by
+    rw [← matOpAlgEquiv_apply]
+    exact AlgEquiv.apply_symm_apply _ _
+  have hgig : gi * g = 1 := by
+    apply (matOpAlgEquiv p).injective
+    rw [map_mul, map_one, matOpAlgEquiv_apply, matOpAlgEquiv_apply, hmgi, hmg]
+    ext1 x
+    rw [mul_apply_eq_comp, one_apply_eq_self, ContinuousLinearEquiv.coe_coe,
+      ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply]
+  have hGc : (G'' : FinLp p (Fin (d' + N)) →L[ℂ] FinLp p (Fin (d' + N))) =
+      sumConj p d' N (matOp p (fromBlocks g 0 0 1)) := hG''.coe_eq
+  set D' := sumConj p d' N (matOp p (fromBlocks (g * aeval t P * gi) 0 0 (Z - 1))) with hD'
+  have hconj : ∀ z, G'' (sumConj p d' N (matOp p (fromBlocks (aeval t P) 0 0 (Z - 1))) z) =
+      D' (G'' z) := fun z => by
+    have h1 : (G'' : FinLp p (Fin (d' + N)) →L[ℂ] FinLp p (Fin (d' + N))) *
+        sumConj p d' N (matOp p (fromBlocks (aeval t P) 0 0 (Z - 1))) =
+        D' * (G'' : FinLp p (Fin (d' + N)) →L[ℂ] FinLp p (Fin (d' + N))) := by
+      rw [hGc, hD', ← map_mul (sumConj p d' N), ← map_mul (sumConj p d' N), ← matOp_mul,
+        ← matOp_mul, fromBlocks_multiply, fromBlocks_multiply]
+      simp [mul_assoc, hgig]
+    have h2 := DFunLike.congr_fun h1 z
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp, ContinuousLinearEquiv.coe_coe] at h2
+  have hD'n : ‖D'‖ ≤ Mx := by
+    rw [hD', norm_sumConj, norm_matOp_fromBlocks_diag]
+    refine max_le_max ?_ hZ1
+    have hTc : ‖G'.conjContinuousAlgEquiv T'‖ ≤ 5 :=
+      norm_conjContinuousAlgEquiv_le G' (by norm_num) hT'y
+    have heq : matOp p (g * aeval t P * gi) = aeval (G'.conjContinuousAlgEquiv T') P := by
+      ext1 x
+      rw [matOp_mul, matOp_mul, mul_apply_eq_comp, mul_apply_eq_comp, hmg, hmgi,
+        ← aeval_matOp, hmt, ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe,
+        cle_aeval_apply, ContinuousLinearEquiv.apply_symm_apply]
+    rw [heq]
+    exact norm_aeval_le_sum_coeff hTc P
+  have h6 : ∀ z, ‖G'' (E z - z)‖ ≤ (Mx + η) * ‖G'' z‖ := fun z => by
+    have h1 : E z - z = (E - sumConj p d' N (matOp p B)) z +
+        sumConj p d' N (matOp p (fromBlocks (aeval t P) 0 0 (Z - 1))) z := by
+      rw [← add_apply, ← hE1, sub_apply, one_apply_eq_self]
+    rw [h1, map_add, hconj]
+    refine (norm_add_le _ _).trans ?_
+    have hA : ‖G'' ((E - sumConj p d' N (matOp p B)) z)‖ ≤ η * ‖G'' z‖ := by
+      refine (hY _ z).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+      rw [← hη₀c]
+      exact mul_le_mul_of_nonneg_left hEB hc0.le
+    have hB' : ‖D' (G'' z)‖ ≤ Mx * ‖G'' z‖ :=
+      (D'.le_opNorm _).trans (mul_le_mul_of_nonneg_right hD'n (norm_nonneg _))
+    linarith
+  exact ⟨T'', hT''n, h2, h3, h4, h5, h6⟩
 
 /-- **The fields of the power stage** (l. 2169–2212): from the estimates of
 `exists_seqPowerBlock`, a Taylor degree `deg` with `expTail (6 μ) deg ≤ ξ`, the power estimate
