@@ -208,3 +208,7 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: the finite power lemma of §10 (`Hypercyclic/PowerLemma.lean`, with the block form
   of the chain construction in `Path/BlockForm.lean`) is proved. **6/17 targets**:
   `hypercyclicExponential_funLp` is proved with the standard axioms only.
+* 2026-12-05: `SeqSpace/Basic.lean`, `SeqSpace/Weights.lean` (the certificates `SeqWeights` for
+  $\ell^p$ with $1\lt p\lt\infty$, for $c_0$ and for $\ell^1$, checked against the draft) and
+  `SeqSpace/Embedding.lean` (dense embeddings into $\ell^p$ and $c_0$) are proved with the
+  standard axioms only.
