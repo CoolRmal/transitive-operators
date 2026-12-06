@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Transitive operators on classical Banach spaces: prescribed spectra, inversion, dense orbits and norm closure"
+  description: >-
+    A Lean 4 and Mathlib formalization of the main theorems of an unpublished research draft on
+    transitive operators, i.e. bounded operators whose only closed invariant subspaces are 0 and
+    the whole space. On the complex spaces c_0, l^p and L^p[0,1] (1 <= p < infinity) it proves:
+    (1) a subset of the complex plane is the spectrum of a transitive operator exactly when it is
+    nonempty, compact and connected; (2) there is an invertible transitive operator T with
+    spectrum the unit circle whose inverse is not transitive, and (T - z)^{-1} is transitive
+    exactly when |z| > 1 (also on every separable infinite-dimensional Hilbert space; this answers
+    the Banach- and Hilbert-space versions of Halmos's third problem negatively); (3) some
+    transitive quasinilpotent Q makes every nonzero orbit of exp(iQ) dense. On c_0 it constructs,
+    for every nonempty compact connected K, a transitive operator with spectrum K whose Banach
+    adjoint on l^1 is also transitive. On every infinite-dimensional Banach space the norm limits
+    of transitive operators have connected spectrum and essential spectrum and index zero at
+    semi-Fredholm points, and the transitive operators are nowhere dense; on separable
+    infinite-dimensional Hilbert space these conditions characterise the norm closure, assuming
+    the Apostol-Foias-Voiculescu and Apostol-Herrero approximation theorems as explicit
+    hypotheses. Finally, on separable infinite-dimensional Hilbert space there is a transitive
+    quasinilpotent T with T^2 not transitive, and for every set P of primes a transitive
+    quasinilpotent T such that p(T) is transitive exactly when p is nonconstant and not a
+    polynomial in z^l for any l in P. The Hilbert-space results build on the counterexample to the
+    invariant subspace problem on l^2 announced by Anthropic on 2 December 2026, which is not yet
+    refereed.
+  authors: ["CoolRmal"]
+  responsible_maintainers: ["CoolRmal"]
+  license: "Apache-2.0"
+
+sources:
+  - title: "Transitive operators on classical Banach spaces: prescribed spectra, inversion, dense orbits and norm closure (unpublished research draft, 5 December 2026)"
+    type: "original-proof"
+    relationship: "other"
+    location: "Sections 3-12"
+    note: >-
+      The results are first presented by this formalization. They come from an unpublished,
+      unrefereed draft (51 pages) written with ChatGPT at the maintainer's direction; the draft is
+      not publicly available and is not part of the repository. The formalization follows its
+      constructions but repairs and re-chooses several steps (see fidelity.divergences and
+      PLAN.md). Novelty: a literature search on 5-6 December 2026 (arXiv, Hexagon, zbMATH,
+      Crossref, OpenAlex cited-by lists) found no earlier statement of these results; it is not
+      a guarantee of novelty.
+    author_endorsement: "n/a"
+  - title: "A counterexample to the invariant subspace problem on l^2"
+    authors: ["Anthropic"]
+    id: "hexagon:2612.00240v1; https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces"
+    type: "paper"
+    relationship: "other"
+    note: >-
+      Unrefereed preprint (2 December 2026) with a Lean proof. Its construction of a transitive
+      operator as a norm limit of operators extending nilpotent operators with cyclic vectors is
+      the model for the constructions here, which are carried out independently in this
+      repository; no code is imported.
+    author_endorsement: "not-contacted"
+  - title: "On the norm-closure of nilpotents. II"
+    authors: ["C. Apostol", "C. Foias", "D. Voiculescu"]
+    id: "Rev. Roumaine Math. Pures Appl. 19 (1974) 549-557; zbMATH 0289.47012"
+    type: "paper"
+    relationship: "background"
+    note: "Enters closure_transitive_hilbert_tfae and closure_transitive_hilbert_eq only as the explicit hypothesis ClosureOfNilpotentsTheorem; not formalized here."
+    author_endorsement: "n/a"
+  - title: "Universal quasinilpotent operators"
+    authors: ["D. A. Herrero"]
+    id: "Acta Sci. Math. (Szeged) 38 (1976) 291-300"
+    type: "paper"
+    relationship: "background"
+    note: "With Apostol (Rev. Roumaine Math. Pures Appl. 25 (1980) 135-138), the source of the explicit hypothesis UniversalQuasinilpotentTheorem; not formalized here."
+    author_endorsement: "n/a"
+  - title: "Ten problems in Hilbert space"
+    authors: ["P. R. Halmos"]
+    id: "Bull. Amer. Math. Soc. 76 (1970) 887-933, doi:10.1090/S0002-9904-1970-12502-2"
+    type: "paper"
+    relationship: "background"
+    note: "Problem 3 (is the inverse of an invertible transitive operator transitive?) is answered negatively by the nontransitiveInverse targets, if the formalized statements are accepted."
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces"
+    relationship: "independent"
+    note: "Lean proof of the l^2 counterexample to the invariant subspace problem. This repository does not depend on it; its constructions are independent Lean developments on c_0, l^p, L^p and Hilbert space."
+
+classification:
+  arxiv: ["math.FA", "math.SP"]
+  msc2020: ["47A15", "47A10", "47A16", "47A58", "47A60"]
+
+status:
+  scope: >-
+    All 17 theorems of Challenge.lean, selected in comparator.json, are proved. The two Hilbert
+    closure theorems assume the Apostol-Foias-Voiculescu and Apostol-Herrero theorems as explicit
+    hypotheses.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "TransitiveOperators.closure_transitive_hilbert_eq"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies:
+        - statement: "On separable infinite-dimensional Hilbert space, the norm closure of the nilpotent operators is characterised by connected spectrum and essential spectrum and index zero at semi-Fredholm points (as stated in ClosureOfNilpotentsTheorem)."
+          source: "On the norm-closure of nilpotents. II"
+        - statement: "A quasinilpotent operator with no compact power has the closure of the nilpotents as the closure of its similarity orbit (as stated in UniversalQuasinilpotentTheorem)."
+          source: "Universal quasinilpotent operators"
+
+automation:
+  methods:
+    - method: "other"
+      models: ["ChatGPT (OpenAI)"]
+      tool_setup: "The informal draft was produced with ChatGPT at the maintainer's direction."
+      prompting_notes: "The draft was not refereed or checked by a human expert before formalization."
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        One orchestrating Claude Code session wrote Challenge.lean from the draft, designed the
+        module structure and delegated leaves to parallel Claude Code sub-agents and sessions,
+        each in its own git worktree; it merged and checked their work (builds, axiom checks,
+        statement comparison) and ran an independent statement audit by a separate agent.
+        Section 8 was completed in a separate Claude Code session.
+      cost:
+        wall_time: "about two days (5-6 December 2026)"
+        hardware: "one laptop (16 GB) plus API inference"
+      prompting_notes: "The maintainer gave the goal (formalize all main theorems, pass Comparator, register on Palomar) and constraints; the Lean code was written by the agents."
+  notes: "Spend was not recorded."
+
+fidelity:
+  divergences: >-
+    The Lean statements formalize the headline claims of the draft: the hypercyclic targets state
+    only that every nonzero orbit of exp(iQ) is dense for a transitive quasinilpotent Q; the
+    inversion targets omit the draft's further remarks after Proposition 8.4. The
+    Apostol-Foias-Voiculescu hypothesis is stated as an equivalence although only one direction
+    is used. Several proofs deviate from the draft where its arguments were incomplete or wrong,
+    for example the polynomial approximation of inverse branches on stars uses a
+    Hartogs-Rosenthal argument instead of Mergelyan's theorem, Section 9 re-indexes the weights
+    and replaces the bidual operator by finite truncations, and Section 8 re-chooses moment radii
+    and budgets; PLAN.md records these changes.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["independent Claude Opus 5.5 audit agent (statements against the draft)"]
+  notes: >-
+    The statements in Challenge.lean were audited against the draft by a separate agent, which
+    found no wrong or vacuous statement. No human expert has reviewed the draft or the
+    formalization. Local preliminary Comparator runs (sandbox off) accept all 17 targets with the
+    Lean, NanoDa and con-ron kernels.
+
+alignment:
+  namespace: "TransitiveOperators"
+  statements:
+    - {source: "Sections 3-7", lean: "spectra_c0, spectra_seqLp, spectra_funLp", module: "Challenge.lean", status: "proved"}
+    - {source: "Section 8", lean: "nontransitiveInverse_c0, nontransitiveInverse_seqLp, nontransitiveInverse_funLp, nontransitiveInverse_hilbert", module: "Challenge.lean", status: "proved"}
+    - {source: "Section 9", lean: "c0_and_adjoint_transitive", module: "Challenge.lean", status: "proved"}
+    - {source: "Section 10", lean: "hypercyclicExponential_c0, hypercyclicExponential_seqLp, hypercyclicExponential_funLp", module: "Challenge.lean", status: "proved"}
+    - {source: "Section 11", lean: "closure_transitive_subset, closure_transitive_hilbert_tfae, closure_transitive_hilbert_eq, transitive_nowhereDense", module: "Challenge.lean", status: "proved (Hilbert closure theorems under explicit literature hypotheses)"}
+    - {source: "Section 12", lean: "square_not_transitive, prescribed_prime_divisors", module: "Challenge.lean", status: "proved"}

@@ -51,18 +51,48 @@ The authoritative check is the sandboxed Comparator with the Lean, NanoDa and co
 run on Linux by `./scripts/verify-comparator.sh` (manually dispatched in GitHub Actions). Only the
 axioms `propext`, `Quot.sound` and `Classical.choice` are permitted.
 
-## Related work
+## Scope and limitations
 
-The construction of transitive operators from finite nilpotent matrices is inspired by
-*A counterexample to the invariant subspace problem on $\ell^2$* (Anthropic, 2 December 2026),
-whose Lean proof is in
-[anthropics/formal-math](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces).
-A literature account will be added before any registration.
+* The statements formalize the headline claims of the draft. The hypercyclic targets state only
+  that every nonzero orbit of $e^{iQ}$ is dense for some transitive quasinilpotent $Q$; the
+  inversion targets omit the remarks that follow Proposition 8.4 in the draft.
+* `closure_transitive_hilbert_tfae` and `closure_transitive_hilbert_eq` take two classical
+  theorems as explicit hypotheses (`ClosureOfNilpotentsTheorem`: Apostol–Foiaş–Voiculescu,
+  *Rev. Roumaine Math. Pures Appl.* 19 (1974) 549–557; `UniversalQuasinilpotentTheorem`:
+  Herrero, *Acta Sci. Math. (Szeged)* 38 (1976) 291–300, and Apostol, *Rev. Roumaine Math. Pures
+  Appl.* 25 (1980) 135–138). These are not formalized here. The first is stated as an
+  equivalence, although only one direction is used.
+* Several proofs deviate from the draft where its arguments were incomplete; `PLAN.md` records
+  each change (for example, Mergelyan's theorem is replaced by a Hartogs–Rosenthal argument in
+  §12, and §8 and §9 re-choose parameters).
+* Only `propext`, `Quot.sound` and `Classical.choice` are used. Local, unsandboxed Comparator
+  runs accept all 17 targets; the sandboxed run is the authoritative check.
+
+## Sources and related work
+
+The results are first presented here: the draft they come from is unpublished, unrefereed and
+not public. A literature search on 5–6 December 2026 (arXiv, Hexagon, zbMATH, Crossref, OpenAlex
+cited-by lists) found no earlier statement of them, but novelty is not established. If correct,
+the inversion theorems answer the Banach- and Hilbert-space versions of Halmos's third problem
+(*Ten problems in Hilbert space*, Bull. AMS 76 (1970), Problem 3) negatively, and the results on
+$\ell^p$ and $L^p$ with $1 \lt p \lt \infty$, $p \ne 2$, would give the first transitive operators
+on these spaces.
+
+The Hilbert-space results rely on the existence of transitive operators on $\ell^2$, first
+claimed in *A counterexample to the invariant subspace problem on $\ell^2$* (Anthropic,
+hexagon:2612.00240, 2 December 2026, not yet refereed). Its construction from nilpotent
+operators with cyclic vectors is the model for the constructions here. Its Lean proof is in
+[anthropics/formal-math](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces);
+this repository does not import it. [`formalization.yaml`](formalization.yaml) lists the
+sources and their relationships.
 
 ## Production
 
-The draft was produced with ChatGPT. The Lean development is being written by Claude (Anthropic)
-acting as an agent at the maintainer's direction.
+The maintainer (CoolRmal) produced the draft with ChatGPT; no human expert has checked it. The
+Lean development, including `Challenge.lean`, was written by Claude Opus 5.5 in Claude Code,
+acting as an agent at the maintainer's direction: one orchestrating session designed the modules
+and delegated proofs to parallel sub-agents and sessions, then merged and checked their work. A
+separate agent audited the statements against the draft and found no wrong or vacuous statement.
 
 ## Licence
 
