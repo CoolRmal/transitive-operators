@@ -576,17 +576,17 @@ groups (lifted and new terms on `E'`), with `S''.dmap F = zeroExt ∘ S.dmap F �
 `stepH α st S'' N = zeroExt ∘ stepH α st S N ∘ zeroExt`, this gives `approx` and `diff` for the
 enlarged step.
 
-Proof sketch: `I(T') = {f(T') : f(0) = 0}` is finite-dimensional; fix polynomials `f_i`,
-`f_i(0) = 0`, with `f_i(T')` a basis and linear coordinates `c_i` (`exists_lift_basis` in
-`Hypercyclic/Step.lean` gives such a basis with bounded coefficients). Put
-`Q''(z) = ψ(z) ∑ c_i(Q(zeroExt z)) f_i(T'')`, `ψ` the cutoff equal to `1` on the ball of radius
-`R ≥ ρ` and `0` outside `2R` (Lipschitz constant `1/R`). Since `f_i(T' ⊕ 0) = f_i(T') ⊕ 0` and
-`‖f_i(T'') - f_i(T' ⊕ 0)‖ ≤ lipConst f_i 6 · η`, `Q''(z) z = ψ(z) (zeroExt (Q(y) y) + D(z))`,
-`y = zeroExt z`, with `D` small and Lipschitz with a small constant on the ball of radius `2R`
-(uniformly in `n`: only operator norms and `‖G''^{±1}‖ ≤ max (‖G'^{±1}‖, 1)` enter). The cutoff
-costs `sup ‖G'(Q(y) y)‖ · ‖G''⁻¹‖ / R · ‖Δz‖_Y` (bounded support of `Q`): choose `R` first, then
-`η`. The auxiliary bound uses `‖G' (zeroExt y)‖ = ‖zeroExt (G'' y)‖ ≤ ‖G'' y‖` (`IsExtOne.proj`,
-`norm_zeroExt_le`); `1 ≤ d'` gives `0 ≤ Qbd`. About 250 lines. -/
+Proof: `I(T') = {f(T') : f(0) = 0}` is finite-dimensional; fix polynomials `f_i`, `f_i(0) = 0`,
+with `f_i(T')` a basis and continuous linear coordinates `c_i` (`exists_coordBasis`). Put
+`Q''(z) = ψ(z) ∑ c_i(Q(zeroExt z)) f_i(T'')`, `ψ` the radial cutoff equal to `1` on the ball of
+radius `R = max (ρ, 0)` and `0` outside radius `R + L` (Lipschitz constant `1/L`). Since
+`f_i(T' ⊕ 0) = f_i(T') ⊕ 0` and `‖f_i(T'') - f_i(T' ⊕ 0)‖ ≤ lipConst f_i (‖T'‖ + 1) · η`,
+`Q''(z) w = ψ(z) (zeroExt (Q(y) (zeroExt w)) + Er(z) w)`, `y = zeroExt z`, where the error `Er`
+is small and Lipschitz with a small constant, uniformly in `n` (only operator norms and
+`‖G''^{±1}‖ ≤ max (‖G'^{±1}‖, 1)` enter). The cutoff costs `sup ‖G'(Q(y) y)‖ · ‖G''⁻¹‖ / L` times
+`‖Δz‖_Y` (bounded support of `Q`): choose `L` first, then `η`. The auxiliary bound uses
+`‖G' (zeroExt y)‖ = ‖zeroExt (G'' y)‖ ≤ ‖G'' y‖` (`IsExtOne.proj`, `norm_zeroExt_le`) and
+`0 ≤ Qbd`, which follows from `1 ≤ d'`. -/
 theorem exists_seqTransferField {d' : ℕ} (hd' : 1 ≤ d')
     (G' : FinLp p (Fin d') ≃L[ℂ] FinLp p (Fin d')) {T' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d')}
     {Q : FinLp p (Fin d') → (FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))} (hQ : MultField T' Q)
@@ -600,6 +600,341 @@ theorem exists_seqTransferField {d' : ℕ} (hd' : 1 ≤ d')
         ∀ z z', ‖G'' (Q'' z z - Q'' z' z')‖ ≤
           ‖G' (Q (zeroExt p z) (zeroExt p z) - Q (zeroExt p z') (zeroExt p z'))‖ +
             δ * ‖G'' (z - z')‖ := by
-  sorry
+  /- `0 ≤ Qbd`, tested on a nonzero vector (`1 ≤ d'`). -/
+  have hQbd0 : 0 ≤ Qbd := by
+    set y : FinLp p (Fin d') := WithLp.toLp p fun _ => (1 : ℂ)
+    have hy : y ≠ 0 := fun h => by
+      have h1 := congrArg (fun x : FinLp p (Fin d') => x ⟨0, hd'⟩) h
+      simp [y] at h1
+    have hGy : 0 < ‖G' y‖ := norm_pos_iff.2 fun h => hy (G'.map_eq_zero_iff.1 h)
+    by_contra hneg
+    have h1 := hQbd 0 y
+    have h2 : Qbd * ‖G' y‖ < 0 := mul_neg_of_neg_of_pos (not_le.1 hneg) hGy
+    linarith [norm_nonneg (G' (Q 0 y))]
+  /- The constants of `Q`: Lipschitz constant, support radius, bound. -/
+  obtain ⟨LQ, hLQ⟩ := hQ.lip
+  obtain ⟨RQ, hRQ⟩ := hQ.supp
+  have hQlip : ∀ u u', ‖Q u - Q u'‖ ≤ LQ * ‖u - u'‖ := fun u u' => by
+    have h := hLQ.dist_le_mul u u'
+    rwa [dist_eq_norm, dist_eq_norm] at h
+  obtain ⟨MQ, hMQ⟩ : ∃ x : ℝ, x = ‖Q 0‖ + LQ * |RQ| := ⟨_, rfl⟩
+  have hQM : ∀ z, ‖Q z‖ ≤ MQ := fun z =>
+    hMQ ▸ StepAn.norm_le_of_lipschitzWith_of_supp hLQ hRQ z
+  have hMQ0 : 0 ≤ MQ := (norm_nonneg _).trans (hQM 0)
+  have hQzz : ∀ y, ‖Q y y‖ ≤ MQ * |RQ| := fun y => by
+    by_cases hy : RQ ≤ ‖y‖
+    · rw [hRQ y hy, zero_apply, norm_zero]
+      positivity
+    · exact ((Q y).le_opNorm y).trans
+        (mul_le_mul (hQM y) ((not_le.1 hy).le.trans (le_abs_self _)) (norm_nonneg _) hMQ0)
+  /- A basis `f_i(T')` of `I(T')` with continuous coordinates `cf i`. -/
+  obtain ⟨m, fs, cf, hfs0, hrep⟩ := exists_coordBasis T'
+  have hQrep : ∀ u, Q u = ∑ i, cf i (Q u) • aeval T' (fs i) := fun u => by
+    obtain ⟨f, hf0, hf⟩ := hQ.mem u
+    rw [hf]
+    exact hrep f hf0
+  /- The bounds of `G'` and `G'⁻¹`, which also bound `G''` and `G''⁻¹`. -/
+  obtain ⟨c₁, hc₁⟩ : ∃ x : ℝ, x = max ‖(G' : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))‖ 1 :=
+    ⟨_, rfl⟩
+  obtain ⟨c₂, hc₂⟩ : ∃ x : ℝ,
+      x = max ‖(G'.symm : FinLp p (Fin d') →L[ℂ] FinLp p (Fin d'))‖ 1 := ⟨_, rfl⟩
+  have hc₁1 : 1 ≤ c₁ := (le_max_right _ _).trans hc₁.ge
+  have hc₂1 : 1 ≤ c₂ := (le_max_right _ _).trans hc₂.ge
+  have hc₁0 : 0 ≤ c₁ := zero_le_one.trans hc₁1
+  have hc₂0 : 0 ≤ c₂ := zero_le_one.trans hc₂1
+  have hG'le : ∀ x, ‖G' x‖ ≤ c₁ * ‖x‖ := fun x =>
+    (StepAn.norm_cle_le G' x).trans
+      (mul_le_mul_of_nonneg_right ((le_max_left _ _).trans hc₁.ge) (norm_nonneg _))
+  /- The constants of the transfer: the cutoff width `Lψ` is chosen before `η`. -/
+  obtain ⟨CT, hCT⟩ : ∃ x : ℝ, x = ‖T'‖ + 1 := ⟨_, rfl⟩
+  have hCT0 : 0 ≤ CT := hCT ▸ by positivity
+  obtain ⟨Λf, hΛf⟩ : ∃ x : ℝ, x = ∑ i, ‖cf i‖ * lipConst (fs i) CT := ⟨_, rfl⟩
+  have hΛf0 : 0 ≤ Λf := by
+    rw [hΛf]
+    exact Finset.sum_nonneg fun i _ => mul_nonneg (cf i).opNorm_nonneg (lipConst_nonneg _ hCT0)
+  obtain ⟨MDF, hMDF⟩ : ∃ x : ℝ, x = c₁ * (MQ * |RQ|) := ⟨_, rfl⟩
+  have hMDF0 : 0 ≤ MDF := hMDF ▸ by positivity
+  have hDF : ∀ u, ‖G' (Q u u)‖ ≤ MDF := fun u => by
+    rw [hMDF]
+    exact (hG'le _).trans (mul_le_mul_of_nonneg_left (hQzz u) hc₁0)
+  obtain ⟨R₁, hR₁⟩ : ∃ x : ℝ, x = max ρ 0 := ⟨_, rfl⟩
+  have hR₁0 : 0 ≤ R₁ := hR₁ ▸ le_max_right _ _
+  have hρR₁ : ρ ≤ R₁ := hR₁ ▸ le_max_left _ _
+  obtain ⟨Lψ, hLψ⟩ : ∃ x : ℝ, x = 2 * MDF * c₂ / δ + 1 := ⟨_, rfl⟩
+  have hLψ0 : 0 < Lψ := hLψ ▸ by positivity
+  have hA : Lψ⁻¹ * MDF * c₂ ≤ δ / 2 := by
+    have hδ' : δ ≠ 0 := hδ.ne'
+    rw [mul_assoc, inv_mul_le_iff₀ hLψ0, hLψ]
+    have h : (2 * MDF * c₂ / δ + 1) * (δ / 2) = MDF * c₂ + δ / 2 := by
+      field_simp
+    rw [h]
+    linarith
+  obtain ⟨c₀, hc₀⟩ : ∃ x : ℝ,
+      x = MQ * Λf + LQ * Λf * (R₁ + Lψ) + MQ * Λf * (R₁ + Lψ) * Lψ⁻¹ := ⟨_, rfl⟩
+  have hc₀0 : 0 ≤ c₀ := hc₀ ▸ by positivity
+  obtain ⟨K, hK⟩ : ∃ x : ℝ,
+      x = 1 + 2 * (c₁ * c₂ * c₀) + c₁ * c₂ * (MQ * Λf) + MQ * Λf * R₁ := ⟨_, rfl⟩
+  have hK0 : 0 < K := hK ▸ by positivity
+  refine ⟨δ / (K + δ), div_pos hδ (add_pos hK0 hδ), fun n hn G'' T'' hG'' hnear => ?_⟩
+  obtain ⟨η, hη⟩ : ∃ x : ℝ, x = δ / (K + δ) := ⟨_, rfl⟩
+  rw [← hη] at hnear
+  have hη0 : 0 < η := by
+    rw [hη]
+    exact div_pos hδ (add_pos hK0 hδ)
+  have hη1 : η ≤ 1 := by
+    rw [hη]
+    exact (div_le_one (add_pos hK0 hδ)).2 (by linarith)
+  have hkey : η + 2 * (η * (c₁ * c₂ * c₀)) + η * (c₁ * c₂ * (MQ * Λf)) +
+      η * (MQ * Λf * R₁) ≤ δ := by
+    calc _ = η * K := by rw [hK]; ring
+      _ ≤ η * (K + δ) := mul_le_mul_of_nonneg_left (by linarith) hη0.le
+      _ = δ := by rw [hη, div_mul_cancel₀ δ (add_pos hK0 hδ).ne']
+  have hn1 : 0 ≤ η * (c₁ * c₂ * c₀) := by positivity
+  have hn2 : 0 ≤ η * (c₁ * c₂ * (MQ * Λf)) := by positivity
+  have hn3 : 0 ≤ η * (MQ * Λf * R₁) := by positivity
+  /- The bounds of `G''` and `G''⁻¹`, uniform in `n`. -/
+  have hG''le : ∀ x, ‖G'' x‖ ≤ c₁ * ‖x‖ := fun x =>
+    (StepAn.norm_cle_le G'' x).trans
+      (mul_le_mul_of_nonneg_right ((hG''.norm_le hn).trans hc₁.ge) (norm_nonneg _))
+  have hG''ile : ∀ x, ‖x‖ ≤ c₂ * ‖G'' x‖ := fun x =>
+    (StepAn.norm_le_cle_symm G'' x).trans
+      (mul_le_mul_of_nonneg_right ((hG''.symm.norm_le hn).trans hc₂.ge) (norm_nonneg _))
+  /- `T₀ = T' ⊕ 0` and the differences `f_i(T'') - f_i(T₀)`. -/
+  obtain ⟨T₀, hT₀⟩ : ∃ T₀ : FinLp p (Fin n) →L[ℂ] FinLp p (Fin n),
+      T₀ = (zeroExtL p d' n).comp (T'.comp (zeroExtL p n d')) := ⟨_, rfl⟩
+  have hTT₀ : ‖T'' - T₀‖ ≤ η := by
+    refine ContinuousLinearMap.opNorm_le_bound _ hη0.le fun z => ?_
+    rw [sub_apply, hT₀, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+      zeroExtL_apply, zeroExtL_apply]
+    exact hnear z
+  have hT₀T' : ‖T₀‖ ≤ ‖T'‖ := hT₀ ▸ norm_zeroExtL_comp_le T'
+  have hT₀C : ‖T₀‖ ≤ CT := by
+    rw [hCT]
+    linarith
+  have hT''C : ‖T''‖ ≤ CT := by
+    have h := norm_le_norm_add_norm_sub' T'' T₀
+    rw [hCT]
+    linarith
+  have hT₀f : ∀ i w, aeval T₀ (fs i) w = zeroExt p (aeval T' (fs i) (zeroExt p w)) :=
+    fun i w => by
+      rw [hT₀]
+      exact aeval_zeroExtL_conj hn T' (hfs0 i) w
+  have hKi : ∀ i, ‖aeval T'' (fs i) - aeval T₀ (fs i)‖ ≤ lipConst (fs i) CT * η := fun i =>
+    (norm_aeval_sub_aeval_le (fs i) hT''C hT₀C).trans
+      (mul_le_mul_of_nonneg_left hTT₀ (lipConst_nonneg _ hCT0))
+  /- The linear map `V ↦ ∑ c_i(V) f_i(T'')` and the error `Er` of the transfer. -/
+  obtain ⟨Λc, hΛc⟩ : ∃ Λc : (FinLp p (Fin d') →L[ℂ] FinLp p (Fin d')) →L[ℂ]
+      (FinLp p (Fin n) →L[ℂ] FinLp p (Fin n)), ∀ V, Λc V = ∑ i, cf i V • aeval T'' (fs i) :=
+    ⟨∑ i, (cf i).smulRight (aeval T'' (fs i)), fun V => by
+      simp only [sum_apply, ContinuousLinearMap.smulRight_apply]⟩
+  obtain ⟨Er, hEr⟩ : ∃ Er : FinLp p (Fin n) → (FinLp p (Fin n) →L[ℂ] FinLp p (Fin n)),
+      ∀ z, Er z = ∑ i, cf i (Q (zeroExt p z)) • (aeval T'' (fs i) - aeval T₀ (fs i)) :=
+    ⟨fun z => ∑ i, cf i (Q (zeroExt p z)) • (aeval T'' (fs i) - aeval T₀ (fs i)),
+      fun z => rfl⟩
+  have hΛz : ∀ z w, Λc (Q (zeroExt p z)) w =
+      zeroExt p (Q (zeroExt p z) (zeroExt p w)) + Er z w := by
+    intro z w
+    have h1 : Λc (Q (zeroExt p z)) =
+        ∑ i, cf i (Q (zeroExt p z)) • aeval T₀ (fs i) + Er z := by
+      rw [hΛc, hEr, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      calc cf i (Q (zeroExt p z)) • aeval T'' (fs i)
+          = cf i (Q (zeroExt p z)) •
+              (aeval T₀ (fs i) + (aeval T'' (fs i) - aeval T₀ (fs i))) := by
+            congr 1
+            abel
+        _ = _ := smul_add _ _ _
+    have h2 : (∑ i, cf i (Q (zeroExt p z)) • aeval T₀ (fs i)) w =
+        zeroExt p (Q (zeroExt p z) (zeroExt p w)) := by
+      conv_rhs => rw [hQrep (zeroExt p z)]
+      simp only [sum_apply, smul_apply, hT₀f, map_sum, map_smul]
+    rw [h1, add_apply, h2]
+  have hErM : ∀ z, ‖Er z‖ ≤ η * (MQ * Λf) := fun z => by
+    rw [hEr]
+    calc ‖∑ i, cf i (Q (zeroExt p z)) • (aeval T'' (fs i) - aeval T₀ (fs i))‖
+        ≤ ∑ i, ‖cf i (Q (zeroExt p z)) • (aeval T'' (fs i) - aeval T₀ (fs i))‖ :=
+          norm_sum_le _ _
+      _ ≤ ∑ i, ‖cf i‖ * MQ * (lipConst (fs i) CT * η) := by
+          refine Finset.sum_le_sum fun i _ => ?_
+          rw [norm_smul]
+          exact mul_le_mul (((cf i).le_opNorm _).trans
+            (mul_le_mul_of_nonneg_left (hQM _) (cf i).opNorm_nonneg)) (hKi i) (norm_nonneg _)
+            (mul_nonneg (cf i).opNorm_nonneg hMQ0)
+      _ = η * (MQ * Λf) := by
+          rw [hΛf, Finset.mul_sum, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun i _ => by ring
+  have hErD : ∀ z z', ‖Er z - Er z'‖ ≤ η * (LQ * Λf) * ‖z - z'‖ := fun z z' => by
+    have hsub : Er z - Er z' = ∑ i, cf i (Q (zeroExt p z) - Q (zeroExt p z')) •
+        (aeval T'' (fs i) - aeval T₀ (fs i)) := by
+      rw [hEr, hEr, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [map_sub]
+      exact (sub_smul _ _ _).symm
+    rw [hsub]
+    calc ‖∑ i, cf i (Q (zeroExt p z) - Q (zeroExt p z')) •
+          (aeval T'' (fs i) - aeval T₀ (fs i))‖
+        ≤ ∑ i, ‖cf i (Q (zeroExt p z) - Q (zeroExt p z')) •
+          (aeval T'' (fs i) - aeval T₀ (fs i))‖ := norm_sum_le _ _
+      _ ≤ ∑ i, ‖cf i‖ * (LQ * ‖z - z'‖) * (lipConst (fs i) CT * η) := by
+          refine Finset.sum_le_sum fun i _ => ?_
+          rw [norm_smul]
+          refine mul_le_mul (((cf i).le_opNorm _).trans
+            (mul_le_mul_of_nonneg_left ?_ (cf i).opNorm_nonneg)) (hKi i) (norm_nonneg _)
+            (mul_nonneg (cf i).opNorm_nonneg (by positivity))
+          refine (hQlip _ _).trans (mul_le_mul_of_nonneg_left ?_ LQ.coe_nonneg)
+          rw [← map_sub (zeroExt p)]
+          exact norm_zeroExt_le p _
+      _ = η * (LQ * Λf) * ‖z - z'‖ := by
+          rw [hΛf, Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+          exact Finset.sum_congr rfl fun i _ => by ring
+  /- The cutoff `ψ`. -/
+  obtain ⟨ψ, hψ⟩ : ∃ ψ : FinLp p (Fin n) → ℝ, ψ = StepAn.radCut R₁ Lψ := ⟨_, rfl⟩
+  have hψ0 : ∀ z, 0 ≤ ψ z := fun z => hψ ▸ StepAn.radCut_nonneg _ _ z
+  have hψ1 : ∀ z, ψ z ≤ 1 := fun z => hψ ▸ StepAn.radCut_le_one _ _ z
+  have hψd : ∀ z z', |ψ z - ψ z'| ≤ Lψ⁻¹ * ‖z - z'‖ := fun z z' =>
+    hψ ▸ StepAn.abs_radCut_sub_le hLψ0 z z'
+  have hψR : ∀ z, R₁ + Lψ ≤ ‖z‖ → ψ z = 0 := fun z hz => hψ ▸ StepAn.radCut_eq_zero hLψ0 hz
+  have hψ1' : ∀ z, ‖z‖ ≤ R₁ → ψ z = 1 := fun z hz => hψ ▸ StepAn.radCut_eq_one hLψ0 hz
+  have hψlip : LipschitzWith (Real.toNNReal Lψ⁻¹) ψ := by
+    rw [hψ]
+    exact StepAn.lipschitzWith_radCut hLψ0
+  /- `ψ Er` is `η c₀`-Lipschitz along the diagonal. -/
+  have hΦ1 : ∀ z z', ‖z'‖ ≤ ‖z‖ →
+      ‖(ψ z : ℂ) • Er z z - (ψ z' : ℂ) • Er z' z'‖ ≤ η * c₀ * ‖z - z'‖ := by
+    intro z z' hzz
+    by_cases hR : R₁ + Lψ ≤ ‖z'‖
+    · rw [hψR z (hR.trans hzz), hψR z' hR, Complex.ofReal_zero, zero_smul, zero_smul, sub_zero,
+        norm_zero]
+      positivity
+    · have hz'R : ‖z'‖ ≤ R₁ + Lψ := (not_le.1 hR).le
+      have heq : (ψ z : ℂ) • Er z z - (ψ z' : ℂ) • Er z' z' = (ψ z : ℂ) • Er z (z - z') +
+          (ψ z : ℂ) • (Er z - Er z') z' + ((ψ z - ψ z' : ℝ) : ℂ) • Er z' z' := by
+        rw [map_sub, sub_apply, Complex.ofReal_sub, sub_smul, smul_sub, smul_sub]
+        abel
+      rw [heq]
+      calc _ ≤ ‖(ψ z : ℂ) • Er z (z - z')‖ + ‖(ψ z : ℂ) • (Er z - Er z') z'‖ +
+            ‖((ψ z - ψ z' : ℝ) : ℂ) • Er z' z'‖ := norm_add₃_le
+        _ ≤ 1 * (η * (MQ * Λf) * ‖z - z'‖) +
+            1 * (η * (LQ * Λf) * ‖z - z'‖ * (R₁ + Lψ)) +
+            Lψ⁻¹ * ‖z - z'‖ * (η * (MQ * Λf) * (R₁ + Lψ)) := by
+          gcongr ?_ + ?_ + ?_
+          · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hψ0 z)]
+            exact mul_le_mul (hψ1 z) (((Er z).le_opNorm _).trans
+              (mul_le_mul_of_nonneg_right (hErM z) (norm_nonneg _))) (norm_nonneg _) zero_le_one
+          · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hψ0 z)]
+            exact mul_le_mul (hψ1 z) (((Er z - Er z').le_opNorm _).trans
+              (mul_le_mul (hErD z z') hz'R (norm_nonneg _) (by positivity))) (norm_nonneg _)
+              zero_le_one
+          · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
+            exact mul_le_mul (hψd z z') (((Er z').le_opNorm _).trans
+              (mul_le_mul (hErM z') hz'R (norm_nonneg _) (by positivity))) (norm_nonneg _)
+              (by positivity)
+        _ = η * c₀ * ‖z - z'‖ := by rw [hc₀]; ring
+  have hΦ : ∀ z z', ‖(ψ z : ℂ) • Er z z - (ψ z' : ℂ) • Er z' z'‖ ≤ η * c₀ * ‖z - z'‖ := by
+    intro z z'
+    rcases le_total ‖z'‖ ‖z‖ with h | h
+    · exact hΦ1 z z' h
+    · rw [norm_sub_rev, norm_sub_rev z z']
+      exact hΦ1 z' z h
+  /- The field `Q'' z = ψ(z) ∑ c_i(Q(π z)) f_i(T'')`. -/
+  have hQzz' : ∀ z, ((ψ z : ℂ) • Λc (Q (zeroExt p z))) z =
+      (ψ z : ℂ) • zeroExt p (Q (zeroExt p z) (zeroExt p z)) + (ψ z : ℂ) • Er z z := fun z => by
+    rw [smul_apply, hΛz, smul_add]
+  refine ⟨fun z => (ψ z : ℂ) • Λc (Q (zeroExt p z)), ⟨fun z => ?_, ?_, ?_⟩,
+    fun z y => ?_, fun z hz => ?_, fun z z' => ?_⟩
+  · refine ⟨C (ψ z : ℂ) * ∑ i, C (cf i (Q (zeroExt p z))) * fs i, ?_, ?_⟩
+    · rw [coeff_C_mul, finsetSum_coeff]
+      simp [hfs0]
+    · show (ψ z : ℂ) • Λc (Q (zeroExt p z)) = _
+      rw [map_mul, aeval_C, map_sum, hΛc, Algebra.algebraMap_eq_smul_one, smul_mul_assoc,
+        one_mul]
+      congr 1
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [map_mul, aeval_C, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
+  · have hFlip : LipschitzWith (‖Λc‖₊ * (LQ * ‖zeroExtL p n d'‖₊))
+        fun z : FinLp p (Fin n) => Λc (Q (zeroExt p z)) :=
+      Λc.lipschitzWith.comp (hLQ.comp (zeroExtL p n d').lipschitzWith)
+    have hFM : ∀ z : FinLp p (Fin n), ‖Λc (Q (zeroExt p z))‖ ≤ ‖Λc‖ * MQ := fun z =>
+      (Λc.le_opNorm _).trans (mul_le_mul_of_nonneg_left (hQM _) (norm_nonneg _))
+    exact ⟨_, StepAn.lipschitzWith_ofReal_smul hψlip hFlip
+      (fun z => by rw [abs_of_nonneg (hψ0 z)]; exact hψ1 z) hFM⟩
+  · refine ⟨R₁ + Lψ, fun z hz => ?_⟩
+    show (ψ z : ℂ) • Λc (Q (zeroExt p z)) = 0
+    rw [hψR z hz, Complex.ofReal_zero]
+    exact zero_smul ℂ (Λc (Q (zeroExt p z)))
+  · -- the auxiliary bound: `G'' (ι Q(π z) π y) = ι G' Q(π z) π y` and `‖G' π y‖ ≤ ‖G'' y‖`
+    have hmain : ‖G'' (zeroExt p (Q (zeroExt p z) (zeroExt p y)))‖ ≤ Qbd * ‖G'' y‖ := by
+      rw [hG''.incl, norm_zeroExt p hn]
+      refine (hQbd _ _).trans (mul_le_mul_of_nonneg_left ?_ hQbd0)
+      rw [← hG''.proj]
+      exact norm_zeroExt_le p _
+    have hEy : ‖G'' (Er z y)‖ ≤ η * (c₁ * c₂ * (MQ * Λf)) * ‖G'' y‖ := by
+      calc ‖G'' (Er z y)‖ ≤ c₁ * ‖Er z y‖ := hG''le _
+        _ ≤ c₁ * (η * (MQ * Λf) * (c₂ * ‖G'' y‖)) := by
+            refine mul_le_mul_of_nonneg_left ?_ hc₁0
+            exact ((Er z).le_opNorm y).trans
+              (mul_le_mul (hErM z) (hG''ile y) (norm_nonneg _) (by positivity))
+        _ = η * (c₁ * c₂ * (MQ * Λf)) * ‖G'' y‖ := by ring
+    show ‖G'' (((ψ z : ℂ) • Λc (Q (zeroExt p z))) y)‖ ≤ (Qbd + δ) * ‖G'' y‖
+    rw [smul_apply, map_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (hψ0 z), hΛz, map_add]
+    have hsum : ‖G'' (zeroExt p (Q (zeroExt p z) (zeroExt p y))) + G'' (Er z y)‖ ≤
+        (Qbd + η * (c₁ * c₂ * (MQ * Λf))) * ‖G'' y‖ := by
+      refine (norm_add_le _ _).trans ?_
+      linarith
+    calc ψ z * ‖G'' (zeroExt p (Q (zeroExt p z) (zeroExt p y))) + G'' (Er z y)‖
+        ≤ 1 * ((Qbd + η * (c₁ * c₂ * (MQ * Λf))) * ‖G'' y‖) :=
+          mul_le_mul (hψ1 z) hsum (norm_nonneg _) zero_le_one
+      _ ≤ (Qbd + δ) * ‖G'' y‖ := by
+          rw [one_mul]
+          exact mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
+  · -- the test ball: `ψ = 1` there and `Er` is small
+    have hz1 : ψ z = 1 := hψ1' z (hz.trans hρR₁)
+    show ‖((ψ z : ℂ) • Λc (Q (zeroExt p z))) z - zeroExt p (Q (zeroExt p z) (zeroExt p z))‖ ≤ δ
+    rw [hQzz', hz1, Complex.ofReal_one, one_smul, one_smul, add_sub_cancel_left]
+    calc ‖Er z z‖ ≤ ‖Er z‖ * ‖z‖ := (Er z).le_opNorm z
+      _ ≤ η * (MQ * Λf) * R₁ :=
+          mul_le_mul (hErM z) (hz.trans hρR₁) (norm_nonneg _) (by positivity)
+      _ ≤ δ := by linarith
+  · -- the auxiliary differences
+    show ‖G'' (((ψ z : ℂ) • Λc (Q (zeroExt p z))) z -
+        ((ψ z' : ℂ) • Λc (Q (zeroExt p z'))) z')‖ ≤ _
+    rw [hQzz', hQzz']
+    obtain ⟨DF, hDF'⟩ : ∃ F : FinLp p (Fin n) → FinLp p (Fin n),
+        ∀ z, F z = zeroExt p (Q (zeroExt p z) (zeroExt p z)) := ⟨_, fun z => rfl⟩
+    rw [← hDF' z, ← hDF' z']
+    have hGDF : ∀ z, ‖G'' (DF z)‖ ≤ MDF := fun z => by
+      rw [hDF', hG''.incl, norm_zeroExt p hn]
+      exact hDF _
+    have hGDD : ‖G'' (DF z - DF z')‖ =
+        ‖G' (Q (zeroExt p z) (zeroExt p z) - Q (zeroExt p z') (zeroExt p z'))‖ := by
+      rw [hDF', hDF', ← map_sub (zeroExt p), hG''.incl, norm_zeroExt p hn]
+    have hsplit : (ψ z : ℂ) • DF z + (ψ z : ℂ) • Er z z - ((ψ z' : ℂ) • DF z' +
+        (ψ z' : ℂ) • Er z' z') = (ψ z : ℂ) • (DF z - DF z') + ((ψ z - ψ z' : ℝ) : ℂ) • DF z' +
+        ((ψ z : ℂ) • Er z z - (ψ z' : ℂ) • Er z' z') := by
+      rw [Complex.ofReal_sub, sub_smul, smul_sub]
+      abel
+    rw [hsplit, map_add, map_add]
+    calc _ ≤ ‖G'' ((ψ z : ℂ) • (DF z - DF z'))‖ + ‖G'' (((ψ z - ψ z' : ℝ) : ℂ) • DF z')‖ +
+          ‖G'' ((ψ z : ℂ) • Er z z - (ψ z' : ℂ) • Er z' z')‖ := norm_add₃_le
+      _ ≤ ‖G' (Q (zeroExt p z) (zeroExt p z) - Q (zeroExt p z') (zeroExt p z'))‖ +
+          Lψ⁻¹ * ‖z - z'‖ * MDF + c₁ * (η * c₀ * ‖z - z'‖) := by
+          gcongr ?_ + ?_ + ?_
+          · rw [map_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hψ0 z),
+              hGDD]
+            exact mul_le_of_le_one_left (norm_nonneg _) (hψ1 z)
+          · rw [map_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs]
+            exact mul_le_mul (hψd z z') (hGDF z') (norm_nonneg _) (by positivity)
+          · exact (hG''le _).trans (mul_le_mul_of_nonneg_left (hΦ z z') hc₁0)
+      _ ≤ ‖G' (Q (zeroExt p z) (zeroExt p z) - Q (zeroExt p z') (zeroExt p z'))‖ +
+          δ * ‖G'' (z - z')‖ := by
+          have hcoef : 0 ≤ Lψ⁻¹ * MDF + c₁ * (η * c₀) := by positivity
+          have h2 : (Lψ⁻¹ * MDF + c₁ * (η * c₀)) * ‖z - z'‖ ≤
+              (Lψ⁻¹ * MDF + c₁ * (η * c₀)) * (c₂ * ‖G'' (z - z')‖) :=
+            mul_le_mul_of_nonneg_left (hG''ile _) hcoef
+          have h3 : (Lψ⁻¹ * MDF * c₂ + c₁ * c₂ * η * c₀) * ‖G'' (z - z')‖ ≤
+              δ * ‖G'' (z - z')‖ :=
+            mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
+          nlinarith [h2, h3]
 
 end TransitiveOperators
