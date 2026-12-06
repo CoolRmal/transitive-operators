@@ -122,13 +122,14 @@ standard axioms.
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
   point theorem), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete except for the
   Riesz black box.
-* [~] `Polynomial/` (§12): skeleton on branch `wt/poly`, both targets wired in `Main.lean`.
+* [~] `Polynomial/` (§12): both targets wired in `Main.lean`; `square_not_transitive` is proved.
   `DecRecursion.lean` (the §7 recursion with decorated stages, proved), `Twist.lean` (twisting
-  symmetries and their limits; leaf: the exclusion via `ker (Û - 1)`), `SquareRecord.lean` and
+  symmetries and their limits, proved), `SquareRecord.lean` and
   `PolyRecord.lean` (the limit arguments of Theorems `square` and `prime`, proved),
-  `Grading.lean` (gradings; leaves: Lemma `graded` as `exists_gradedCopy`, the graded step
-  `exists_gradedStep` for `K = {0}` with middle `0`, which needs no path lemma),
-  `SquareConstruction.lean` (proved from the leaves), `Star.lean` (leaves: Lemma `star`, the
+  `Grading.lean` with `GradedDef.lean`, `GradedShift.lean`, `GradedNormal.lean` (gradings, the
+  normal form of Lemma `graded`, `exists_gradedCopy` and the graded step `exists_gradedStep` for
+  `K = {0}` with middle `0`, all proved),
+  `SquareConstruction.lean` (proved), `Star.lean` (leaves: Lemma `star`, the
   polynomial approximation `exists_comp_near_id` = Lavrentiev/Mergelyan input, the recovery
   list), `PrimeStep.lean` (leaves: model-form segment path lemma, Lemma `idle`, change of order,
   the composite round `exists_prStep`), `PrimeConstruction.lean` (schedule and records, proved
@@ -225,3 +226,6 @@ hypotheses in `Challenge.lean`.
   operators, the limit and its spectrum; `SeqSpace/RecordCyclic.lean`: telescoping, the orbit
   estimate and transitivity) is proved. `spectra_seqLp` and `spectra_c0` now depend only on the
   four local step lemmas and the interpolation lemma.
+* 2026-12-05: the six §12 leaves of the square theorem (the twist exclusion, the graded
+  lemmas, the initial stage, Lemma `graded` as `exists_gradedCopy` and the graded step) are
+  proved. **7/17 targets**: `square_not_transitive` is proved with the standard axioms only.
