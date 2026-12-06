@@ -127,14 +127,15 @@ theorem mapsTo_topologicalClosure_span {T : H →L[ℂ] H} {s : Set H}
 
 /-- If `T` maps a set `s` into its linear span, then `T` maps the linear span of `s` into
 itself. -/
-theorem mapsTo_span {T : H →L[ℂ] H} {s : Set H} (h : ∀ x ∈ s, T x ∈ Submodule.span ℂ s) :
+theorem mapsTo_span_of_forall_mem {T : H →L[ℂ] H} {s : Set H}
+    (h : ∀ x ∈ s, T x ∈ Submodule.span ℂ s) :
     ∀ x ∈ Submodule.span ℂ s, T x ∈ Submodule.span ℂ s := by
   have hle : Submodule.span ℂ s ≤ (Submodule.span ℂ s).comap (T : H →ₗ[ℂ] H) :=
     Submodule.span_le.mpr h
   exact fun x hx => hle hx
 
 /-- A rank-one operator is compact. -/
-theorem isCompactOperator_rankOne (u v : H) :
+private theorem isCompactOperator_rankOne (u v : H) :
     IsCompactOperator (InnerProductSpace.rankOne ℂ u v) :=
   (isCompactOperator_of_locallyCompactSpace_dom (innerSL ℂ v)).clm_comp
     (ContinuousLinearMap.toSpanSingleton ℂ u)
@@ -151,7 +152,7 @@ theorem mapsTo_orthogonal_of_mapsTo_adjoint {A : H →L[ℂ] H} {K : Submodule �
   exact hx _ (h u hu)
 
 /-- A series `∑ uₖ ⊗ vₖ*` of rank-one operators with `∑ ‖uₖ‖ ‖vₖ‖ < ∞` converges in norm. -/
-theorem summable_rankOne {u v : ℕ → H} (h : Summable fun k => ‖u k‖ * ‖v k‖) :
+private theorem summable_rankOne {u v : ℕ → H} (h : Summable fun k => ‖u k‖ * ‖v k‖) :
     Summable fun k => InnerProductSpace.rankOne ℂ (u k) (v k) :=
   Summable.of_norm (by simpa using h)
 
@@ -169,7 +170,8 @@ theorem adjoint_tsum_rankOne {u v : ℕ → H} :
   simp [ContinuousLinearMap.star_eq_adjoint, InnerProductSpace.adjoint_rankOne]
 
 /-- A norm-convergent series of rank-one operators is compact. -/
-theorem isCompactOperator_tsum_rankOne {u v : ℕ → H} (h : Summable fun k => ‖u k‖ * ‖v k‖) :
+private theorem isCompactOperator_tsum_rankOne {u v : ℕ → H}
+    (h : Summable fun k => ‖u k‖ * ‖v k‖) :
     IsCompactOperator ⇑(∑' k, InnerProductSpace.rankOne ℂ (u k) (v k)) := by
   refine isCompactOperator_of_tendsto (summable_rankOne h).hasSum.tendsto_sum_nat
     (Eventually.of_forall fun n => ?_)
@@ -369,10 +371,11 @@ theorem exists_threeBlock_splitting (T : H →L[ℂ] H) (hl : (leftEssentialSpec
     rintro _ ⟨i, rfl⟩
     rw [hTe i]
     exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self i)))
-  have hinv₂ : ∀ x ∈ E₂, T' x ∈ E₂ := mapsTo_orthogonal_of_mapsTo_adjoint (mapsTo_span (by
-    rintro _ ⟨j, rfl⟩
-    rw [hTf j]
-    exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self j))))
+  have hinv₂ : ∀ x ∈ E₂, T' x ∈ E₂ :=
+    mapsTo_orthogonal_of_mapsTo_adjoint (mapsTo_span_of_forall_mem (by
+      rintro _ ⟨j, rfl⟩
+      rw [hTf j]
+      exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self j))))
   have hconj : closure (Set.range fun k => conj (t k)) = conj '' rightEssentialSpectrum T := by
     rw [← htcl]
     have h := Complex.conjCLE.toHomeomorph.image_closure (Set.range t)
