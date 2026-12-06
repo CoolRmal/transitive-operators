@@ -248,4 +248,6 @@ hypotheses in `Challenge.lean`.
   `exists_resolventBound`, `exists_liftField`, `exists_newField`) are proved. The skeleton's
   statement of `exists_liftField` was false for `d = 0` (a negative auxiliary bound is then
   admissible); it now assumes `1 ≤ d`, which every stage has. **9/17 targets**: `spectra_seqLp`
-  and `spectra_c0` are proved with the standard axioms only.
+  and `spectra_c0` are proved with the standard axioms only. The local preliminary Comparator
+  run (sandbox off, so not a Palomar report) on the nine proved targets is accepted by the
+  con-ron, NanoDa and Lean kernels (69617 declarations; 202 s; 4.4 GB peak memory).
