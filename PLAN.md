@@ -123,8 +123,9 @@ standard axioms.
   return bound in the auxiliary norm; its limit argument, the recursion and the wiring of
   `hypercyclicExponential_seqLp` and `hypercyclicExponential_c0` are proved. The middle of each
   step carries the power block in both norms (auxiliary map $G'\oplus 1$); the endpoints are
-  $p=1$ and $p=\infty$ of the same machine. Open: the step `exists_seqPowStepOut` and the five
-  sub-leaves of `HypLemmas.lean` planned for it.
+  $p=1$ and $p=\infty$ of the same machine. The step `exists_seqPowStepOut` is proved (with
+  `HypStepAux.lean`: a step and its enlargement by the power coordinates) from the five
+  sub-leaves of `HypLemmas.lean`, which are open.
 * [x] `Closure/` (§11): the Calkin algebra (`CalkinAlgebra.lean`, `Calkin.lean`), semi-Fredholm
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
   point theorem), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete except for the
@@ -251,3 +252,6 @@ hypotheses in `Challenge.lean`.
   and `spectra_c0` are proved with the standard axioms only. The local preliminary Comparator
   run (sandbox off, so not a Palomar report) on the nine proved targets is accepted by the
   con-ron, NanoDa and Lean kernels (69617 declarations; 202 s; 4.4 GB peak memory).
+* 2026-12-05: the step of §10 on $\ell^p$ and $c_0$ (`exists_seqPowStepOut`) is proved from the
+  five sub-leaves of `SeqSpace/HypLemmas.lean`; `hypercyclicExponential_seqLp` and
+  `hypercyclicExponential_c0` now depend only on them.
