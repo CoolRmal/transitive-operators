@@ -200,3 +200,8 @@ hypotheses in `Challenge.lean`.
   the range conditions used by the sequence-space step) is proved with the standard axioms only;
   `lemma2A` and `lemma2A_op` are now derived from the more informative `lemma2A_ranges` and
   `exists_pairs_linearLift`.
+* 2026-12-05: the power step of §10 (`exists_powStepOut`, with `exists_lift_basis`,
+  `OrdStep.exists_intro_family` and the enlargement lemmas of `Hypercyclic/Enlarge.lean`) is
+  proved; the numbers of a §7 step are factored out as `exists_stepNumbers`, shared by
+  `exists_stepOut` and `exists_powStepOut`. `hypercyclicExponential_funLp` now depends only on
+  the finite power lemma (`exists_powerBlock`, `norm_matOp_fromBlocks_diag`).
