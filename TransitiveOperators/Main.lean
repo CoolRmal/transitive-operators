@@ -5,6 +5,7 @@ public import TransitiveOperators.Closure.Main
 public import TransitiveOperators.Spectrum.Hilbert
 public import TransitiveOperators.Hypercyclic.FunLp
 public import TransitiveOperators.Polynomial.Hilbert
+public import TransitiveOperators.SeqSpace.Spectra
 
 /-!
 # The main theorems
@@ -23,14 +24,14 @@ namespace TransitiveOperators
 /-! ### Prescribed spectra (§1 and §7) -/
 
 /-- On `c₀` the spectra of transitive operators are exactly the nonempty compact connected sets. -/
-theorem spectra_c0 : SpectraOfTransitiveAreContinua C0 := by
-  sorry
+theorem spectra_c0 : SpectraOfTransitiveAreContinua C0 :=
+  spectraOfTransitiveAreContinua_c0
 
 /-- On `ℓ^p`, `1 ≤ p < ∞`, the spectra of transitive operators are exactly the nonempty compact
 connected sets. -/
 theorem spectra_seqLp (p : ENNReal) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
-    SpectraOfTransitiveAreContinua (SeqLp p) := by
-  sorry
+    SpectraOfTransitiveAreContinua (SeqLp p) :=
+  spectraOfTransitiveAreContinua_seqLp p hp
 
 /-- On `L^p[0,1]`, `1 ≤ p < ∞`, the spectra of transitive operators are exactly the nonempty
 compact connected sets. -/

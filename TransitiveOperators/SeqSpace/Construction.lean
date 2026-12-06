@@ -193,12 +193,12 @@ theorem recur (n : ℕ) : ∃ D : Set ((hK.tower p).E n), Dense D ∧
   refine ⟨Set.range ((hK.stages p n).dense (Fin.last n)), (hK.stages p n).dense_last, ?_⟩
   rintro _ ⟨i, rfl⟩ N₀
   obtain ⟨N, hs, hN⟩ :=
-    ((frequently_sched_eq n i).and_eventually (eventually_ge_atTop (n + N₀))).exists
+    ((frequently_seqSched_eq n i).and_eventually (eventually_ge_atTop (n + N₀))).exists
   obtain ⟨K, rfl⟩ : ∃ K, N = n + K := ⟨N - n, by omega⟩
   refine ⟨K, by omega, ?_⟩
-  have h1 : (⟨(sched (n + K)).1, Nat.lt_succ_of_le (sched_fst_le _)⟩ : Fin (n + K + 1)) =
+  have h1 : (⟨(seqSched (n + K)).1, Nat.lt_succ_of_le (seqSched_fst_le _)⟩ : Fin (n + K + 1)) =
       ⟨n, by omega⟩ := Fin.ext (by simp [hs])
-  have h2 : (sched (n + K)).2 = i := by simp [hs]
+  have h2 : (seqSched (n + K)).2 = i := by simp [hs]
   change (hK.stages p (n + K)).tgt (Fin.last (n + K)) = _
   rw [(hK.stages p (n + K)).tgt_last, h1, h2, hK.dense_eq p n K i]
 

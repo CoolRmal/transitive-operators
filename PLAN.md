@@ -87,13 +87,17 @@ standard axioms.
   docstring.
 * [x] `Spectrum/FunLp.lean`: `spectra_funLp` (affine normalization of $K$, necessity from
   `Basic/Spectrum.lean`).
-* [ ] `SeqLp/`: six copies on $\ell^p$, $1<p<\infty$ (atomic completion, difference coordinates,
-  interpolation lemma, uniform Lipschitz recursion).
-* [ ] `Endpoints/`: $c_0$ and $\ell^1$.
+* [~] `SeqSpace/` (with `Matrix/Lemma2ARange.lean`): one machine with parameters
+  $(p,\alpha,\omega)$, $p\in[1,\infty]$, for §4, §5 and §7 on $\ell^p$ and $c_0$; only the
+  certificate `SeqWeights` differs between $\ell^p$ ($1\lt p\lt\infty$), $c_0$ and $\ell^1$.
+  Levels are $\ell^p(\mathrm{Fin}\,d)$ in difference coordinates with a second norm; the record
+  `SeqRecord`, its limit argument, the recursion and the assembly of `spectra_seqLp`,
+  `spectra_c0` are written; the `sorry`s are leaves (tower estimates, truncation and detection,
+  the interpolation lemma, Lemma 2A with linear lifts and range information, the step
+  `exists_seqStepOut`). Gaps of the draft and their treatment are in the module docstrings.
 
 ### Later sections
 
-* [ ] `Spectrum/` (§7) on the sequence spaces.
 * [ ] `Inversion/` (§8): finite cyclic correction of inverse moments, the jet lemma, the two
   witnesses, the behaviour of $(T-z)^{-1}$ on both components of the resolvent set.
 * [ ] `Adjoint/` (§9): weighted difference coordinates and weak-star cyclicity.
@@ -188,3 +192,7 @@ hypotheses in `Challenge.lean`.
   the change of order folded into the copying step). Open inputs: the model form of the path
   lemma along a segment (`exists_nilpotent_near_segment`) and the polynomial approximation of
   inverse branches on stars (`exists_comp_near_id`, Lavrentiev's theorem, not in Mathlib).
+* 2026-12-05: skeletons of §12 (`Polynomial/`: `square_not_transitive` and
+  `prescribed_prime_divisors` from 14 leaves) and of the sequence-space machine (`SeqSpace/`:
+  `spectra_seqLp` and `spectra_c0` from leaf lemmas) merged; `Main.lean` wires all four
+  targets through them.

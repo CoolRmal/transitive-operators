@@ -14,7 +14,7 @@ by `5 - (1/2)^m` in both norms, and the group data of all groups `N ≤ m` *push
 
 * `dense n` (`n ≤ m`): the dense sequence chosen at level `n`, pushed by `J^{m-n}`;
 * `tgt N`: the target `J^{m-N} b N` of group `N`, where `b N` is the scheduled point
-  `dense (sched N).1 (sched N).2` of level `N` (`sched` hits every pair infinitely often);
+  `dense (seqSched N).1 (seqSched N).2` of level `N` (`seqSched` hits every pair infinitely often);
 * `rd N`: the reading `z ↦ ‖V z‖_Y` of group `N` (`V` = the last slot taken `m - N` times);
 * `P N`: the multiplier field of group `N` (`F N (m - N) z = P N z z`), with an auxiliary
   bound `Pbd N`; the new group `m` has `P m = 0`;
@@ -36,17 +36,17 @@ open scoped ENNReal NNReal
 
 namespace TransitiveOperators
 
-/-- The schedule of targets: the target of group `N` is point `(sched N).2` of the dense
-sequence of level `(sched N).1 ≤ N`. -/
-def sched (N : ℕ) : ℕ × ℕ := Nat.unpair (Nat.unpair N).1
+/-- The schedule of targets: the target of group `N` is point `(seqSched N).2` of the dense
+sequence of level `(seqSched N).1 ≤ N`. -/
+def seqSched (N : ℕ) : ℕ × ℕ := Nat.unpair (Nat.unpair N).1
 
-theorem sched_fst_le (N : ℕ) : (sched N).1 ≤ N :=
+theorem seqSched_fst_le (N : ℕ) : (seqSched N).1 ≤ N :=
   (Nat.unpair_left_le _).trans (Nat.unpair_left_le _)
 
 /-- Every pair is scheduled at infinitely many levels (`N = pair (pair n i) j`). -/
-theorem frequently_sched_eq (n i : ℕ) : ∃ᶠ N in atTop, sched N = (n, i) := by
+theorem frequently_seqSched_eq (n i : ℕ) : ∃ᶠ N in atTop, seqSched N = (n, i) := by
   refine frequently_atTop.2 fun a => ⟨Nat.pair (Nat.pair n i) a, Nat.right_le_pair _ _, ?_⟩
-  simp [sched, Nat.unpair_pair]
+  simp [seqSched, Nat.unpair_pair]
 
 /-- The state of the sequence-space recursion at level `m`. -/
 structure SeqStage (p : ℝ≥0∞) [Fact (1 ≤ p)] (m : ℕ) where
@@ -66,7 +66,7 @@ structure SeqStage (p : ℝ≥0∞) [Fact (1 ≤ p)] (m : ℕ) where
   /-- the targets of the groups `N ≤ m`, pushed to level `m` -/
   tgt : Fin (m + 1) → FinLp p (Fin d)
   tgt_last : tgt (Fin.last m) =
-    dense ⟨(sched m).1, Nat.lt_succ_of_le (sched_fst_le m)⟩ (sched m).2
+    dense ⟨(seqSched m).1, Nat.lt_succ_of_le (seqSched_fst_le m)⟩ (seqSched m).2
   /-- the readings of the groups `N ≤ m` -/
   rd : Fin (m + 1) → FinLp p (Fin d) → ℝ
   rd_last : rd (Fin.last m) = fun z => ‖G z‖
@@ -103,7 +103,7 @@ def SeqStage.zero (p : ℝ≥0∞) [Fact (1 ≤ p)] : SeqStage p 0 where
   ny_T_le z := by simp
   dense _ := TopologicalSpace.denseSeq (FinLp p (Fin 1))
   dense_last := TopologicalSpace.denseRange_denseSeq _
-  tgt _ := TopologicalSpace.denseSeq (FinLp p (Fin 1)) (sched 0).2
+  tgt _ := TopologicalSpace.denseSeq (FinLp p (Fin 1)) (seqSched 0).2
   tgt_last := rfl
   rd _ z := ‖(ContinuousLinearEquiv.refl ℂ (FinLp p (Fin 1))) z‖
   rd_last := rfl
