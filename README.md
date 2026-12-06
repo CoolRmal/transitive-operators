@@ -6,10 +6,10 @@ norm closure* (unpublished, 5 December 2026). The draft was written with ChatGPT
 peer reviewed; this repository is meant to check its claims by machine.
 
 **Status: work in progress.** The statements are fixed in [`Challenge.lean`](Challenge.lean).
-7 of the 17 Comparator targets are proved with only the standard axioms
-(`spectra_funLp`, `hypercyclicExponential_funLp`, `closure_transitive_subset`,
-`closure_transitive_hilbert_tfae`, `closure_transitive_hilbert_eq`, `transitive_nowhereDense`,
-`square_not_transitive`);
+9 of the 17 Comparator targets are proved with only the standard axioms
+(`spectra_c0`, `spectra_seqLp`, `spectra_funLp`, `hypercyclicExponential_funLp`,
+`closure_transitive_subset`, `closure_transitive_hilbert_tfae`, `closure_transitive_hilbert_eq`,
+`transitive_nowhereDense`, `square_not_transitive`);
 `python3 scripts/check-proof-status.py` reports the current state. Nothing here should be read
 as a verified result until every target is proved and the sandboxed Comparator accepts the
 solution.
