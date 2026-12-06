@@ -94,9 +94,9 @@ standard axioms.
   `SeqRecord`, its limit argument, the recursion and the assembly of `spectra_seqLp`,
   `spectra_c0` are written. Proved: the scalar lemmas and certificates, the embeddings, the
   tower, truncation and Lipschitz estimates, Lemma 2A with linear lifts and range information,
-  and the step `exists_seqStepOut` from the four local lemmas of `SeqSpace/StepLemmas.lean`.
-  Open: those four lemmas, the interpolation lemma, and the limit argument of `SeqRecord`
-  (`RecordLimit`, `RecordCyclic`). Gaps of the draft and their treatment are in the module
+  the limit argument of `SeqRecord` (`RecordLimit`, `RecordCyclic`), and the step
+  `exists_seqStepOut` from the four local lemmas of `SeqSpace/StepLemmas.lean`. Open: those four
+  lemmas and the interpolation lemma. Gaps of the draft and their treatment are in the module
   docstrings.
 
 ### Later sections
@@ -221,3 +221,7 @@ hypotheses in `Challenge.lean`.
   are proved. `spectra_seqLp` and `spectra_c0` now depend on 8 open declarations (the four
   local step lemmas and four lemmas of the limit argument of `SeqRecord`) and on the
   interpolation lemma.
+* 2026-12-05: the limit argument of `SeqRecord` (`SeqSpace/RecordLimit.lean`: reference
+  operators, the limit and its spectrum; `SeqSpace/RecordCyclic.lean`: telescoping, the orbit
+  estimate and transitivity) is proved. `spectra_seqLp` and `spectra_c0` now depend only on the
+  four local step lemmas and the interpolation lemma.
