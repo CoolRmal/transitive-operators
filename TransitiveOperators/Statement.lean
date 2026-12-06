@@ -110,19 +110,25 @@ section HilbertHypotheses
 
 variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- **Hypothesis**: the theorem of Apostol, Foiaş and Voiculescu on `H` (On the norm-closure of
-nilpotents II, Rev. Roumaine Math. Pures Appl. 19 (1974), 549–557): an operator `B` is a norm
-limit of nilpotent operators exactly when `σ(B)` and the essential spectrum `σₑ(B)` are
-connected, `0 ∈ σₑ(B)`, and the index of `B - z` vanishes at every semi-Fredholm point. -/
+/-- **Hypothesis**: the nilpotent closure theorem of Apostol, Foiaş and Voiculescu,
+*On the norm-closure of nilpotents. II*, Rev. Roumaine Math. Pures Appl. 19 (1974), 549–557,
+Theorem 2.7. An operator `B` is a norm limit of nilpotents exactly when its spectrum `σ(B)`
+and essential spectrum `σₑ(B)` are connected, `0 ∈ σₑ(B)`, and `B` is biquasitriangular.
+The index formulation of biquasitriangularity is from the same authors, *Some results on
+non-quasitriangular operators. IV*, Rev. Roumaine Math. Pures Appl. 18 (1973), 487–514. -/
 def ClosureOfNilpotentsTheorem : Prop :=
   ∀ B : H →L[ℂ] H, B ∈ closure {N : H →L[ℂ] H | IsNilpotent N} ↔
     IsConnected (spectrum ℂ B) ∧ IsConnected (essentialSpectrum B) ∧
       IndexZeroAtSemiFredholmPoints B ∧ 0 ∈ essentialSpectrum B
 
-/-- **Hypothesis**: the universal quasinilpotent theorem of Apostol and Herrero on `H`
-(D. A. Herrero, Proc. Amer. Math. Soc. 71 (1978), 212–216): if `Q` is quasinilpotent and no
-positive power of `Q` is compact, then every quasinilpotent operator is a norm limit of
-operators `V Q V⁻¹` similar to `Q`. -/
+/-- **Hypothesis**: the containment from the universal quasinilpotent theorem of
+Apostol and Herrero. If `Q` is quasinilpotent and no positive power of `Q` is compact,
+then every quasinilpotent operator is a norm limit of operators similar to `Q`.
+This is the implication in D. A. Herrero, *Almost every quasinilpotent Hilbert space
+operator is a universal quasinilpotent*, Proc. Amer. Math. Soc. 71 (1978), 212–216,
+Theorem 1. That theorem assumes `Q` is not a sum of a nilpotent and a compact operator.
+If it were such a sum, its image in the Calkin algebra would be nilpotent, so some
+positive power of `Q` would be compact. -/
 def UniversalQuasinilpotentTheorem : Prop :=
   ∀ Q : H →L[ℂ] H, spectrum ℂ Q = {0} → (∀ j : ℕ, 1 ≤ j → ¬ IsCompactOperator (Q ^ j)) →
     ∀ B : H →L[ℂ] H, spectrum ℂ B = {0} → B ∈ closure (similarityOrbit Q)

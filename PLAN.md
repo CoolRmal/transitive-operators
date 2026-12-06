@@ -170,6 +170,13 @@ hypotheses in `Challenge.lean`.
 
 ## Progress log
 
+* 2026-12-06: `Approx/Quasinilpotent.lean` proves that every quasinilpotent is a norm limit of
+  nilpotents on a separable infinite-dimensional complex Hilbert space. The proof uses finite
+  Krylov subspaces, a two-block model, and the Apostol–Salinas approximation argument.
+  `Closure/Main.lean` uses this result for the inclusion from the similarity-orbit closure
+  into the nilpotent closure. The two Hilbert-space Comparator targets retain the general
+  AFV and Apostol–Herrero hypotheses.
+
 * 2026-12-05: project created; statements fixed in `Challenge.lean`; 0/17 targets proved.
 * 2026-12-05: basics, Calkin algebra, semi-Fredholm perturbation, Hilden's theorem; the three
   §11 targets `closure_transitive_subset`, `closure_transitive_hilbert_tfae`,

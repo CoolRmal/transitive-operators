@@ -6,8 +6,9 @@ norm closure* (unpublished, 5 December 2026). The draft was written with ChatGPT
 peer reviewed; this repository is meant to check its claims by machine.
 
 **Status: work in progress.** The statements are fixed in [`Challenge.lean`](Challenge.lean).
-All 17 Comparator targets are proved with only the standard axioms;
-`python3 scripts/check-proof-status.py` reports the current state. Nothing here should be read
+All 17 Comparator targets are proved with only the standard axioms. Two Hilbert-space
+norm-closure targets have the explicit literature hypotheses described below.
+Run `python3 scripts/check-proof-status.py` to audit the targets. Nothing here should be read
 as a verified result until the sandboxed Comparator accepts the solution.
 
 All spaces are complex. An operator is *transitive* when its only closed invariant subspaces are
@@ -57,11 +58,28 @@ axioms `propext`, `Quot.sound` and `Classical.choice` are permitted.
   that every nonzero orbit of $e^{iQ}$ is dense for some transitive quasinilpotent $Q$; the
   inversion targets omit the remarks that follow Proposition 8.4 in the draft.
 * `closure_transitive_hilbert_tfae` and `closure_transitive_hilbert_eq` take two classical
-  theorems as explicit hypotheses (`ClosureOfNilpotentsTheorem`: Apostol–Foiaş–Voiculescu,
-  *Rev. Roumaine Math. Pures Appl.* 19 (1974) 549–557; `UniversalQuasinilpotentTheorem`:
-  Herrero, *Acta Sci. Math. (Szeged)* 38 (1976) 291–300, and Apostol, *Rev. Roumaine Math. Pures
-  Appl.* 25 (1980) 135–138). These are not formalized here. The first is stated as an
-  equivalence, although only one direction is used.
+  results as explicit hypotheses.
+  * `ClosureOfNilpotentsTheorem` states that an operator $B$ is a norm limit of nilpotents if
+    and only if its spectrum and essential spectrum are connected, $0 \in \sigma_e(B)$,
+    and its index is zero at every semi-Fredholm point. The last condition is the index
+    formulation of biquasitriangularity. The proofs use the implication to nilpotent
+    approximation and obtain $0 \in \sigma_e(A-zI)$ by choosing $z \in \sigma_e(A)$.
+    See Apostol, Foiaş, and Voiculescu, *On the norm-closure of nilpotents. II*,
+    Rev. Roumaine Math. Pures Appl. 19 (1974), 549–557, Theorem 2.7, and their
+    *Some results on non-quasitriangular operators. IV*, 18 (1973), 487–514.
+  * `UniversalQuasinilpotentTheorem` states that if $Q$ is quasinilpotent and no positive
+    power of $Q$ is compact, then the norm closure of its similarity orbit contains
+    every quasinilpotent operator. The proofs apply the containment to nilpotent targets
+    and then take the norm closure. Herrero's characterization of universal
+    quasinilpotents gives this implication. A sum of a nilpotent and a compact operator
+    has nilpotent image in the Calkin algebra, so it has a compact positive power.
+    See *Almost every quasinilpotent Hilbert space operator is a universal quasinilpotent*,
+    Proc. Amer. Math. Soc. 71 (1978), 212–216, Theorem 1.
+    [DOI 10.1090/S0002-9939-1978-0500492-1](https://doi.org/10.1090/S0002-9939-1978-0500492-1)
+* `mem_closure_isNilpotent_of_spectrum_eq_zero` proves without those literature hypotheses
+  that every quasinilpotent on a separable infinite-dimensional complex Hilbert space is a
+  norm limit of nilpotents. The closure proof uses this result for the inclusion of the
+  norm-closed similarity orbit of a quasinilpotent in the norm closure of the nilpotents.
 * Several proofs deviate from the draft where its arguments were incomplete; `PLAN.md` records
   each change (for example, Mergelyan's theorem is replaced by a Hartogs–Rosenthal argument in
   §12, and §8 and §9 re-choose parameters).
