@@ -237,6 +237,25 @@ theorem aeval_conj_mulVec_eq (h₁ : W' * W = 1) (h₂ : W * W' = 1) {X : Matrix
   rw [aeval_conj h₁ h₂, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hf,
     Matrix.mulVec_mulVec, h₂, Matrix.one_mulVec]
 
+theorem conj_pow (h₁ : W' * W = 1) (h₂ : W * W' = 1) (X : Matrix κ κ ℂ) (k : ℕ) :
+    (W * X * W') ^ k = W * X ^ k * W' := by
+  rw [← conjAlgHom_apply h₁ h₂, ← map_pow, conjAlgHom_apply]
+
+/-- The change of coordinates carries the ranges of the powers of `X` to those of `W X W'`. -/
+theorem mem_range_conj_pow_iff (h₁ : W' * W = 1) (h₂ : W * W' = 1) (X : Matrix κ κ ℂ)
+    (k : ℕ) (v : ι → ℂ) :
+    v ∈ LinearMap.range (Matrix.mulVecLin ((W * X * W') ^ k)) ↔
+      W' *ᵥ v ∈ LinearMap.range (Matrix.mulVecLin (X ^ k)) := by
+  simp only [LinearMap.mem_range, Matrix.mulVecLin_apply, conj_pow h₁ h₂]
+  constructor
+  · rintro ⟨u, rfl⟩
+    refine ⟨W' *ᵥ u, ?_⟩
+    simp only [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, h₁, Matrix.one_mul]
+  · rintro ⟨u, hu⟩
+    refine ⟨W *ᵥ u, ?_⟩
+    rw [Matrix.mulVec_mulVec, Matrix.mul_assoc (W * X ^ k), h₁, Matrix.mul_one,
+      ← Matrix.mulVec_mulVec, hu, Matrix.mulVec_mulVec, h₂, Matrix.one_mulVec]
+
 end Conj
 
 /-- A vector from which every vector is reached by a polynomial in `S` is a cyclic vector. -/

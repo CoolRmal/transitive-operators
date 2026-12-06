@@ -32,7 +32,7 @@ lemma (`exists_interpolation`, `8d ≥ 2k + 1`). Reachability (the last conclusi
 noncomputable section
 
 open Polynomial Matrix
-open scoped ENNReal
+open scoped ENNReal Topology
 
 namespace TransitiveOperators
 
@@ -54,6 +54,27 @@ theorem lemma2A_range (p : ℝ≥0∞) [Fact (1 ≤ p)] {d L : ℕ} (h : 2 * d �
         z ∉ LinearMap.range (Matrix.mulVecLin (S ^ (4 * d)))) ∧
       ∀ w : Fin d → ℂ,
         placeVec (slotLast h) w ∈ LinearMap.range (Matrix.mulVecLin (S ^ (8 * d))) := by
-  sorry
+  -- Lemma 2A with ranges for the pairs of `exists_pairs_linearLift`, with operator-norm balls
+  obtain ⟨pairs, δ, hδ0, hpairs, hlin⟩ := exists_pairs_linearLift p h t hη
+  let N := matOp p ⁻¹' Metric.ball (matOp p (slotBlocks h t V₁ V₂)) θ
+  have hN : N ∈ 𝓝 (slotBlocks h t V₁ V₂) :=
+    (continuous_matOp p).continuousAt.preimage_mem_nhds (Metric.ball_mem_nhds _ hθ)
+  let G : ℂ[X] × ℂ[X] → Set (Matrix (Fin 4 × Fin L) (Fin 4 × Fin L) ℂ) := fun pq =>
+    matOp p ⁻¹' Metric.ball (matOp p (slotTarget h (aeval t pq.1) (aeval t pq.2))) δ
+  have hG : ∀ pq ∈ pairs, G pq ∈ 𝓝 (slotTarget h (aeval t pq.1) (aeval t pq.2)) := fun _ _ =>
+    (continuous_matOp p).continuousAt.preimage_mem_nhds (Metric.ball_mem_nhds _ hδ0)
+  obtain ⟨S, hSN, hScyc, hSlift, -, hfirst, hlast⟩ :=
+    lemma2A_ranges h t ht V₁ V₂ hV₁ hV₂ pairs hpairs N hN G hG
+  refine ⟨S, hScyc, ?_, hlin S fun pq hpq => ?_, hfirst, fun w => ?_⟩
+  · have hS := Metric.mem_ball.mp hSN
+    rw [dist_eq_norm] at hS
+    exact hS.le
+  · obtain ⟨F, hF0, hF⟩ := hSlift pq hpq
+    exact ⟨F, hF0, by simpa [G, dist_eq_norm] using hF⟩
+  · -- `8 d ≤ 4 (L - d)` since `3 d ≤ L`, so the range of `S ^ (4 (L - d))` is the smaller one
+    obtain ⟨u, hu⟩ := LinearMap.mem_range.1 (hlast w)
+    refine LinearMap.mem_range.2 ⟨(S ^ (4 * (L - d) - 8 * d)) *ᵥ u, ?_⟩
+    rw [Matrix.mulVecLin_apply] at hu ⊢
+    rw [Matrix.mulVec_mulVec, ← pow_add, Nat.add_sub_cancel' (by omega), hu]
 
 end TransitiveOperators

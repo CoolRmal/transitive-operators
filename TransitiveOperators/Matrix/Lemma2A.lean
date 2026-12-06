@@ -172,17 +172,27 @@ theorem placeVec_slotLast_apply_of_ne {d L : ℕ} (h : 2 * d ≤ L) (w : Fin d �
   intro hak
   exact absurd (congrArg Prod.fst hak).symm hk
 
-/-- **Lemma 2A** of the manuscript. -/
-theorem lemma2A {d L : ℕ} (h : 2 * d ≤ L) (t : Matrix (Fin d) (Fin d) ℂ) (ht : IsNilpotent t)
-    (V₁ V₂ : Matrix (Fin L) (Fin L) ℂ) (hV₁ : IsNilpotent V₁) (hV₂ : IsNilpotent V₂)
-    (pairs : Finset (ℂ[X] × ℂ[X])) (hpairs : ∀ pq ∈ pairs, pq.1.coeff 0 = 0 ∧ pq.2.coeff 0 = 0)
+/-- **Lemma 2A** with the range structure of the construction: in addition, a vector with
+nonzero first slot is not in the range of `S ^ (4 d)`, and every vector of the last slot lies in
+the range of `S ^ (4 (L - d))`. In the interleaved order `listEquiv` the cyclic nilpotent is
+`ShiftLike`, so the range of its `k`-th power consists of the vectors vanishing at the positions
+`< k`; the first slot occupies positions `< 4 d`, the last slot positions `≥ 4 (L - d) + 2`, and
+the block conjugations preserve these position sets. -/
+theorem lemma2A_ranges {d L : ℕ} (h : 2 * d ≤ L) (t : Matrix (Fin d) (Fin d) ℂ)
+    (ht : IsNilpotent t) (V₁ V₂ : Matrix (Fin L) (Fin L) ℂ) (hV₁ : IsNilpotent V₁)
+    (hV₂ : IsNilpotent V₂) (pairs : Finset (ℂ[X] × ℂ[X]))
+    (hpairs : ∀ pq ∈ pairs, pq.1.coeff 0 = 0 ∧ pq.2.coeff 0 = 0)
     (N : Set (Matrix (Fin 4 × Fin L) (Fin 4 × Fin L) ℂ)) (hN : N ∈ 𝓝 (slotBlocks h t V₁ V₂))
     (G : ℂ[X] × ℂ[X] → Set (Matrix (Fin 4 × Fin L) (Fin 4 × Fin L) ℂ))
     (hG : ∀ pq ∈ pairs, G pq ∈ 𝓝 (slotTarget h (aeval t pq.1) (aeval t pq.2))) :
     ∃ S ∈ N, IsCyclicNilpotent S ∧
       (∀ pq ∈ pairs, ∃ f : ℂ[X], f.coeff 0 = 0 ∧ aeval S f ∈ G pq) ∧
-      ∀ z : Fin 4 × Fin L → ℂ, (∃ j, z (slotFirst h j) ≠ 0) →
-        ∀ w : Fin d → ℂ, ∃ f : ℂ[X], f.coeff 0 = 0 ∧ aeval S f *ᵥ z = placeVec (slotLast h) w := by
+      (∀ z : Fin 4 × Fin L → ℂ, (∃ j, z (slotFirst h j) ≠ 0) →
+        ∀ w : Fin d → ℂ, ∃ f : ℂ[X], f.coeff 0 = 0 ∧ aeval S f *ᵥ z = placeVec (slotLast h) w) ∧
+      (∀ z : Fin 4 × Fin L → ℂ, (∃ j, z (slotFirst h j) ≠ 0) →
+        z ∉ LinearMap.range (Matrix.mulVecLin (S ^ (4 * d)))) ∧
+      ∀ w : Fin d → ℂ,
+        placeVec (slotLast h) w ∈ LinearMap.range (Matrix.mulVecLin (S ^ (4 * (L - d)))) := by
   have hdL : d ≤ L := by omega
   -- strictly lower triangular forms of `t`, `V₁`, `V₂`
   obtain ⟨P, P', hP'P, hPP', ht'⟩ := exists_conj_strictLower t ht
@@ -240,16 +250,10 @@ theorem lemma2A {d L : ℕ} (h : 2 * d ≤ L) (t : Matrix (Fin d) (Fin d) ℂ) (
     (hΨ.continuousAt.preimage_mem_nhds (by simpa only [hbase] using hN))
     (G := fun i : pairs => (fun X => W * X * W') ⁻¹' G i.1)
     fun i => hΨ.continuousAt.preimage_mem_nhds (by simpa only [htarget _ i.2] using hG _ i.2)
-  refine ⟨W * S * W', hSN, ⟨isNilpotent_conj hW₁ hW₂ hS.strictLower.isNilpotent, W *ᵥ e0 _,
-    span_range_pow_mulVec_eq_top (exists_aeval_conj_mulVec hW₁ hW₂ hS.exists_aeval_mulVec_e0)⟩,
-    fun pq hpq => ?_, fun z hz w => ?_⟩
-  · -- the lifts of the pairs
-    obtain ⟨f, hf0, hf⟩ := hSG ⟨pq, hpq⟩
-    refine ⟨f, hf0, ?_⟩
-    rw [aeval_conj hW₁ hW₂]
-    exact hf
-  · -- reachability: in the interleaved order the first slot comes before the last slot
-    obtain ⟨j₀, hj₀⟩ := hz
+  -- in the interleaved order the first slot lies before the position `4 d`
+  have hfirst : ∀ z : Fin 4 × Fin L → ℂ, (∃ j, z (slotFirst h j) ≠ 0) →
+      ∃ j : Fin (2 * (2 * L)), (j : ℕ) < 4 * d ∧ (W' *ᵥ z) j ≠ 0 := by
+    rintro z ⟨j₀, hj₀⟩
     have hne : P' *ᵥ (fun j => z (slotFirst h j)) ≠ 0 := by
       intro h0
       apply hj₀
@@ -257,29 +261,62 @@ theorem lemma2A {d L : ℕ} (h : 2 * d ≤ L) (t : Matrix (Fin d) (Fin d) ℂ) (
       simp only [Matrix.mulVec_mulVec, hPP', Matrix.one_mulVec, Matrix.mulVec_zero] at h1
       exact congrFun h1 j₀
     obtain ⟨j₁, hj₁⟩ := Function.ne_iff.1 hne
-    have hz' : ∃ j : Fin (2 * (2 * L)), (j : ℕ) < 4 * d ∧ (W' *ᵥ z) j ≠ 0 := by
-      refine ⟨listEquiv L (0, headEmb hdL j₁), ?_, ?_⟩
-      · rw [listEquiv_zero_val, headEmb_val]
-        omega
-      · rw [hW', listConj'_mulVec_apply, Matrix.cons_val_zero, slotConj_mulVec_apply_self]
-        exact hj₁
-    have hv' : ∀ j : Fin (2 * (2 * L)), (j : ℕ) < 4 * d →
-        (W' *ᵥ placeVec (slotLast h) w) j = 0 := by
-      intro j hj
-      obtain ⟨⟨k, i⟩, rfl⟩ := (listEquiv L).surjective j
-      rw [hW', listConj'_mulVec_apply]
-      by_cases hk : k = 2
-      · subst hk
-        rw [listEquiv_two_val] at hj
-        rw [placeVec_slotLast_apply_two h hdL]
-        show (slotConj (tailEmb hdL) P' *ᵥ (embMat (tailEmb hdL) *ᵥ w)) i = 0
-        rw [slotConj_mulVec_embMat_mulVec]
-        refine embMat_mulVec_apply_of_forall_ne _ _ fun a ha => ?_
-        have hai := congrArg Fin.val ha
-        rw [tailEmb_val] at hai
-        omega
-      · rw [placeVec_slotLast_apply_of_ne h w hk, Matrix.mulVec_zero, Pi.zero_apply]
-    obtain ⟨f, hf0, hf⟩ := hS.exists_poly_of_lt hz' hv'
+    refine ⟨listEquiv L (0, headEmb hdL j₁), ?_, ?_⟩
+    · rw [listEquiv_zero_val, headEmb_val]
+      omega
+    · rw [hW', listConj'_mulVec_apply, Matrix.cons_val_zero, slotConj_mulVec_apply_self]
+      exact hj₁
+  -- and the last slot after the position `4 (L - d)`
+  have hlast : ∀ w : Fin d → ℂ, ∀ j : Fin (2 * (2 * L)), (j : ℕ) < 4 * (L - d) →
+      (W' *ᵥ placeVec (slotLast h) w) j = 0 := by
+    intro w j hj
+    obtain ⟨⟨k, i⟩, rfl⟩ := (listEquiv L).surjective j
+    rw [hW', listConj'_mulVec_apply]
+    by_cases hk : k = 2
+    · subst hk
+      rw [listEquiv_two_val] at hj
+      rw [placeVec_slotLast_apply_two h hdL]
+      show (slotConj (tailEmb hdL) P' *ᵥ (embMat (tailEmb hdL) *ᵥ w)) i = 0
+      rw [slotConj_mulVec_embMat_mulVec]
+      refine embMat_mulVec_apply_of_forall_ne _ _ fun a ha => ?_
+      have hai := congrArg Fin.val ha
+      rw [tailEmb_val] at hai
+      omega
+    · rw [placeVec_slotLast_apply_of_ne h w hk, Matrix.mulVec_zero, Pi.zero_apply]
+  refine ⟨W * S * W', hSN, ⟨isNilpotent_conj hW₁ hW₂ hS.strictLower.isNilpotent, W *ᵥ e0 _,
+    span_range_pow_mulVec_eq_top (exists_aeval_conj_mulVec hW₁ hW₂ hS.exists_aeval_mulVec_e0)⟩,
+    fun pq hpq => ?_, fun z hz w => ?_, fun z hz hmem => ?_,
+    fun w => (mem_range_conj_pow_iff hW₁ hW₂ S _ _).2 (hS.mem_range_pow (hlast w))⟩
+  · -- the lifts of the pairs
+    obtain ⟨f, hf0, hf⟩ := hSG ⟨pq, hpq⟩
+    refine ⟨f, hf0, ?_⟩
+    rw [aeval_conj hW₁ hW₂]
+    exact hf
+  · -- reachability from the first slot to the last slot
+    obtain ⟨f, hf0, hf⟩ := hS.exists_poly_of_lt (hfirst z hz) fun j hj => hlast w j (by omega)
     exact ⟨f, hf0, aeval_conj_mulVec_eq hW₁ hW₂ hf⟩
+  · -- a vector with nonzero first slot is not in the range of `S ^ (4 d)`
+    obtain ⟨j, hj, hne⟩ := hfirst z hz
+    obtain ⟨u, hu⟩ := LinearMap.mem_range.1 ((mem_range_conj_pow_iff hW₁ hW₂ S _ _).1 hmem)
+    rw [Matrix.mulVecLin_apply] at hu
+    refine hne ?_
+    rw [← hu]
+    exact hS.strictLower.pow_mulVec_eq_zero (a := 0) (fun _ h => absurd h (Nat.not_lt_zero _))
+      _ j (by omega)
+
+/-- **Lemma 2A** of the manuscript. -/
+theorem lemma2A {d L : ℕ} (h : 2 * d ≤ L) (t : Matrix (Fin d) (Fin d) ℂ) (ht : IsNilpotent t)
+    (V₁ V₂ : Matrix (Fin L) (Fin L) ℂ) (hV₁ : IsNilpotent V₁) (hV₂ : IsNilpotent V₂)
+    (pairs : Finset (ℂ[X] × ℂ[X])) (hpairs : ∀ pq ∈ pairs, pq.1.coeff 0 = 0 ∧ pq.2.coeff 0 = 0)
+    (N : Set (Matrix (Fin 4 × Fin L) (Fin 4 × Fin L) ℂ)) (hN : N ∈ 𝓝 (slotBlocks h t V₁ V₂))
+    (G : ℂ[X] × ℂ[X] → Set (Matrix (Fin 4 × Fin L) (Fin 4 × Fin L) ℂ))
+    (hG : ∀ pq ∈ pairs, G pq ∈ 𝓝 (slotTarget h (aeval t pq.1) (aeval t pq.2))) :
+    ∃ S ∈ N, IsCyclicNilpotent S ∧
+      (∀ pq ∈ pairs, ∃ f : ℂ[X], f.coeff 0 = 0 ∧ aeval S f ∈ G pq) ∧
+      ∀ z : Fin 4 × Fin L → ℂ, (∃ j, z (slotFirst h j) ≠ 0) →
+        ∀ w : Fin d → ℂ, ∃ f : ℂ[X], f.coeff 0 = 0 ∧ aeval S f *ᵥ z = placeVec (slotLast h) w := by
+  obtain ⟨S, hSN, hS, hlift, hreach, -⟩ :=
+    lemma2A_ranges h t ht V₁ V₂ hV₁ hV₂ pairs hpairs N hN G hG
+  exact ⟨S, hSN, hS, hlift, hreach⟩
 
 end TransitiveOperators
