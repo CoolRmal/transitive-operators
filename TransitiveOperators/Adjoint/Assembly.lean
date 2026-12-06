@@ -19,15 +19,16 @@ difference coordinates (`seqWeights_sqrtOmega`):
 * `σ(T) = K` and the transitivity of `T` are the limit argument of the sequence-space record
   (`SeqRecord.spectrum_subset`, `SeqRecord.subset_spectrum`, `SeqRecord.isTransitive`), which
   only needs the weight certificate;
-* `S` is the adjoint (`exists_adjoint_c0`, the leaf `c₀^* = ℓ^1`);
-* `S` is transitive (l. 1910–1916, 1975–1993): if `f ≠ 0` and a functional `ψ` on `ℓ^1`
-  annihilates the polynomial orbit of `f` under `S`, then `ψ` is a bounded sequence `x`
-  (`exists_bounded_rep_seqLp_one`); the truncations of `x` form a bounded thread
+* `S` is the adjoint (`exists_adjoint_c0`, `(S f)_i = ⟨f, T e_i⟩`);
+* `S` is transitive (l. 1910–1916, 1975–1993): let `f ≠ 0` and let a functional `ψ ≠ 0` on
+  `ℓ^1` annihilate the polynomial orbit of `f` under `S`. Then `ψ` is a nonzero bounded sequence
+  `x` (`exists_bounded_rep_seqLp_one`), the truncations of `x` form a nonzero bounded thread
   (`InitCoords.coordThread`), and `⟨f, ·⟩` annihilates the orbit of this thread under `T` in the
-  limit (`pairC0_aeval_adjoint`) and has small tails (`InitCoords.norm_pairC0_le_tail`), so
-  `⟨f, ·⟩ = 0` by the weak-star cyclicity of bounded threads (`SeqRecord.eq_zero_of_thread`),
-  whence `f = 0`. If `ψ ≠ 0`, Hahn–Banach (`isTransitive_of_forall_dual`) thus excludes every
-  norm-closed `S`-invariant subspace.
+  limit (`pairC0_aeval_adjoint`) and has small tails (`InitCoords.norm_pairC0_le_tail`). So
+  `⟨f, ·⟩ = 0` by the weak-star cyclicity of bounded threads (`SeqRecord.eq_zero_of_thread`), and
+  `f = 0`, a contradiction. Hence no nonzero functional annihilates the orbit of `f ≠ 0`, and
+  Hahn–Banach (`isTransitive_of_forall_dual`) excludes every nontrivial norm-closed
+  `S`-invariant subspace.
 
 `c0AndAdjointTransitive` (the target `c0_and_adjoint_transitive` of `Main.lean`) moves a general
 `K` to a normalized one by an affine map and back by the polynomial `a⁻¹ (X - b)` in `T` and in
