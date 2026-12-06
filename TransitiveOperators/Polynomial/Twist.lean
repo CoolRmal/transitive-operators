@@ -131,7 +131,62 @@ theorem mul_T {T : X →L[ℂ] X} (hT : Tendsto R atTop (𝓝 T)) : Û * T = ζ 
 space of `Û` is closed, invariant under `T ^ ℓ`, contains `ι v ≠ 0` and not `ι (t v)`. -/
 theorem not_isTransitive_aeval_expand {T : X →L[ℂ] X} (hT : Tendsto R atTop (𝓝 T)) {ℓ : ℕ}
     (hζℓ : ζ ^ ℓ = 1) (hζ : ζ ≠ 1) (h : ℂ[X]) : ¬ IsTransitive (aeval T (expand ℂ ℓ h)) := by
-  sorry
+  intro htr
+  -- `Û T ^ n = ζ ^ n T ^ n Û`, hence `Û` commutes with `T ^ ℓ` and with its polynomials
+  have hpow : ∀ n : ℕ, Û * T ^ n = ζ ^ n • (T ^ n * Û) := by
+    intro n
+    induction n with
+    | zero => rw [pow_zero, pow_zero, one_smul, mul_one, one_mul]
+    | succ n ih =>
+      rw [pow_succ T n, ← mul_assoc, ih, smul_mul_assoc, mul_assoc (T ^ n) Û T,
+        𝔲.mul_T hR hÛ hT, mul_smul_comm, smul_smul, ← mul_assoc, ← pow_succ]
+  have hcomm : Commute (T ^ ℓ) Û := by
+    have h1 := hpow ℓ
+    rw [hζℓ, one_smul] at h1
+    exact h1.symm
+  have hcommA : ∀ g : ℂ[X], Commute (aeval (T ^ ℓ) g) Û := by
+    intro g
+    induction g using Polynomial.induction_on' with
+    | add f g hf hg => rw [map_add]; exact hf.add_left hg
+    | monomial n c =>
+      rw [aeval_monomial]
+      exact (Algebra.commute_algebraMap_left c Û).mul_left (hcomm.pow_left n)
+  -- the fixed space of `Û`
+  set M : Submodule ℂ X := LinearMap.ker ((Û - 1 : X →L[ℂ] X) : X →ₗ[ℂ] X) with hMdef
+  have hmem : ∀ x, x ∈ M ↔ Û x = x := fun x => by
+    rw [hMdef, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, _root_.sub_apply,
+      one_apply_eq_self, sub_eq_zero]
+  have hinv : ∀ x ∈ M, aeval T (expand ℂ ℓ h) x ∈ M := by
+    intro x hx
+    rw [hmem] at hx ⊢
+    rw [expand_aeval]
+    calc Û (aeval (T ^ ℓ) h x) = (Û * aeval (T ^ ℓ) h) x := rfl
+      _ = (aeval (T ^ ℓ) h * Û) x := by rw [(hcommA h).eq]
+      _ = aeval (T ^ ℓ) h x := by rw [mul_apply_eq_comp, hx]
+  -- it contains `ι v ≠ 0` and not `ι (t v)`
+  have hv : 𝔈.ι 𝔲.m₀ 𝔲.v ∈ M := by
+    rw [hmem, hÛ 𝔲.m₀ le_rfl, 𝔲.U_v]
+  have hv0 : 𝔈.ι 𝔲.m₀ 𝔲.v ≠ 0 := by
+    intro h0
+    apply 𝔲.t_v
+    have h1 : 𝔲.v = 0 := (𝔈.ι 𝔲.m₀).injective (h0.trans (map_zero _).symm)
+    rw [h1, map_zero]
+  have htv : 𝔈.ι 𝔲.m₀ (𝔯.t 𝔲.m₀ 𝔲.v) ∉ M := by
+    rw [hmem, hÛ 𝔲.m₀ le_rfl]
+    intro heq
+    have h1 : 𝔲.U 𝔲.m₀ (𝔯.t 𝔲.m₀ 𝔲.v) = ζ • 𝔯.t 𝔲.m₀ 𝔲.v := by
+      have h2 := congrArg (fun A : 𝔯.E 𝔲.m₀ →L[ℂ] 𝔯.E 𝔲.m₀ => A 𝔲.v) (𝔲.comm 𝔲.m₀ le_rfl)
+      simp only [mul_apply_eq_comp, _root_.smul_apply, 𝔲.U_v] at h2
+      exact h2
+    have h3 : 𝔲.U 𝔲.m₀ (𝔯.t 𝔲.m₀ 𝔲.v) = 𝔯.t 𝔲.m₀ 𝔲.v := (𝔈.ι 𝔲.m₀).injective heq
+    have h4 : (ζ - 1) • 𝔯.t 𝔲.m₀ 𝔲.v = 0 := by rw [sub_smul, one_smul, ← h1, h3, sub_self]
+    rcases smul_eq_zero.1 h4 with h5 | h5
+    · exact hζ (sub_eq_zero.1 h5)
+    · exact 𝔲.t_v h5
+  rcases htr M (ContinuousLinearMap.isClosed_ker (Û - 1)) hinv with hbot | htop
+  · rw [hbot, Submodule.mem_bot] at hv
+    exact hv0 hv
+  · exact htv (htop ▸ Submodule.mem_top)
 
 end TwistData
 
