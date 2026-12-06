@@ -296,3 +296,6 @@ hypotheses in `Challenge.lean`.
   algebraic perturbation bound for inverse powers, and Lemma 7A by the jet lemma with one
   request $\theta$ on later middles; moment radii $1-1/(4(m+1))$ and budgets $4\cdot 4^{-m}$ are
   re-chosen so that the zones of §7 for the circle are covered.
+* 2026-12-06: the local preliminary Comparator run (sandbox off, so not a Palomar report) on all
+  17 targets with `comparator.json` is accepted by the con-ron, NanoDa and Lean kernels (76819
+  declarations; 203 s; 5.3 GB peak memory).
