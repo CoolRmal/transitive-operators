@@ -1,6 +1,7 @@
 module
 
 public import TransitiveOperators.Spectrum.Record
+public import TransitiveOperators.Polynomial.ShortStar
 
 /-!
 # Twisting symmetries of a record (§12)
