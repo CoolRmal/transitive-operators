@@ -103,7 +103,12 @@ standard axioms.
 
 * [ ] `Inversion/` (§8): finite cyclic correction of inverse moments, the jet lemma, the two
   witnesses, the behaviour of $(T-z)^{-1}$ on both components of the resolvent set.
-* [ ] `Adjoint/` (§9): weighted difference coordinates and weak-star cyclicity.
+* [x] `Adjoint/` (§9): `c0_and_adjoint_transitive`. The sequence-space machine on $c_0$ with
+  the weights $\omega_m=\sqrt{m+1}$ (`Weights.lean`); the coordinate pairing and the Banach
+  adjoint on $\ell^1$ (`Duality.lean`); the limit argument along bounded threads, which gives
+  transitivity of the adjoint from the dual side without the bidual operator (`Thread.lean`);
+  an explicit embedding of the tower into $c_0$ and the small tails of $\ell^1$ functionals
+  (`Coords.lean`); the assembly with the affine normalization of $K$ (`Assembly.lean`).
 * [x] `Hypercyclic/` (§10), function-space case; organization in the docstring of
   `Hypercyclic/FunLp.lean`. The power stage of the draft is merged into the middle of each §7
   step at $K=\lbrace 0\rbrace$ with $V=0$ (its new coordinates are extra roots), so the tower is
@@ -255,3 +260,7 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: the step of §10 on $\ell^p$ and $c_0$ (`exists_seqPowStepOut`) is proved from the
   five sub-leaves of `SeqSpace/HypLemmas.lean`; `hypercyclicExponential_seqLp` and
   `hypercyclicExponential_c0` now depend only on them.
+* 2026-12-05: §9 (`Adjoint/`) is proved. **10/17 targets**: `c0_and_adjoint_transitive` is
+  proved with the standard axioms only. The draft's argument holds; the formalization re-indexes
+  the weights, uses one group per level, absorbs the cutoff loss through the growth of the
+  weights, and replaces the bidual operator by finite truncations.
