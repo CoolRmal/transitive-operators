@@ -12,16 +12,141 @@ restriction `zeroExt p z`, and vectors with zero middle are the same in both) ca
 maps of the recursion that only read the head and the last slot and write vectors with zero
 middle: `diag A 0 B`, `dmap F`, `Jlin` and the new terms `stepH`. With `G'' = G' ⊕ 1`
 (`IsExtOne`) the auxiliary norm of an extension by zero is the old one, and the auxiliary norm
-of a restriction is at most the new one.
+of a restriction is at most the new one; the increment, (ispseq-rec) and (ispseq-diff) then
+transfer from a step to its enlargement.
+
+`exists_seqStepNumbers` collects the numbers of a step (steps 1–3 of `exists_seqStepOut`
+without the middle block), with the radius capped by a given number.
 -/
 
 @[expose] public section
 
 noncomputable section
 
+open Polynomial
 open scoped ENNReal NNReal
 
 namespace TransitiveOperators
+
+/-- **The numbers of a step of the sequence-space recursion** (steps 1–3 of
+`exists_seqStepOut` without the middle block): the resolvent bound `B` in both norms, the
+radius `r ≤ rcap` with `r B < 1`, the requests of the next stage, and the modified
+representatives of the multipliers on the test ball of level `m`. -/
+theorem exists_seqStepNumbers (p : ℝ≥0∞) [Fact (1 ≤ p)] {K : Set ℂ} (hK : IsCompact K)
+    (h0 : 0 ∈ K) (hK1 : K ⊆ Metric.closedBall (-1) 1) {m : ℕ} (st : SeqStage p m) {rcap : ℝ}
+    (hrcap : 0 < rcap) :
+    ∃ (B r ρreq' ηreq' : ℝ) (Dreq' : ℕ) (Areq' : ℝ),
+      (∀ w ∈ resolventZone K m,
+        IsUnit (algebraMap ℂ (FinLp p (Fin st.d) →L[ℂ] FinLp p (Fin st.d)) w - st.T) ∧
+          ‖Ring.inverse (algebraMap ℂ (FinLp p (Fin st.d) →L[ℂ] FinLp p (Fin st.d)) w - st.T)‖ ≤
+            B ∧
+          ∀ z, ‖st.G (Ring.inverse
+            (algebraMap ℂ (FinLp p (Fin st.d) →L[ℂ] FinLp p (Fin st.d)) w - st.T) z)‖ ≤
+            B * ‖st.G z‖) ∧
+      2 * ((m : ℝ) + 1) ≤ B ∧ 0 < r ∧ r ≤ rcap ∧ r * B < 1 ∧
+      0 < ρreq' ∧ ρreq' ≤ st.ρreq ∧ 0 < ηreq' ∧ ηreq' ≤ st.ηreq ∧
+      st.Dreq ≤ Dreq' ∧ st.Areq ≤ Areq' ∧
+      ∀ (N : Fin (m + 1)) (z : FinLp p (Fin st.d)), ‖z‖ ≤ (m : ℝ) + 1 →
+        ∃ (n : ℕ) (a : Fin n → ℂ) (q : Fin n → ℂ[X]) (δ : ℝ),
+          aeval st.T (∑ i, a i • q i) = st.P N z ∧
+          lipConst (∑ i, a i • q i) (5 + 1) * r ≤ (1 / 2) ^ m / 2 ∧
+          (∑ i, ‖a i‖) * (2 * δ + ηreq') ≤ 1 ∧
+          ∀ i, (q i).coeff 0 = 0 ∧ (q i).natDegree < Dreq' ∧ coeffSum (q i) ≤ Areq' ∧
+            ∀ w, Metric.infDist w K ≤ ρreq' → ‖(q i).eval w‖ ≤ δ := by
+  classical
+  have hhalf : (0 : ℝ) < (1 / 2) ^ m := by positivity
+  /- The resolvent bound. -/
+  obtain ⟨B, hB2, hres_t⟩ := exists_resolventBound h0 st.G st.isNilpotent_T m
+  have hBpos : 0 < B := lt_of_lt_of_le (by positivity) hB2
+  /- The modified representatives and the radius `r`, capped by `rcap`. -/
+  have hPbound : ∀ N : Fin (m + 1), ∃ c : ℝ, 0 ≤ c ∧
+      ∀ z : FinLp p (Fin st.d), ‖z‖ ≤ (m : ℝ) + 1 → ‖st.P N z‖ ≤ c := by
+    intro N
+    obtain ⟨C₀, C₁, hC₀, hC₁, hle⟩ := (st.P_field N).exists_norm_le
+    exact ⟨C₀ + C₁ * ((m : ℝ) + 1), by positivity, fun z hz => (hle z).trans (by gcongr)⟩
+  choose Pb hPb0 hPb using hPbound
+  obtain ⟨Pmax, hPmaxdef⟩ : ∃ x : ℝ, x = ∑ N, Pb N := ⟨_, rfl⟩
+  have hPmax0 : 0 ≤ Pmax := hPmaxdef ▸ Finset.sum_nonneg fun N _ => hPb0 N
+  have hPmax : ∀ N z, ‖z‖ ≤ (m : ℝ) + 1 → ‖st.P N z‖ ≤ Pmax := fun N z hz =>
+    (hPb N z hz).trans
+      (hPmaxdef ▸ Finset.single_le_sum (fun N _ => hPb0 N) (Finset.mem_univ N))
+  obtain ⟨N₀, C, hC, hfam⟩ := exists_modFamily_uniform hK h0 hK1 st.T st.isNilpotent_T
+  obtain ⟨A, hAdef⟩ : ∃ A : ℝ, A = C * Pmax := ⟨_, rfl⟩
+  have hA : 0 ≤ A := hAdef ▸ mul_nonneg hC hPmax0
+  obtain ⟨δ, hδdef⟩ : ∃ δ : ℝ, δ = 1 / (4 * (A + 1)) := ⟨_, rfl⟩
+  have hδ : 0 < δ := hδdef ▸ by positivity
+  obtain ⟨ρ', q, hρ', hq0, hqK, hrep⟩ := hfam δ hδ
+  obtain ⟨Λc, hΛcdef⟩ : ∃ x : ℝ, x = ∑ i, lipConst (q i) (5 + 1) := ⟨_, rfl⟩
+  have hΛc : 0 ≤ Λc := hΛcdef ▸ Finset.sum_nonneg fun i _ => lipConst_nonneg _ (by norm_num)
+  obtain ⟨r, hrdef⟩ : ∃ r : ℝ,
+      r = min (min ((1 / 2) ^ m / 2 / (A * Λc + 1)) (1 / (2 * B))) rcap := ⟨_, rfl⟩
+  have hr : 0 < r := by
+    rw [hrdef]
+    exact lt_min (lt_min (by positivity) (by positivity)) hrcap
+  have hr_le : r ≤ rcap := by
+    rw [hrdef]
+    exact min_le_right _ _
+  have hrB : r * B < 1 := by
+    have h1 : r ≤ 1 / (2 * B) := by
+      rw [hrdef]
+      exact (min_le_left _ _).trans (min_le_right _ _)
+    calc r * B ≤ 1 / (2 * B) * B := mul_le_mul_of_nonneg_right h1 hBpos.le
+      _ = 1 / 2 := by field_simp
+      _ < 1 := by norm_num
+  have hrlip : ∀ a : Fin N₀ → ℂ, (∑ i, ‖a i‖) ≤ A →
+      lipConst (∑ i, a i • q i) (5 + 1) * r ≤ (1 / 2) ^ m / 2 := by
+    intro a ha
+    have h1 : lipConst (∑ i, a i • q i) (5 + 1) ≤ A * Λc := by
+      refine (lipConst_sum_smul_le Finset.univ a q (by norm_num)).trans ?_
+      calc ∑ i, ‖a i‖ * lipConst (q i) (5 + 1) ≤ ∑ i, ‖a i‖ * Λc := by
+            refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+            rw [hΛcdef]
+            exact Finset.single_le_sum (f := fun j => lipConst (q j) (5 + 1))
+              (fun j _ => lipConst_nonneg _ (by norm_num)) (Finset.mem_univ i)
+        _ = (∑ i, ‖a i‖) * Λc := by rw [Finset.sum_mul]
+        _ ≤ A * Λc := mul_le_mul_of_nonneg_right ha hΛc
+    have h2 : r ≤ (1 / 2) ^ m / 2 / (A * Λc + 1) := by
+      rw [hrdef]
+      exact (min_le_left _ _).trans (min_le_left _ _)
+    have hAΛ : 0 ≤ A * Λc := mul_nonneg hA hΛc
+    calc lipConst (∑ i, a i • q i) (5 + 1) * r
+        ≤ A * Λc * ((1 / 2) ^ m / 2 / (A * Λc + 1)) := mul_le_mul h1 h2 hr.le hAΛ
+      _ ≤ (1 / 2) ^ m / 2 := by
+        rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
+        nlinarith
+  /- The requests of the next stage, including the new family. -/
+  obtain ⟨ρreq', hρreq'def⟩ : ∃ x : ℝ, x = min st.ρreq ρ' := ⟨_, rfl⟩
+  obtain ⟨ηreq', hηreq'def⟩ : ∃ x : ℝ, x = min st.ηreq (1 / (2 * (A + 1))) := ⟨_, rfl⟩
+  obtain ⟨Dreq', hDreq'def⟩ : ∃ x : ℕ, x = max st.Dreq (∑ i, ((q i).natDegree + 1)) :=
+    ⟨_, rfl⟩
+  obtain ⟨Areq', hAreq'def⟩ : ∃ x : ℝ, x = max st.Areq (∑ i, coeffSum (q i)) := ⟨_, rfl⟩
+  refine ⟨B, r, ρreq', ηreq', Dreq', Areq', hres_t, hB2, hr, hr_le, hrB,
+    hρreq'def ▸ lt_min st.ρreq_pos hρ', hρreq'def ▸ min_le_left _ _,
+    hηreq'def ▸ lt_min st.ηreq_pos (by positivity), hηreq'def ▸ min_le_left _ _,
+    hDreq'def ▸ le_max_left _ _, hAreq'def ▸ le_max_left _ _, fun N z hz => ?_⟩
+  obtain ⟨f, hf0, hfz⟩ := (st.P_field N).mem z
+  obtain ⟨a, ha, haeval⟩ := hrep f hf0
+  have hfM : ‖aeval st.T f‖ ≤ Pmax := by
+    rw [← hfz]
+    exact hPmax N z hz
+  have haA : (∑ i, ‖a i‖) ≤ A := ha.trans (hAdef ▸ mul_le_mul_of_nonneg_left hfM hC)
+  refine ⟨N₀, a, q, δ, haeval.trans hfz.symm, hrlip a haA, ?_, fun i => ⟨hq0 i, ?_, ?_,
+    fun w hw => hqK i w (hw.trans (hρreq'def ▸ min_le_right _ _))⟩⟩
+  · have hη' : ηreq' ≤ 1 / (2 * (A + 1)) := hηreq'def ▸ min_le_right _ _
+    have hηreq' : 0 < ηreq' := hηreq'def ▸ lt_min st.ηreq_pos (by positivity)
+    calc (∑ i, ‖a i‖) * (2 * δ + ηreq') ≤ A * (2 * δ + ηreq') :=
+          mul_le_mul_of_nonneg_right haA (by positivity)
+      _ ≤ A * (2 * δ + 1 / (2 * (A + 1))) := by gcongr
+      _ = A / (A + 1) := by rw [hδdef]; field_simp; ring
+      _ ≤ 1 := by rw [div_le_one (by positivity)]; linarith
+  · have h1 : (q i).natDegree + 1 ≤ ∑ j, ((q j).natDegree + 1) :=
+      Finset.single_le_sum (f := fun j => (q j).natDegree + 1) (fun _ _ => Nat.zero_le _)
+        (Finset.mem_univ i)
+    rw [hDreq'def]
+    exact lt_of_lt_of_le (Nat.lt_of_succ_le h1) (le_max_right _ _)
+  · rw [hAreq'def]
+    exact (Finset.single_le_sum (f := fun j => coeffSum (q j))
+      (fun j _ => coeffSum_nonneg _) (Finset.mem_univ i)).trans (le_max_right _ _)
 
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
