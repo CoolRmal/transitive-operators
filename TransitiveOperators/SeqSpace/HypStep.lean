@@ -2,6 +2,7 @@ module
 
 public import TransitiveOperators.SeqSpace.ConstructionStep
 public import TransitiveOperators.SeqSpace.HypLemmas
+public import TransitiveOperators.SeqSpace.HypStepAux
 public import TransitiveOperators.Hypercyclic.Step
 
 /-!
