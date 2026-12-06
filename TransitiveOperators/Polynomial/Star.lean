@@ -16,20 +16,19 @@ paragraph "Choose the polynomial witnesses before enlarging the space" of Lemma 
   without constant terms, and every member is injective on the star `star q θ h`;
   `FamilyOK q 𝓕`: `𝓕` is covered by finitely many star families with `q` rays.
 
-Leaves (difficulty in brackets):
+Main results:
 
-* `familyOK_stratum` [medium, ~400 lines]: Lemma `star` (short stars), for `gcd (q, I) = 1`;
-* `exists_comp_near_id` [hard, ~2500-3500 lines]: for `f` injective on a star, the inverse of
-  `f` on the tree `f(K)` is a uniform limit of polynomials. This is the only place where the
-  manuscript uses Mergelyan's theorem. The weakest input that suffices is Lavrentiev's theorem
-  (a compact set with empty interior and connected complement has `P(K) = C(K)`) for the
-  compact set `f(K)`, plus the facts that `f(K)` (a homeomorphic image of a finite tree) has
-  empty interior and does not separate the plane. Neither Runge's, Mergelyan's nor Lavrentiev's
-  theorem is in Mathlib. Straight equally spaced stars are elementary (discrete Fourier
-  decomposition plus Weierstrass), but `f(K)` is curved and, for `k = min I ≥ 2`, its arcs are
-  tangent at `0`, so no elementary reduction is known to us;
-* `exists_recoveryList` [medium, ~250 lines]: the compact-family version (continuity in the
-  coefficients and a finite subcover).
+* `familyOK_stratum`: Lemma `star` (short stars), for `gcd (q, I) = 1`; the analysis of the
+  branches near zero is in `Polynomial/ShortStar.lean`.
+* `exists_comp_near_id`: for `f` injective on a star, the inverse of `f` on the tree `f(K)` is
+  a uniform limit of polynomials. This is the only place where the manuscript uses Mergelyan's
+  theorem. Neither Runge's, Mergelyan's nor Lavrentiev's theorem is in Mathlib; the proof
+  (`Polynomial/StarApprox.lean`, `Analysis/Lavrentiev*.lean`) uses instead the Hartogs–Rosenthal
+  argument for the compact null set `f(K)` (Cauchy–Pompeiu formula in polar coordinates,
+  Stone–Weierstrass), Runge's pole pushing, and continuous logarithms of `w - ζ` on `f(K)`,
+  which exclude bounded components of the complement by a winding argument.
+* `exists_recoveryList`: the compact-family version (continuity in the coefficients and a
+  finite subcover).
 -/
 
 @[expose] public section

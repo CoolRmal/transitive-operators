@@ -13,12 +13,17 @@ public import TransitiveOperators.Polynomial.PrimeRound
 Section 12 of the manuscript ("A graded intermediate step", "Increasing the grading order",
 "Scheduling positive requirements"). The manuscript's rounds consist of intermediate steps
 `E ⊕ F ← E` (`S ≈ t ⊕ 0`) and one copying step. The tower of the project only has ordinary
-steps (`coordStep`), so one round is one ordinary step, the composite of
+steps (`coordStep`), so one round is one ordinary step. The proof of `exists_prStep`
+(`Polynomial/PrimeRound.lean`) composes, in this order,
 
-1. one intermediate step `exists_idle` per piece of the family scheduled at this round (grading
-   order `q`), giving the recovery estimates `‖r(f(S)) - S‖ < ε`;
-2. the change of grading order `exists_refine` from `q` to `q'` (`q ∣ q'`);
-3. the copying step `exists_gradedCopy` at order `q'`.
+1. the copying step `exists_gradedCopy` at grading order `q`;
+2. on the copy, one intermediate step `exists_idle` per piece of the family scheduled at this
+   round, giving the recovery estimates `‖r(f(S)) - S‖ < ε`;
+3. the change of grading order `exists_refine` from `q` to `q'` (`q ∣ q'`).
+
+The new coordinates of the intermediate steps become extra roots, as in `exists_powStepOut`.
+The description below follows the manuscript's order (intermediate steps, change of order,
+copy); the estimates are the same.
 
 The composite is an ordinary step with middle action `0`: the coordinates of `F` in both copies
 are roots, and `S_copy ≈ diag (S_int, 0, S_int) ≈ diag (t ⊕ 0, 0, t ⊕ 0) = diag (t, 0, t)`.
@@ -32,16 +37,16 @@ are close to `P ⊕ 0` uniformly on the unit ball of the finite-dimensional spac
 isometry on the roots: on the copies `G_int ^ (q'/q) = G ⊕ W_F` (refinement), and the copy
 lemma adds a diagonal unimodular middle.
 
-Leaves (difficulty in brackets):
+Main results:
 
-* `exists_nilpotent_near_segment` [medium if the path-lemma agent exposes the model form of
-  Lemma `path`, ~150 lines on top of it; otherwise hard]: a nilpotent close to the diagonal
-  `diag (λ, c₁ λ, …, c_L λ)`, `cᵢ ∈ [0, 1]`;
-* `exists_idle` [hard, ~900 lines]: Lemma `idle`;
-* `exists_refine` [medium, ~250 lines]: the change of grading order;
-* `exists_prStep` [hard, ~500 lines]: the composite step, assembled as described above and as
-  `exists_stepOut` (with `K = {0}` and middle `0`), choosing in addition `r` with
-  `r · Λ ≤ ρ` (the recovery requirement of the previous round).
+* `exists_nilpotent_near_segment`: a nilpotent close to the diagonal
+  `diag (λ, c₁ λ, …, c_L λ)`, `cᵢ ∈ [0, 1]` (the model form of Lemma `path`);
+* `exists_idle`: Lemma `idle` (`IdleModel.lean`, `IdleChain.lean`, `IdleSplit.lean`,
+  `IdleRecover.lean`);
+* `exists_refine`: the change of grading order (`RefineChain.lean`);
+* `exists_prStep`: the composite step, assembled as `exists_stepOut` (with `K = {0}` and middle
+  `0`), choosing in addition `r` with `r · Λ ≤ ρ` (the recovery requirement of the previous
+  round).
 -/
 
 @[expose] public section

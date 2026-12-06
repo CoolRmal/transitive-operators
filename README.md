@@ -6,10 +6,8 @@ norm closure* (unpublished, 5 December 2026). The draft was written with ChatGPT
 peer reviewed; this repository is meant to check its claims by machine.
 
 **Status: work in progress.** The statements are fixed in [`Challenge.lean`](Challenge.lean).
-10 of the 17 Comparator targets are proved with only the standard axioms
-(`spectra_c0`, `spectra_seqLp`, `spectra_funLp`, `c0_and_adjoint_transitive`,
-`hypercyclicExponential_funLp`, `closure_transitive_subset`, `closure_transitive_hilbert_tfae`,
-`closure_transitive_hilbert_eq`, `transitive_nowhereDense`, `square_not_transitive`);
+13 of the 17 Comparator targets are proved with only the standard axioms: all except the
+four `nontransitiveInverse_*` statements of §8;
 `python3 scripts/check-proof-status.py` reports the current state. Nothing here should be read
 as a verified result until every target is proved and the sandboxed Comparator accepts the
 solution.
@@ -27,7 +25,7 @@ $1 \le p < \infty$.
 | `c0_and_adjoint_transitive` | For every nonempty compact connected $K$ some operator on $c_0$ with spectrum $K$ is transitive together with its Banach adjoint on $\ell^1$. |
 | `hypercyclicExponential_c0`, `_seqLp`, `_funLp` | Some transitive quasinilpotent $Q$ makes every nonzero orbit of $e^{iQ}$ dense. |
 | `closure_transitive_subset` | Norm limits of transitive operators on an infinite-dimensional Banach space have connected spectrum and essential spectrum, and index zero at semi-Fredholm points. |
-| `closure_transitive_hilbert_tfae`, `closure_transitive_hilbert_eq` | On a separable Hilbert space these conditions characterise the norm closure of the transitive operators, **assuming** the theorems of Apostol–Foiaş–Voiculescu and Apostol–Herrero, which are explicit hypotheses. |
+| `closure_transitive_hilbert_tfae`, `closure_transitive_hilbert_eq` | On a separable infinite-dimensional Hilbert space these conditions characterise the norm closure of the transitive operators, **assuming** the theorems of Apostol–Foiaş–Voiculescu and Apostol–Herrero, which are explicit hypotheses. |
 | `transitive_nowhereDense` | The transitive operators are nowhere dense on every infinite-dimensional Banach space. |
 | `square_not_transitive` | On a separable infinite-dimensional Hilbert space some transitive quasinilpotent $T$ has non-transitive square. |
 | `prescribed_prime_divisors` | For any set $P$ of primes, some transitive quasinilpotent $T$ has $p(T)$ transitive exactly when $p$ is nonconstant and not a polynomial in $z^\ell$ for any $\ell \in P$. |

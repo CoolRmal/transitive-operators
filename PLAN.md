@@ -115,39 +115,35 @@ standard axioms.
   still a binary splitting tree and no idle stages occur. `PowRecord p` extends
   `SpecRecord p {0}` by a time, a Taylor degree and estimates per step; its limit argument
   (`PowRecord.hasHypercyclicExponential`, through the abstract
-  `hasHypercyclicExponential_of_returns`), the recursion (`Hypercyclic/Construction.lean`) and
-  the wiring of `hypercyclicExponential_funLp` are sorry-free. The `sorry`s in the closure of
-  that target: one step `exists_powStepOut` (it uses the finite power lemma `exists_powerBlock`
-  and its leaves, `exists_intro_family`, `exists_lift_basis`). The step needs no path lemma, but
-  the power lemma needs its block model (`exists_segmentNilpotent`), which the net form
-  `exists_pathNilpotent` does not expose. `Hypercyclic/Exp.lean` (Taylor tails,
+  `hasHypercyclicExponential_of_returns`), the recursion (`Hypercyclic/Construction.lean`), the
+  step `exists_powStepOut` with the finite power lemma `exists_powerBlock` (which uses the block
+  model of the path lemma, `Path/BlockForm.lean`), `Hypercyclic/Exp.lean` (Taylor tails,
   $\sigma(e^{cq})=\lbrace 1\rbrace$ for quasinilpotent $q$) and `Hypercyclic/Orbit.lean` are
   proved.
-* [~] `SeqSpace/Hyp*.lean` (§10 on $\ell^p$ and $c_0$): the same organization on the
+* [x] `SeqSpace/Hyp*.lean` (§10 on $\ell^p$ and $c_0$): the same organization on the
   sequence-space machine. `SeqPowRecord` extends `SeqRecord p α ω {0}` by the power fields and a
-  return bound in the auxiliary norm; its limit argument, the recursion and the wiring of
-  `hypercyclicExponential_seqLp` and `hypercyclicExponential_c0` are proved. The middle of each
-  step carries the power block in both norms (auxiliary map $G'\oplus 1$); the endpoints are
-  $p=1$ and $p=\infty$ of the same machine. The step `exists_seqPowStepOut` is proved (with
-  `HypStepAux.lean`: a step and its enlargement by the power coordinates) from the five
-  sub-leaves of `HypLemmas.lean`, which are open.
+  return bound in the auxiliary norm. The middle of each step carries the power block in both
+  norms (auxiliary map $G'\oplus 1$); the endpoints are $p=1$ and $p=\infty$ of the same
+  machine. The limit argument, the recursion, the step `exists_seqPowStepOut` (with
+  `HypStepAux.lean`: a step and its enlargement by the power coordinates), its five sub-leaves
+  (`HypLemmas.lean`, `HypLemmasAux.lean`) and the wiring of `hypercyclicExponential_seqLp` and
+  `hypercyclicExponential_c0` are proved.
 * [x] `Closure/` (§11): the Calkin algebra (`CalkinAlgebra.lean`, `Calkin.lean`), semi-Fredholm
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
-  point theorem), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete except for the
-  Riesz black box.
-* [~] `Polynomial/` (§12): both targets wired in `Main.lean`; `square_not_transitive` is proved.
-  `DecRecursion.lean` (the §7 recursion with decorated stages, proved), `Twist.lean` (twisting
-  symmetries and their limits, proved), `SquareRecord.lean` and
-  `PolyRecord.lean` (the limit arguments of Theorems `square` and `prime`, proved),
-  `Grading.lean` with `GradedDef.lean`, `GradedShift.lean`, `GradedNormal.lean` (gradings, the
-  normal form of Lemma `graded`, `exists_gradedCopy` and the graded step `exists_gradedStep` for
-  `K = {0}` with middle `0`, all proved),
-  `SquareConstruction.lean` (proved), `Star.lean` (leaves: Lemma `star`, the
-  polynomial approximation `exists_comp_near_id` = Lavrentiev/Mergelyan input, the recovery
-  list), `PrimeStep.lean` with `IdleModel.lean`, `IdleChain.lean`, `IdleSplit.lean`,
-  `IdleRecover.lean` (the model-form segment path lemma and Lemma `idle` proved; leaves: change
-  of order, the composite round `exists_prStep`), `PrimeConstruction.lean` (schedule and
-  records, proved except the normalization leaf), `Hilbert.lean` (transfer to `H`, proved).
+  point theorem), Riesz idempotents (`Riesz/`), and Propositions C1, C4 and Theorem C2
+  (`Main.lean`). Complete.
+* [x] `Polynomial/` (§12): `square_not_transitive` and `prescribed_prime_divisors`.
+  `DecRecursion.lean` (the §7 recursion with decorated stages), `Twist.lean` (twisting
+  symmetries and their limits), `SquareRecord.lean` and `PolyRecord.lean` (the limit arguments
+  of Theorems `square` and `prime`), `Grading.lean` with `GradedDef.lean`, `GradedShift.lean`,
+  `GradedNormal.lean` (gradings, the normal form of Lemma `graded`, `exists_gradedCopy` and the
+  graded step `exists_gradedStep` for `K = {0}` with middle `0`), `SquareConstruction.lean`,
+  `Star.lean` with `ShortStar.lean` (Lemma `star`) and `StarApprox.lean` (the polynomial
+  approximation of inverse branches, from `Analysis/Lavrentiev*.lean`), `PrimeStep.lean` with
+  `IdleModel.lean`, `IdleChain.lean`, `IdleSplit.lean`, `IdleRecover.lean` (Lemma `idle`),
+  `RefineChain.lean` (the change of grading order) and `PrimeRound.lean` (one round of the prime
+  construction), `PrimeConstruction.lean` (schedule, records and normalization), `Hilbert.lean`
+  (transfer to `H`); all proved.
 
 ## Inputs not in Mathlib
 
@@ -266,3 +262,11 @@ hypotheses in `Challenge.lean`.
   weights, and replaces the bidual operator by finite truncations. The local preliminary
   Comparator run (sandbox off) on the ten proved targets is accepted by the con-ron, NanoDa
   and Lean kernels (69784 declarations; 173 s; 4.7 GB peak memory).
+* 2026-12-06: the five sub-leaves of the §10 step on $\ell^p$ and $c_0$, the polynomial
+  approximation of inverse branches on stars (`exists_comp_near_id`, by Hartogs–Rosenthal,
+  Runge's pole pushing and continuous logarithms instead of Mergelyan's theorem; 1133 lines in
+  `Analysis/Lavrentiev*.lean` and `Polynomial/StarApprox.lean`) and the remaining §12 leaves
+  (Lemma `star`, the recovery list, the change of order, the prime round, the normalization)
+  are proved. **13/17 targets**: `hypercyclicExponential_seqLp`, `hypercyclicExponential_c0`
+  and `prescribed_prime_divisors` are proved with the standard axioms only. Open: the four
+  targets of §8.
