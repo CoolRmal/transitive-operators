@@ -262,4 +262,106 @@ theorem IsBlockModel.mul_norm_le_one_add (h : IsBlockModel p (Metric.sphere (-1)
 
 end Circle
 
+/-! ### Perturbations of operators -/
+
+section Perturb
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {B B₀ : E →L[ℂ] E} {η : ℝ}
+
+theorem norm_le_of_norm_sub_le (hη : ‖B - B₀‖ ≤ η) : ‖B‖ ≤ ‖B₀‖ + η :=
+  calc ‖B‖ = ‖B₀ + (B - B₀)‖ := by rw [add_sub_cancel]
+    _ ≤ ‖B₀‖ + ‖B - B₀‖ := norm_add_le _ _
+    _ ≤ ‖B₀‖ + η := by linarith
+
+theorem mul_norm_le_of_norm_sub_le (hη : ‖B - B₀‖ ≤ η) {c : ℝ}
+    (hB₀ : ∀ y, c * ‖y‖ ≤ ‖B₀ y‖) (y : E) : (c - η) * ‖y‖ ≤ ‖B y‖ := by
+  have h1 := hB₀ y
+  have h2 : ‖(B - B₀) y‖ ≤ η * ‖y‖ :=
+    ((B - B₀).le_opNorm y).trans (mul_le_mul_of_nonneg_right hη (norm_nonneg _))
+  have h3 : B y = B₀ y + (B - B₀) y := by
+    rw [sub_apply]
+    abel
+  have h5 := norm_sub_le (B₀ y + (B - B₀) y) ((B - B₀) y)
+  rw [add_sub_cancel_right] at h5
+  rw [h3]
+  nlinarith
+
+/-- An exact eigenvector of `B₀` is an approximate eigenvector of a nearby `B`. -/
+theorem exists_approx_eigvec_of_norm_sub_le (hη : ‖B - B₀‖ ≤ η) {c₀ : E} (hc₀ : c₀ ≠ 0)
+    {ζ : ℂ} (hζ : B₀ c₀ = ζ • c₀) (ν : ℂ) :
+    ∃ c : E, ‖c‖ = 1 ∧ ‖B c - ν • c‖ ≤ η + ‖ζ - ν‖ := by
+  set c := ((‖c₀‖⁻¹ : ℝ) : ℂ) • c₀ with hc
+  have hc1 : ‖c‖ = 1 := by
+    rw [hc, norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.2 (norm_nonneg _)),
+      inv_mul_cancel₀ (norm_ne_zero_iff.2 hc₀)]
+  have hBc : B₀ c = ζ • c := by rw [hc, map_smul, hζ, smul_comm]
+  refine ⟨c, hc1, ?_⟩
+  have h1 : B c - ν • c = (B - B₀) c + (ζ - ν) • c := by
+    rw [sub_apply, hBc, sub_smul]
+    abel
+  rw [h1]
+  calc _ ≤ ‖(B - B₀) c‖ + ‖(ζ - ν) • c‖ := norm_add_le _ _
+    _ ≤ η * 1 + ‖ζ - ν‖ * 1 := by
+        gcongr
+        · exact ((B - B₀).le_opNorm c).trans (by rw [hc1, mul_one, mul_one]; exact hη)
+        · rw [norm_smul, hc1]
+    _ = η + ‖ζ - ν‖ := by ring
+
+theorem norm_ringInverse_sub_le (hB : IsUnit B) (hB₀ : IsUnit B₀) :
+    ‖Ring.inverse B - Ring.inverse B₀‖ ≤
+      ‖Ring.inverse B‖ * ‖B - B₀‖ * ‖Ring.inverse B₀‖ := by
+  have h : Ring.inverse B - Ring.inverse B₀ = Ring.inverse B * (B₀ - B) * Ring.inverse B₀ := by
+    rw [mul_sub, sub_mul, mul_assoc, Ring.mul_inverse_cancel _ hB₀, mul_one,
+      Ring.inverse_mul_cancel _ hB, one_mul]
+  rw [h, norm_sub_rev B B₀]
+  exact norm_mul₃_le
+
+/-- **Moments of a perturbation applied to a vector.** -/
+theorem sum_moment_le_of_model {g : E →L[ℂ] ℂ} {e₀ : E} {a : ℕ → ℂ}
+    {s G K ρ ρ' ε₁ ε₂ : ℝ} (he₀ : ‖e₀‖ = 1) (hg : ‖g‖ ≤ G) (hK0 : 0 ≤ K) (hρ0 : 0 ≤ ρ)
+    (hs0 : 0 ≤ s) (hsρ' : s * ρ' < 1) (hB₀pow : ∀ i : ℕ, ‖Ring.inverse B₀ ^ i‖ ≤ K * ρ ^ i)
+    (hE : ρ + K * ‖Ring.inverse B - Ring.inverse B₀‖ ≤ ρ')
+    (hmodel : ∀ n : ℕ, ∑ k ∈ Finset.range n,
+      s ^ (k + 1) * ‖a k + g ((Ring.inverse B₀ ^ (k + 1)) e₀)‖ ≤ ε₁)
+    (hpert : G * (K ^ 2 * ‖Ring.inverse B - Ring.inverse B₀‖ * s *
+      ∑' k : ℕ, ((k : ℝ) + 1) * (s * ρ') ^ k) ≤ ε₂) (n : ℕ) :
+    ∑ k ∈ Finset.range n, s ^ (k + 1) * ‖a k + g ((Ring.inverse B ^ (k + 1)) e₀)‖ ≤
+      ε₁ + ε₂ := by
+  have hG0 : 0 ≤ G := (norm_nonneg _).trans hg
+  have hp := sum_moment_perturb_le hK0 hρ0 hs0 hsρ' hB₀pow hE n
+  rw [add_sub_cancel] at hp
+  have hterm : ∀ k, s ^ (k + 1) * ‖a k + g ((Ring.inverse B ^ (k + 1)) e₀)‖ ≤
+      s ^ (k + 1) * ‖a k + g ((Ring.inverse B₀ ^ (k + 1)) e₀)‖ +
+        G * (s ^ (k + 1) * ‖Ring.inverse B ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)‖) := by
+    intro k
+    have h1 : a k + g ((Ring.inverse B ^ (k + 1)) e₀) =
+        (a k + g ((Ring.inverse B₀ ^ (k + 1)) e₀)) +
+          g ((Ring.inverse B ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)) e₀) := by
+      rw [sub_apply, map_sub]
+      ring
+    have h2 : ‖g ((Ring.inverse B ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)) e₀)‖ ≤
+        G * ‖Ring.inverse B ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)‖ := by
+      refine (g.le_opNorm _).trans ?_
+      refine (mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _)
+        (norm_nonneg _)).trans ?_
+      rw [he₀, mul_one]
+      exact mul_le_mul_of_nonneg_right hg (norm_nonneg _)
+    rw [h1]
+    calc _ ≤ s ^ (k + 1) * (‖a k + g ((Ring.inverse B₀ ^ (k + 1)) e₀)‖ +
+          G * ‖Ring.inverse B ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)‖) := by
+          gcongr
+          exact (norm_add_le _ _).trans (by gcongr)
+      _ = _ := by ring
+  calc _ ≤ ∑ k ∈ Finset.range n,
+        (s ^ (k + 1) * ‖a k + g ((Ring.inverse B₀ ^ (k + 1)) e₀)‖ +
+          G * (s ^ (k + 1) * ‖Ring.inverse B ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)‖)) :=
+        Finset.sum_le_sum fun k _ => hterm k
+    _ = ∑ k ∈ Finset.range n, s ^ (k + 1) * ‖a k + g ((Ring.inverse B₀ ^ (k + 1)) e₀)‖ +
+          G * ∑ k ∈ Finset.range n,
+            s ^ (k + 1) * ‖Ring.inverse B ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)‖ := by
+        rw [Finset.sum_add_distrib, Finset.mul_sum]
+    _ ≤ ε₁ + ε₂ := add_le_add (hmodel n) ((mul_le_mul_of_nonneg_left hp hG0).trans hpert)
+
+end Perturb
+
 end TransitiveOperators

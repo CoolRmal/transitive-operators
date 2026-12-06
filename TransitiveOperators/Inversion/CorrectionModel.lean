@@ -47,17 +47,18 @@ theorem lpOp_cycVec_succ (hr : 0 < r) (Y : Matrix κ κ ℂ) (n : ℕ) :
       cycVec p m r N κ n := by
   ext i
   rw [lpOp_apply_apply, Finset.sum_eq_single (Sum.inl ((n + 1 : ℕ) : Fin (m + 1)))]
-  · rw [cycVec, cycVec, PiLp.single_apply, PiLp.single_apply, if_pos rfl]
+  · rw [cycVec, cycVec, PiLp.single_apply, PiLp.single_apply, ite_eq_left rfl]
     rcases i with i | i
     · rw [fromBlocks_apply₁₁, cycWShift_apply, Equiv.coe_addRight, Nat.cast_succ]
       by_cases h : i = n
       · subst h
-        rw [if_pos rfl, if_pos rfl, ← Complex.ofReal_mul,
+        rw [ite_eq_left rfl, ite_eq_left rfl, ← Complex.ofReal_mul,
           div_mul_cancel₀ _ (cycWeight_pos hr _).ne']
-      · rw [if_neg (fun h' => h (add_right_cancel h').symm), if_neg (by simpa using h), zero_mul]
-    · rw [fromBlocks_apply₂₁, Matrix.zero_apply, zero_mul, if_neg (by simp)]
+      · rw [ite_eq_right (fun h' => h (add_right_cancel h').symm),
+          ite_eq_right (by simpa using h), zero_mul]
+    · rw [fromBlocks_apply₂₁, Matrix.zero_apply, zero_mul, ite_eq_right (by simp)]
   · intro b _ hb
-    rw [cycVec, PiLp.single_apply, if_neg hb, mul_zero]
+    rw [cycVec, PiLp.single_apply, ite_eq_right hb, mul_zero]
   · intro h
     exact absurd (Finset.mem_univ _) h
 
@@ -93,9 +94,9 @@ omit [Fact (1 ≤ p)] [Fintype κ] in
 theorem corrFun_single (a : ℕ → ℂ) (j : Fin (m + 1)) (b : ℂ) :
     corrFun p m r N κ a (PiLp.single p (Sum.inl j) b) = corrCoeff r a N j * b := by
   rw [corrFun_apply, Finset.sum_eq_single j]
-  · rw [PiLp.single_apply, if_pos rfl]
+  · rw [PiLp.single_apply, ite_eq_left rfl]
   · intro i _ hi
-    rw [PiLp.single_apply, if_neg (by simpa using hi), mul_zero]
+    rw [PiLp.single_apply, ite_eq_right (by simpa using hi), mul_zero]
   · intro h
     exact absurd (Finset.mem_univ _) h
 
@@ -142,7 +143,7 @@ theorem corrFun_cycVec_of_lt (hN : N ≤ m) (hr : 0 < r) (a : ℕ → ℂ) {k : 
   have hv : (((k + 1 : ℕ) : Fin (m + 1)) : ℕ) = k + 1 := by
     rw [Fin.val_natCast, Nat.mod_eq_of_lt (by omega)]
   rw [cycVec, corrFun_single, cycWeight_of_le hN hr (by omega), hv, corrCoeff,
-    if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel]
+    ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel]
   have hrk : (r : ℂ) ^ (k + 1) ≠ 0 := pow_ne_zero _ (by exact_mod_cast hr.ne')
   push_cast
   field_simp
@@ -150,7 +151,7 @@ theorem corrFun_cycVec_of_lt (hN : N ≤ m) (hr : 0 < r) (a : ℕ → ℂ) {k : 
 omit [Fact (1 ≤ p)] [Fintype κ] in
 theorem corrFun_cycVec_of_le (a : ℕ → ℂ) {k : ℕ} (hk : N ≤ k) (hkm : k ≤ m) :
     corrFun p m r N κ a (cycVec p m r N κ (k + 1)) = 0 := by
-  rw [cycVec, corrFun_single, corrCoeff, if_neg, zero_mul]
+  rw [cycVec, corrFun_single, corrCoeff, ite_eq_right, zero_mul]
   rw [Fin.val_natCast]
   rcases Nat.lt_or_ge (k + 1) (m + 1) with h | h
   · rw [Nat.mod_eq_of_lt h]
@@ -185,9 +186,9 @@ theorem sum_moment_model_le (hN : N ≤ m) (hr : 0 < r) (hr1 : r < 1) {s : ℝ} 
         (if m + 1 ≤ k then G * (r ^ N)⁻¹ * s ^ (k + 1) else 0) := by
     intro k
     by_cases hkN : N ≤ k
-    · rw [if_pos hkN]
+    · rw [ite_eq_left hkN]
       by_cases hkm : m + 1 ≤ k
-      · rw [if_pos hkm]
+      · rw [ite_eq_left hkm]
         have hv : ‖corrFun p m r N κ a (cycVec p m r N κ (k + 1))‖ ≤ G * (r ^ N)⁻¹ := by
           refine ((corrFun p m r N κ a).le_opNorm _).trans ?_
           rw [norm_cycVec hr]
@@ -197,8 +198,8 @@ theorem sum_moment_model_le (hN : N ≤ m) (hr : 0 < r) (hr1 : r < 1) {s : ℝ} 
               gcongr
               exact (norm_add_le _ _).trans (by gcongr)
           _ = _ := by ring
-      · rw [if_neg hkm, add_zero, corrFun_cycVec_of_le a hkN (by omega), add_zero]
-    · rw [if_neg hkN, corrFun_cycVec_of_lt hN hr a (by omega), add_neg_cancel, norm_zero,
+      · rw [ite_eq_right hkm, add_zero, corrFun_cycVec_of_le a hkN (by omega), add_zero]
+    · rw [ite_eq_right hkN, corrFun_cycVec_of_lt hN hr a (by omega), add_neg_cancel, norm_zero,
         mul_zero, zero_add]
       split_ifs <;> positivity
   have hgeom : Summable fun k : ℕ => G * (r ^ N)⁻¹ * s ^ (k + 1) :=

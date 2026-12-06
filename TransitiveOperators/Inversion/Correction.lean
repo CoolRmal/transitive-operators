@@ -52,20 +52,13 @@ theorem norm_conjContinuousAlgEquiv_le {E F : Type*} [NormedAddCommGroup E] [Nor
       _ ≤ ‖T‖ * ‖e.symm x‖ := T.le_opNorm _
       _ = ‖T‖ * ‖x‖ := by rw [LinearIsometryEquiv.norm_map]
 
-set_option maxHeartbeats 1000000 in
-/-- **Finite correction of inverse moments**, on `ℓ^p` of some finite type. -/
-theorem exists_correction_aux (p : ℝ≥0∞) [Fact (1 ≤ p)] {r s : ℝ} (hr : 0 < r) (hrs : r < s)
-    (hs : s < 1) {δ ε κ : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (hκ : 0 < κ) (a : ℕ → ℂ)
-    (ha : Summable fun k => s ^ (k + 1) * ‖a k‖) (L₀ : ℕ) :
-    ∃ (ι : Type) (_ : Fintype ι) (_ : DecidableEq ι) (U : FinLp p ι →L[ℂ] FinLp p ι)
-      (e₀ : FinLp p ι) (g : FinLp p ι →L[ℂ] ℂ),
-      L₀ ≤ Fintype.card ι ∧ IsNilpotent U ∧ ‖e₀‖ = 1 ∧ g e₀ = 0 ∧
-      ‖g‖ ≤ ∑' k, r ^ (k + 1) * ‖a k‖ ∧
-      ‖1 + U‖ ≤ 1 + δ ∧ (∀ y, (r - δ) * ‖y‖ ≤ ‖(1 + U) y‖) ∧
-      (∀ ν : ℂ, ‖ν‖ = 1 → ∃ c : FinLp p ι, ‖c‖ = 1 ∧ ‖(1 + U) c - ν • c‖ ≤ κ) ∧
-      ∀ n : ℕ, ∑ k ∈ Finset.range n,
-        s ^ (k + 1) * ‖a k + g ((Ring.inverse (1 + U) ^ (k + 1)) e₀)‖ ≤ ε := by
-  classical
+/-- The choice of the number `N` of exact coefficients and of the size `m + 1` of the cycle. -/
+theorem exists_cycle_size {r s : ℝ} (hr : 0 < r) (hrs : r < s) (hs : s < 1) {δ ε κ : ℝ}
+    (hδ : 0 < δ) (hε : 0 < ε) (hκ : 0 < κ) (a : ℕ → ℂ) (L₀ : ℕ) :
+    ∃ N m : ℕ, N ≤ m ∧ L₀ ≤ m + 1 ∧ ∑' j, s ^ (j + N + 1) * ‖a (j + N)‖ ≤ ε / 3 ∧
+      r ^ (-((N : ℝ) / ((m : ℝ) + 1 - N))) ≤ 1 + δ / 2 ∧
+      (∑' k, r ^ (k + 1) * ‖a k‖) * (r ^ N)⁻¹ * (s ^ (m + 2) / (1 - s)) ≤ ε / 3 ∧
+      2 * π / ((m : ℝ) + 1) ≤ κ / 2 := by
   have hr1 : r < 1 := hrs.trans hs
   have hs0 : 0 < s := hr.trans hrs
   set G : ℝ := ∑' k, r ^ (k + 1) * ‖a k‖ with hGdef
@@ -119,74 +112,39 @@ theorem exists_correction_aux (p : ℝ≥0∞) [Fact (1 ≤ p)] {r s : ℝ} (hr 
     rw [div_le_iff₀ hκ] at h1
     rw [div_le_iff₀ (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_right h2 hκ.le]
-  /- the width `ε'` of the blocks and the constants of the inverse moments -/
-  set ε' : ℝ := min (δ / 2) ((1 - s) / 2) with hε'
-  have hε'0 : 0 < ε' := lt_min (by positivity) (by linarith)
-  have hε'δ : ε' ≤ δ / 2 := min_le_left _ _
-  have hε's : ε' ≤ (1 - s) / 2 := min_le_right _ _
-  have h1ε' : 0 < 1 - ε' := by linarith
+  exact ⟨N, m, hNm, by omega, hNtail, hweight, hgeom, hM2π⟩
+
+/-- **The model and its perturbation.** From a nilpotent `A` close to `diag(ζ - 1) ⊕ D`
+(`exists_blockForm`), conjugation by `W ⊕ 1` gives a nilpotent `U` with `1 + U` close to the
+model `B₀ = C ⊕ (1 + D)`; the model is bounded above and below, its inverse powers grow at most
+like `r^{-N} (1 - ε')^{-i}`, and it has the eigenvalues `ζ_j`. -/
+theorem exists_model_perturb (p : ℝ≥0∞) [Fact (1 ≤ p)] {m N N' : ℕ} {r : ℝ} (hNm : N ≤ m)
+    (hr : 0 < r) (hr1 : r < 1) {ε' η M' : ℝ} (hε'0 : 0 < ε') (hrε' : r ≤ 1 - ε')
+    (hw : r ^ (-((N : ℝ) / ((m : ℝ) + 1 - N))) ≤ M') (hε'M : 1 + ε' ≤ M')
+    {A : Matrix (Fin (m + 1) ⊕ Fin N') (Fin (m + 1) ⊕ Fin N') ℂ} {D : Matrix (Fin N') (Fin N') ℂ}
+    {β : Type} {πD : Fin N' → β} {lam : β → ℂ} (hA : IsNilpotent A)
+    (hAF : ‖lpOp p (A - fromBlocks (diagonal fun j => cycEig m j - 1) 0 0 D)‖ ≤
+      η / (max ‖lpOp p (cycEigvec m r N)‖ 1 * max ‖lpOp p (cycEigvecInv m r N)‖ 1))
+    (hD : IsBlockModel p (Metric.sphere (-1) 1) ε' D πD lam) :
+    ∃ U B₀ : FinLp p (Fin (m + 1) ⊕ Fin N') →L[ℂ] FinLp p (Fin (m + 1) ⊕ Fin N'),
+      IsNilpotent U ∧ ‖1 + U - B₀‖ ≤ η ∧
+      B₀ = lpOp p (fromBlocks (cycWShift m r N) 0 0 (1 + D)) ∧ ‖B₀‖ ≤ M' ∧
+      (∀ y, r * ‖y‖ ≤ ‖B₀ y‖) ∧ IsUnit B₀ ∧
+      (∀ i : ℕ, ‖Ring.inverse B₀ ^ i‖ ≤ (r ^ N)⁻¹ * (1 - ε')⁻¹ ^ i) ∧
+      ∀ j : Fin (m + 1), ∃ c, c ≠ 0 ∧ B₀ c = cycEig m j • c := by
+  classical
+  set K : ℝ := (r ^ N)⁻¹ with hKdef
+  have hK1 : 1 ≤ K := (one_le_inv₀ (pow_pos hr N)).2 (pow_le_one₀ hr.le hr1.le)
+  have hK0 : 0 ≤ K := zero_le_one.trans hK1
+  have h1ε' : 0 < 1 - ε' := hr.trans_le hrε'
   set ρ : ℝ := (1 - ε')⁻¹ with hρ
-  have hρ0 : 0 ≤ ρ := (inv_pos.2 h1ε').le
-  have hρs : ρ < s⁻¹ := inv_strictAnti₀ hs0 (by linarith)
-  set ρ' : ℝ := (ρ + s⁻¹) / 2 with hρ'
-  have hρρ' : ρ < ρ' := by linarith
-  have hsρ' : s * ρ' < 1 := by
-    have h1 : s * s⁻¹ = 1 := mul_inv_cancel₀ hs0.ne'
-    have h2 : s * ρ < s * s⁻¹ := mul_lt_mul_of_pos_left hρs hs0
-    rw [hρ']
-    linarith
-  have hρ'0 : 0 ≤ ρ' := hρ0.trans hρρ'.le
-  set Sg : ℝ := ∑' k : ℕ, ((k : ℝ) + 1) * (s * ρ') ^ k with hSg
-  have hSg0 : 0 ≤ Sg :=
-    tsum_nonneg fun k => mul_nonneg (by positivity) (pow_nonneg (mul_nonneg hs0.le hρ'0) _)
-  set Z : ℝ := 2 / r * (K * ρ) with hZ
-  have hZ0 : 0 ≤ Z := mul_nonneg (by positivity) (mul_nonneg hK0 hρ0)
-  have hKZ : 0 ≤ K * Z := mul_nonneg hK0 hZ0
-  set Dm : ℝ := G * K ^ 2 * Z * s * Sg with hDm
-  have hDm0 : 0 ≤ Dm :=
-    mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hG0 (sq_nonneg K)) hZ0) hs0.le) hSg0
-  /- the closeness `η` of `B` to the model -/
-  set η : ℝ := min (min (δ / 2) (κ / 2))
-    (min (r / 2) (min ((ρ' - ρ) / (K * Z + 1)) (ε / (3 * (Dm + 1))))) with hη
-  have hηpos : 0 < η := lt_min (lt_min (by positivity) (by positivity))
-    (lt_min (by positivity) (lt_min (div_pos (by linarith) (by linarith))
-      (div_pos hε (by linarith))))
-  have hηδ : η ≤ δ / 2 := (min_le_left _ _).trans (min_le_left _ _)
-  have hηκ : η ≤ κ / 2 := (min_le_left _ _).trans (min_le_right _ _)
-  have hηr : η ≤ r / 2 := (min_le_right _ _).trans (min_le_left _ _)
-  have hηρ : K * Z * η ≤ ρ' - ρ := by
-    have h : η ≤ (ρ' - ρ) / (K * Z + 1) :=
-      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-    calc K * Z * η ≤ K * Z * ((ρ' - ρ) / (K * Z + 1)) := mul_le_mul_of_nonneg_left h hKZ
-      _ ≤ ρ' - ρ := by
-          rw [mul_div_assoc']
-          exact div_le_of_le_mul₀ (by linarith) (by linarith) (by nlinarith)
-  have hηε : Dm * η ≤ ε / 3 := by
-    have h : η ≤ ε / (3 * (Dm + 1)) :=
-      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
-    calc Dm * η ≤ Dm * (ε / (3 * (Dm + 1))) := mul_le_mul_of_nonneg_left h hDm0
-      _ ≤ ε / 3 := by
-          rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
-          nlinarith
-  /- the eigenvector matrices and the accuracy `δ'` of the block form -/
   set W := cycEigvec m r N with hW
   set Winv := cycEigvecInv m r N with hWinv
   have hWmax : 0 < max ‖lpOp p W‖ 1 := lt_max_of_lt_right one_pos
   have hWimax : 0 < max ‖lpOp p Winv‖ 1 := lt_max_of_lt_right one_pos
   set δ' : ℝ := η / (max ‖lpOp p W‖ 1 * max ‖lpOp p Winv‖ 1) with hδ'
-  have hδ'pos : 0 < δ' := div_pos hηpos (mul_pos hWmax hWimax)
-  /- the block form -/
-  have hKconn : IsPreconnected (Metric.sphere (-1 : ℂ) 1) :=
-    isPreconnected_sphere (by rw [Complex.rank_real_complex]; exact Nat.one_lt_ofNat) _ _
-  have h0K : (0 : ℂ) ∈ Metric.sphere (-1 : ℂ) 1 := by simp
   set ν : Fin (m + 1) → ℂ := fun j => cycEig m j - 1 with hν
-  have hνinj : Function.Injective ν := fun i j h =>
-    cycEig_injective m (by simpa [hν] using h)
-  have hνK : ∀ j, ν j ∈ Metric.sphere (-1 : ℂ) 1 := fun j => by
-    rw [mem_sphere_iff_norm, hν]
-    simp [norm_cycEig]
-  obtain ⟨N', A, D, β, πD, lam, hA, hAF, hD⟩ :=
-    exists_blockForm p hKconn h0K hε'0 hνinj hνK hδ'pos
+  have hδ'0 : 0 ≤ δ' := (norm_nonneg _).trans hAF
   /- the matrices on `Fin (m + 1) ⊕ Fin N'` -/
   set Y : Matrix (Fin N') (Fin N') ℂ := 1 + D with hY
   set F := fromBlocks (diagonal ν) 0 0 D with hF
@@ -240,10 +198,9 @@ theorem exists_correction_aux (p : ℝ≥0∞) [Fact (1 ≤ p)] {r s : ℝ} (hr 
   /- the model `B₀` -/
   have hY_up : ‖lpOp p Y‖ ≤ 1 + ε' := hD.norm_one_add_le hε'0.le
   have hY_low : ∀ y, (1 - ε') * ‖y‖ ≤ ‖lpOp p Y y‖ := hD.mul_norm_le_one_add (by linarith)
-  have hB₀_up : ‖B₀‖ ≤ 1 + δ / 2 :=
-    norm_lpOp_fromBlocks_le _ _ ((norm_lpOp_cycWShift_le hNm hr hr1).trans hweight)
-      (hY_up.trans (by linarith))
-  have hrε' : r ≤ 1 - ε' := by linarith
+  have hB₀_up : ‖B₀‖ ≤ M' :=
+    norm_lpOp_fromBlocks_le _ _ ((norm_lpOp_cycWShift_le hNm hr hr1).trans hw)
+      (hY_up.trans hε'M)
   have hB₀_low : ∀ y, r * ‖y‖ ≤ ‖B₀ y‖ :=
     mul_norm_le_lpOp_fromBlocks _ _ hr (mul_norm_le_lpOp_cycWShift hNm hr hr1)
       fun v => (mul_le_mul_of_nonneg_right hrε' (norm_nonneg _)).trans (hY_low v)
@@ -277,47 +234,131 @@ theorem exists_correction_aux (p : ℝ≥0∞) [Fact (1 ≤ p)] {r s : ℝ} (hr 
     calc _ ≤ ‖lpOp p S‖ * ‖Ring.inverse (lpOp p Q) ^ i‖ * ‖lpOp p Sinv‖ := norm_mul₃_le
       _ ≤ K * ρ ^ i * 1 := by gcongr
       _ = K * ρ ^ i := mul_one _
-  clear_value U B₀ X₀ Q Sinv S Tinv T Fζ F Y
+  refine ⟨U, B₀, hUnil, hBη, by rw [hB₀, hX₀], hB₀_up, hB₀_low, hB₀unit, hB₀pow, fun j => ?_⟩
+  set e : FinLp p (Fin (m + 1) ⊕ Fin N') := PiLp.single p (Sum.inl j) 1 with he
+  have hFζe : lpOp p Fζ e = cycEig m j • e := by
+    rw [he, lpOp_single]
+    ext i
+    rcases i with i | i
+    · by_cases h : i = j <;> simp [hFζdef, h]
+    · simp [hFζdef]
+  refine ⟨lpOp p T e, fun h => ?_, ?_⟩
+  · have h1 : lpOp p Tinv (lpOp p T e) = e := by
+      rw [← mul_apply_eq_comp, ← map_mul, hTT', map_one, one_apply_eq_self]
+    rw [h, map_zero] at h1
+    have he1 : ‖e‖ = 1 := by rw [he, PiLp.norm_single, norm_one]
+    rw [← h1, norm_zero] at he1
+    exact zero_ne_one he1
+  · rw [hB₀, ← mul_apply_eq_comp, ← map_mul, hX₀T, mul_assoc, mul_assoc, hTT', mul_one,
+      map_mul, mul_apply_eq_comp, hFζe, map_smul]
+
+/-- **Finite correction of inverse moments**, on `ℓ^p` of some finite type. -/
+theorem exists_correction_aux (p : ℝ≥0∞) [Fact (1 ≤ p)] {r s : ℝ} (hr : 0 < r) (hrs : r < s)
+    (hs : s < 1) {δ ε κ : ℝ} (hδ : 0 < δ) (hε : 0 < ε) (hκ : 0 < κ) (a : ℕ → ℂ)
+    (ha : Summable fun k => s ^ (k + 1) * ‖a k‖) (L₀ : ℕ) :
+    ∃ (ι : Type) (_ : Fintype ι) (_ : DecidableEq ι) (U : FinLp p ι →L[ℂ] FinLp p ι)
+      (e₀ : FinLp p ι) (g : FinLp p ι →L[ℂ] ℂ),
+      L₀ ≤ Fintype.card ι ∧ IsNilpotent U ∧ ‖e₀‖ = 1 ∧ g e₀ = 0 ∧
+      ‖g‖ ≤ ∑' k, r ^ (k + 1) * ‖a k‖ ∧
+      ‖1 + U‖ ≤ 1 + δ ∧ (∀ y, (r - δ) * ‖y‖ ≤ ‖(1 + U) y‖) ∧
+      (∀ ν : ℂ, ‖ν‖ = 1 → ∃ c : FinLp p ι, ‖c‖ = 1 ∧ ‖(1 + U) c - ν • c‖ ≤ κ) ∧
+      ∀ n : ℕ, ∑ k ∈ Finset.range n,
+        s ^ (k + 1) * ‖a k + g ((Ring.inverse (1 + U) ^ (k + 1)) e₀)‖ ≤ ε := by
+  classical
+  have hr1 : r < 1 := hrs.trans hs
+  have hs0 : 0 < s := hr.trans hrs
+  obtain ⟨N, m, hNm, hLm, hNtail, hweight, hgeom, hM2π⟩ :=
+    exists_cycle_size hr hrs hs hδ hε hκ a L₀
+  set G : ℝ := ∑' k, r ^ (k + 1) * ‖a k‖ with hGdef
+  have hG0 : 0 ≤ G := tsum_nonneg fun k => by positivity
+  set K : ℝ := (r ^ N)⁻¹ with hKdef
+  have hK1 : 1 ≤ K := (one_le_inv₀ (pow_pos hr N)).2 (pow_le_one₀ hr.le hr1.le)
+  have hK0 : 0 ≤ K := zero_le_one.trans hK1
+  /- the width `ε'` of the blocks and the constants of the inverse moments -/
+  set ε' : ℝ := min (δ / 2) ((1 - s) / 2) with hε'
+  have hε'0 : 0 < ε' := lt_min (by positivity) (by linarith)
+  have hε'δ : ε' ≤ δ / 2 := min_le_left _ _
+  have hε's : ε' ≤ (1 - s) / 2 := min_le_right _ _
+  have h1ε' : 0 < 1 - ε' := by linarith
+  set ρ : ℝ := (1 - ε')⁻¹ with hρ
+  have hρ0 : 0 ≤ ρ := (inv_pos.2 h1ε').le
+  have hρs : ρ < s⁻¹ := inv_strictAnti₀ hs0 (by linarith)
+  set ρ' : ℝ := (ρ + s⁻¹) / 2 with hρ'
+  have hρρ' : ρ < ρ' := by linarith
+  have hsρ' : s * ρ' < 1 := by
+    have h1 : s * s⁻¹ = 1 := mul_inv_cancel₀ hs0.ne'
+    have h2 : s * ρ < s * s⁻¹ := mul_lt_mul_of_pos_left hρs hs0
+    rw [hρ']
+    linarith
+  have hρ'0 : 0 ≤ ρ' := hρ0.trans hρρ'.le
+  set Sg : ℝ := ∑' k : ℕ, ((k : ℝ) + 1) * (s * ρ') ^ k with hSg
+  have hSg0 : 0 ≤ Sg :=
+    tsum_nonneg fun k => mul_nonneg (by positivity) (pow_nonneg (mul_nonneg hs0.le hρ'0) _)
+  set Z : ℝ := 2 / r * (K * ρ) with hZ
+  have hZ0 : 0 ≤ Z := mul_nonneg (by positivity) (mul_nonneg hK0 hρ0)
+  have hKZ : 0 ≤ K * Z := mul_nonneg hK0 hZ0
+  set Dm : ℝ := G * K ^ 2 * Z * s * Sg with hDm
+  have hDm0 : 0 ≤ Dm :=
+    mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hG0 (sq_nonneg K)) hZ0) hs0.le) hSg0
+  /- the closeness `η` of `B` to the model -/
+  set η : ℝ := min (min (δ / 2) (κ / 2))
+    (min (r / 2) (min ((ρ' - ρ) / (K * Z + 1)) (ε / (3 * (Dm + 1))))) with hη
+  have hηpos : 0 < η := lt_min (lt_min (by positivity) (by positivity))
+    (lt_min (by positivity) (lt_min (div_pos (by linarith) (by linarith))
+      (div_pos hε (by linarith))))
+  have hηδ : η ≤ δ / 2 := (min_le_left _ _).trans (min_le_left _ _)
+  have hηκ : η ≤ κ / 2 := (min_le_left _ _).trans (min_le_right _ _)
+  have hηr : η ≤ r / 2 := (min_le_right _ _).trans (min_le_left _ _)
+  have hηρ : K * Z * η ≤ ρ' - ρ := by
+    have h : η ≤ (ρ' - ρ) / (K * Z + 1) :=
+      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+    calc K * Z * η ≤ K * Z * ((ρ' - ρ) / (K * Z + 1)) := mul_le_mul_of_nonneg_left h hKZ
+      _ ≤ ρ' - ρ := by
+          rw [mul_div_assoc']
+          exact div_le_of_le_mul₀ (by linarith) (by linarith) (by nlinarith)
+  have hηε : Dm * η ≤ ε / 3 := by
+    have h : η ≤ ε / (3 * (Dm + 1)) :=
+      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+    calc Dm * η ≤ Dm * (ε / (3 * (Dm + 1))) := mul_le_mul_of_nonneg_left h hDm0
+      _ ≤ ε / 3 := by
+          rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+          nlinarith
+  /- the eigenvector matrices and the accuracy `δ'` of the block form -/
+  have hWmax : 0 < max ‖lpOp p (cycEigvec m r N)‖ 1 := lt_max_of_lt_right one_pos
+  have hWimax : 0 < max ‖lpOp p (cycEigvecInv m r N)‖ 1 := lt_max_of_lt_right one_pos
+  have hδ'pos : 0 < η / (max ‖lpOp p (cycEigvec m r N)‖ 1 *
+      max ‖lpOp p (cycEigvecInv m r N)‖ 1) := div_pos hηpos (mul_pos hWmax hWimax)
+  /- the block form -/
+  have hKconn : IsPreconnected (Metric.sphere (-1 : ℂ) 1) :=
+    isPreconnected_sphere (by rw [Complex.rank_real_complex]; exact Nat.one_lt_ofNat) _ _
+  have h0K : (0 : ℂ) ∈ Metric.sphere (-1 : ℂ) 1 := by simp
+  have hνinj : Function.Injective fun j => cycEig m j - 1 := fun i j h =>
+    cycEig_injective m (by simpa using h)
+  have hνK : ∀ j, (fun j => cycEig m j - 1) j ∈ Metric.sphere (-1 : ℂ) 1 := fun j => by
+    rw [mem_sphere_iff_norm]
+    simp [norm_cycEig]
+  obtain ⟨N', A, D, β, πD, lam, hA, hAF, hD⟩ :=
+    exists_blockForm p hKconn h0K hε'0 hνinj hνK hδ'pos
+  obtain ⟨U, B₀, hUnil, hBη, hB₀', hB₀_up, hB₀_low, hB₀unit, hB₀pow, heig⟩ :=
+    exists_model_perturb p hNm hr hr1 hε'0 (by linarith) hweight (by linarith) hA hAF hD
   /- the perturbation `B = 1 + U` -/
-  have hB_up : ‖1 + U‖ ≤ 1 + δ := by
-    calc ‖1 + U‖ = ‖B₀ + (1 + U - B₀)‖ := by rw [add_sub_cancel]
-      _ ≤ ‖B₀‖ + ‖1 + U - B₀‖ := norm_add_le _ _
-      _ ≤ 1 + δ := by linarith
-  have hB_low : ∀ y, (r - η) * ‖y‖ ≤ ‖(1 + U) y‖ := by
-    intro y
-    have h1 := hB₀_low y
-    have h2 : ‖(1 + U - B₀) y‖ ≤ η * ‖y‖ :=
-      ((1 + U - B₀).le_opNorm y).trans (mul_le_mul_of_nonneg_right hBη (norm_nonneg _))
-    have h3 : (1 + U) y = B₀ y + (1 + U - B₀) y := by
-      rw [sub_apply]
-      abel
-    have h5 := norm_sub_le (B₀ y + (1 + U - B₀) y) ((1 + U - B₀) y)
-    rw [add_sub_cancel_right] at h5
-    rw [h3]
-    nlinarith
+  have hB_low : ∀ y, (r - η) * ‖y‖ ≤ ‖(1 + U) y‖ := mul_norm_le_of_norm_sub_le hBη hB₀_low
   have hB_low' : ∀ y, r / 2 * ‖y‖ ≤ ‖(1 + U) y‖ := fun y =>
     (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)).trans (hB_low y)
   have hBunit : IsUnit (1 + U) := isUnit_of_mul_norm_le (by positivity) hB_low'
   have hBinv : ‖Ring.inverse (1 + U)‖ ≤ 2 / r := by
     have := norm_ringInverse_le_of_mul_norm_le (by positivity) hB_low'
     rwa [inv_div] at this
-  set E := Ring.inverse (1 + U) - Ring.inverse B₀ with hE
-  have hEeq : E = Ring.inverse (1 + U) * (B₀ - (1 + U)) * Ring.inverse B₀ := by
-    rw [mul_sub, sub_mul, mul_assoc, Ring.mul_inverse_cancel _ hB₀unit, mul_one,
-      Ring.inverse_mul_cancel _ hBunit, one_mul]
-  have hEnorm : ‖E‖ ≤ Z * η := by
-    rw [hEeq]
-    have h1 : ‖B₀ - (1 + U)‖ ≤ η := by rw [norm_sub_rev]; exact hBη
+  have hEnorm : ‖Ring.inverse (1 + U) - Ring.inverse B₀‖ ≤ Z * η := by
     have h2 : ‖Ring.inverse B₀‖ ≤ K * ρ := by simpa using hB₀pow 1
-    calc _ ≤ ‖Ring.inverse (1 + U)‖ * ‖B₀ - (1 + U)‖ * ‖Ring.inverse B₀‖ := norm_mul₃_le
+    calc _ ≤ ‖Ring.inverse (1 + U)‖ * ‖1 + U - B₀‖ * ‖Ring.inverse B₀‖ :=
+          norm_ringInverse_sub_le hBunit hB₀unit
       _ ≤ 2 / r * η * (K * ρ) := by gcongr
       _ = Z * η := by rw [hZ]; ring
-  have hEρ : ρ + K * ‖E‖ ≤ ρ' := by
-    have := mul_le_mul_of_nonneg_left hEnorm hK0
-    nlinarith
-  have hpert := sum_moment_perturb_le hK0 hρ0 hs0.le hsρ' hB₀pow hEρ
-  have hXE : Ring.inverse B₀ + E = Ring.inverse (1 + U) := by rw [hE]; abel
-  rw [hXE] at hpert
+  have hEρ : ρ + K * ‖Ring.inverse (1 + U) - Ring.inverse B₀‖ ≤ ρ' := by
+    have h1 := mul_le_mul_of_nonneg_left hEnorm hK0
+    rw [← mul_assoc] at h1
+    linarith only [h1, hηρ]
   /- the functional and the unit vector -/
   set g := corrFun p m r N (Fin N') a with hgdef
   set e₀ : FinLp p (Fin (m + 1) ⊕ Fin N') := PiLp.single p (Sum.inl 0) 1 with he₀def
@@ -325,7 +366,8 @@ theorem exists_correction_aux (p : ℝ≥0∞) [Fact (1 ≤ p)] {r s : ℝ} (hr 
   have he₀1 : ‖e₀‖ = 1 := by rw [he₀def, PiLp.norm_single, norm_one]
   have hg : ‖g‖ ≤ G := norm_corrFun_le hr hrs a ha
   refine ⟨Fin (m + 1) ⊕ Fin N', inferInstance, inferInstance, U, e₀, g, ?_, hUnil, he₀1, ?_,
-    hg, hB_up, fun y => ?_, fun ν' hν' => ?_, fun n => ?_⟩
+    hg, (norm_le_of_norm_sub_le hBη).trans (by linarith), fun y => ?_, fun ν' hν' => ?_,
+    fun n => ?_⟩
   · rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
     omega
   · rw [he₀]
@@ -333,88 +375,31 @@ theorem exists_correction_aux (p : ℝ≥0∞) [Fact (1 ≤ p)] {r s : ℝ} (hr 
   · exact (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)).trans (hB_low y)
   · /- approximate eigenvectors -/
     obtain ⟨j, hj⟩ := exists_cycEig_near m hν'
-    set e : FinLp p (Fin (m + 1) ⊕ Fin N') := PiLp.single p (Sum.inl j) 1 with he
-    have hFζe : lpOp p Fζ e = cycEig m j • e := by
-      rw [he, lpOp_single]
-      ext i
-      rcases i with i | i
-      · by_cases h : i = j <;> simp [hFζdef, diagonal_apply, h]
-      · simp [hFζdef]
-    set c₀ := lpOp p T e with hc₀
-    have hc₀B : B₀ c₀ = cycEig m j • c₀ := by
-      rw [hB₀, hc₀, ← mul_apply_eq_comp, ← map_mul, hX₀T, mul_assoc, mul_assoc, hTT', mul_one,
-        map_mul, mul_apply_eq_comp, hFζe, map_smul]
-    have hc₀ne : c₀ ≠ 0 := by
-      intro h
-      have h1 : lpOp p Tinv c₀ = e := by
-        rw [hc₀, ← mul_apply_eq_comp, ← map_mul, hTT', map_one, one_apply_eq_self]
-      rw [h, map_zero] at h1
-      have he1 : ‖e‖ = 1 := by rw [he, PiLp.norm_single, norm_one]
-      rw [← h1, norm_zero] at he1
-      exact zero_ne_one he1
-    set cc := ((‖c₀‖⁻¹ : ℝ) : ℂ) • c₀ with hcc
-    have hcc1 : ‖cc‖ = 1 := by
-      rw [hcc, norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.2 (norm_nonneg _)),
-        inv_mul_cancel₀ (norm_ne_zero_iff.2 hc₀ne)]
-    have hBc : B₀ cc = cycEig m j • cc := by rw [hcc, map_smul, hc₀B, smul_comm]
-    refine ⟨cc, hcc1, ?_⟩
-    have h1 : (1 + U) cc - ν' • cc = (1 + U - B₀) cc + (cycEig m j - ν') • cc := by
-      rw [sub_apply, hBc, sub_smul]
-      abel
-    rw [h1]
-    calc _ ≤ ‖(1 + U - B₀) cc‖ + ‖(cycEig m j - ν') • cc‖ := norm_add_le _ _
-      _ ≤ η * 1 + ‖cycEig m j - ν'‖ * 1 := by
-          gcongr
-          · exact ((1 + U - B₀).le_opNorm cc).trans (by rw [hcc1, mul_one, mul_one]; exact hBη)
-          · rw [norm_smul, hcc1]
-      _ ≤ κ := by linarith
+    obtain ⟨c₀, hc₀ne, hc₀B⟩ := heig j
+    obtain ⟨c, hc1, hc⟩ := exists_approx_eigvec_of_norm_sub_le hBη hc₀ne hc₀B ν'
+    exact ⟨c, hc1, hc.trans (by linarith)⟩
   · /- the moments -/
-    have hmodel := sum_moment_model_le hNm hr hr1 hs0.le hs a ha hg n
-    have hterm : ∀ k, s ^ (k + 1) * ‖a k + g ((Ring.inverse (1 + U) ^ (k + 1)) e₀)‖ ≤
-        s ^ (k + 1) * ‖a k + g (cycVec p m r N (Fin N') (k + 1))‖ +
-          G * (s ^ (k + 1) * ‖Ring.inverse (1 + U) ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)‖) := by
-      intro k
-      have hv : (Ring.inverse B₀ ^ (k + 1)) e₀ = cycVec p m r N (Fin N') (k + 1) := by
-        have hB₀' : B₀ = lpOp p (fromBlocks (cycWShift m r N) 0 0 Y) := by rw [hB₀, hX₀]
+    have hmodel : ∀ n : ℕ, ∑ k ∈ Finset.range n,
+        s ^ (k + 1) * ‖a k + g ((Ring.inverse B₀ ^ (k + 1)) e₀)‖ ≤ ε / 3 + ε / 3 := by
+      intro n
+      have h := sum_moment_model_le hNm hr hr1 hs0.le hs a ha hg n
+      have h2 : ∀ k : ℕ, (Ring.inverse B₀ ^ (k + 1)) e₀ = cycVec p m r N (Fin N') (k + 1) := by
+        intro k
         rw [he₀, hB₀']
-        exact ringInverse_pow_cycVec hr Y (hB₀' ▸ hB₀unit) (k + 1)
-      have h1 : a k + g ((Ring.inverse (1 + U) ^ (k + 1)) e₀) =
-          (a k + g (cycVec p m r N (Fin N') (k + 1))) +
-            g ((Ring.inverse (1 + U) ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)) e₀) := by
-        rw [sub_apply, map_sub, hv]
-        ring
-      have h2 : ‖g ((Ring.inverse (1 + U) ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)) e₀)‖ ≤
-          G * ‖Ring.inverse (1 + U) ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)‖ := by
-        refine (g.le_opNorm _).trans ?_
-        refine (mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _)
-          (norm_nonneg _)).trans ?_
-        rw [he₀1, mul_one]
-        exact mul_le_mul_of_nonneg_right hg (norm_nonneg _)
-      rw [h1]
-      calc _ ≤ s ^ (k + 1) * (‖a k + g (cycVec p m r N (Fin N') (k + 1))‖ +
-            G * ‖Ring.inverse (1 + U) ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)‖) := by
-            gcongr
-            exact (norm_add_le _ _).trans (by gcongr)
-        _ = _ := by ring
-    have hpertG : G * (K ^ 2 * ‖E‖ * s * Sg) ≤ Dm * η := by
-      calc G * (K ^ 2 * ‖E‖ * s * Sg) = (G * K ^ 2 * s * Sg) * ‖E‖ := by ring
+        exact ringInverse_pow_cycVec hr (1 + D) (hB₀' ▸ hB₀unit) (k + 1)
+      simp_rw [h2]
+      linarith
+    have hpertG : G * (K ^ 2 * ‖Ring.inverse (1 + U) - Ring.inverse B₀‖ * s * Sg) ≤ ε / 3 := by
+      calc G * (K ^ 2 * ‖Ring.inverse (1 + U) - Ring.inverse B₀‖ * s * Sg)
+          = (G * K ^ 2 * s * Sg) * ‖Ring.inverse (1 + U) - Ring.inverse B₀‖ := by ring
         _ ≤ (G * K ^ 2 * s * Sg) * (Z * η) :=
             mul_le_mul_of_nonneg_left hEnorm
               (mul_nonneg (mul_nonneg (mul_nonneg hG0 (sq_nonneg K)) hs0.le) hSg0)
         _ = Dm * η := by rw [hDm]; ring
-    calc _ ≤ ∑ k ∈ Finset.range n,
-          (s ^ (k + 1) * ‖a k + g (cycVec p m r N (Fin N') (k + 1))‖ +
-            G * (s ^ (k + 1) * ‖Ring.inverse (1 + U) ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)‖)) :=
-          Finset.sum_le_sum fun k _ => hterm k
-      _ = ∑ k ∈ Finset.range n, s ^ (k + 1) * ‖a k + g (cycVec p m r N (Fin N') (k + 1))‖ +
-            G * ∑ k ∈ Finset.range n,
-              s ^ (k + 1) * ‖Ring.inverse (1 + U) ^ (k + 1) - Ring.inverse B₀ ^ (k + 1)‖ := by
-          rw [Finset.sum_add_distrib, Finset.mul_sum]
-      _ ≤ (ε / 3 + ε / 3) + G * (K ^ 2 * ‖E‖ * s * Sg) := by
-          gcongr
-          · exact hmodel.trans (by linarith)
-          · exact hpert n
-      _ ≤ ε := by linarith
+        _ ≤ ε / 3 := hηε
+    have := sum_moment_le_of_model he₀1 hg hK0 hρ0 hs0.le hsρ' hB₀pow hEρ hmodel hpertG n
+    linarith
+
 
 /-- **Finite correction of inverse moments.** -/
 theorem exists_correction (p : ℝ≥0∞) [Fact (1 ≤ p)] {r s : ℝ} (hr : 0 < r) (hrs : r < s)
