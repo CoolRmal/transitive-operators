@@ -8,9 +8,10 @@ public import TransitiveOperators.Spectrum.Lemma7A
 /-!
 # Lemmas for one step of the construction of §7
 
-* `OrdStep.exists_intro_bound`: when a new target family is introduced (§3, "Introducing a
-  target"), pointwise reachability of the last slot (Lemma 2A) and compactness of the unit
-  spheres give polynomials approximating the targets `target b`, `‖b‖ = 1`, with one norm bound.
+* `OrdStep.exists_intro_family`, `OrdStep.exists_intro_bound`: when a new target family is
+  introduced (§3, "Introducing a target"), pointwise reachability of the last slot (Lemma 2A) and
+  compactness of the unit spheres give finitely many polynomials approximating the targets
+  `target b`, `‖b‖ = 1`, hence one norm bound.
 * `exists_modFamily`: Lemma 7A applied to the monomials, together with the linear independence
   of the powers of a cyclic nilpotent, replaces any polynomial in a cyclic nilpotent `T` by a
   combination of finitely many fixed polynomials that are small near `K`, with coefficients
@@ -52,16 +53,18 @@ theorem OrdStep.norm_target {b : E} (hb : ‖b‖ = 1) (z : E') :
   rw [OrdStep.target, S.norm_tri_zero_zero, norm_smul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (by positivity), hb, mul_one]
 
-/-- **New target families are reached with one bound.** If, from every vector with nonzero first
-slot, every vector of the last slot is reached by a polynomial in `t` without constant term, then
-the targets `target b` with `‖b‖ = 1` are approximated with relative error `ε` by polynomials in
-`t` of norm at most one bound `Mbd`. -/
-theorem OrdStep.exists_intro_bound (t : E' →L[ℂ] E')
+/-- **New target families with finitely many witnesses.** If, from every vector with nonzero
+first slot, every vector of the last slot is reached by a polynomial in `t` without constant
+term, then finitely many polynomials without constant term approximate the targets `target b`
+with `‖b‖ = 1` with relative error `ε` (compactness of the unit spheres). Unlike a bound on
+`‖f(t)‖`, a finite family survives small perturbations of `t`. -/
+theorem OrdStep.exists_intro_family (t : E' →L[ℂ] E')
     (hreach : ∀ z : E', S.fst z ≠ 0 → ∀ w : E, ∃ f : ℂ[X], f.coeff 0 = 0 ∧
       aeval t f z = S.tri 0 0 w)
     {ε : ℝ} (hε : 0 < ε) :
-    ∃ Mbd : ℝ, 0 ≤ Mbd ∧ ∀ b : E, ‖b‖ = 1 → ∀ z : E', ∃ f : ℂ[X], f.coeff 0 = 0 ∧
-      ‖aeval t f‖ ≤ Mbd ∧ ‖aeval t f z - S.target b z‖ ≤ ε * ‖z‖ := by
+    ∃ F : Finset ℂ[X], (∀ f ∈ F, f.coeff 0 = 0) ∧
+      ∀ b : E, ‖b‖ = 1 → ∀ z : E', ∃ f ∈ F, ‖aeval t f z - S.target b z‖ ≤ ε * ‖z‖ := by
+  classical
   -- the compact set of unit pairs `(b, z)` with a first slot of size at least `ε / 2`
   let Kset : Set (E × E') := (Metric.sphere 0 1 ×ˢ Metric.sphere 0 1) ∩
     {q | ε / 2 ≤ ‖S.fst q.2‖}
@@ -83,14 +86,16 @@ theorem OrdStep.exists_intro_bound (t : E' →L[ℂ] E')
     rw [hf, OrdStep.target, sub_self, norm_zero]
     exact hε
   obtain ⟨T, hT⟩ := hKc.elim_finite_subcover U hU hcover
-  refine ⟨∑ f ∈ T, ‖aeval t f.1‖, Finset.sum_nonneg fun _ _ => norm_nonneg _, fun b hb z => ?_⟩
+  refine ⟨insert 0 (T.image Subtype.val), fun f hf => ?_, fun b hb z => ?_⟩
+  · rcases Finset.mem_insert.1 hf with rfl | hf
+    · exact coeff_zero 0
+    · obtain ⟨g, -, rfl⟩ := Finset.mem_image.1 hf
+      exact g.2
   by_cases hz : ‖S.fst z‖ ≤ ε / 2 * ‖z‖
   · -- a small first slot: the target itself is small
-    refine ⟨0, coeff_zero 0, ?_, ?_⟩
-    · rw [map_zero, norm_zero]
-      exact Finset.sum_nonneg fun _ _ => norm_nonneg _
-    · rw [map_zero, zero_apply, zero_sub, norm_neg, S.norm_target hb]
-      linarith
+    refine ⟨0, Finset.mem_insert_self _ _, ?_⟩
+    rw [map_zero, zero_apply, zero_sub, norm_neg, S.norm_target hb]
+    linarith
   -- otherwise normalize `z` and use positive homogeneity
   push Not at hz
   have hzpos : 0 < ‖z‖ := by
@@ -108,10 +113,7 @@ theorem OrdStep.exists_intro_bound (t : E' →L[ℂ] E')
         abs_of_pos (inv_pos.mpr hzpos), inv_mul_eq_div, le_div_iff₀ hzpos]
       exact hz.le
   obtain ⟨f, hfT, hf⟩ := Set.mem_iUnion₂.mp (hT hz₀K)
-  have hMf : ‖aeval t f.1‖ ≤ ∑ f ∈ T, ‖aeval t f.1‖ :=
-    Finset.single_le_sum (f := fun f : {f : ℂ[X] // f.coeff 0 = 0} => ‖aeval t f.1‖)
-      (fun _ _ => norm_nonneg _) hfT
-  refine ⟨f.1, f.2, hMf, ?_⟩
+  refine ⟨f.1, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hfT), ?_⟩
   have hzz : z = ((‖z‖ : ℝ) : ℂ) • z₀ := by
     rw [hz₀, smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ hzpos.ne', Complex.ofReal_one,
       one_smul]
@@ -121,6 +123,22 @@ theorem OrdStep.exists_intro_bound (t : E' →L[ℂ] E')
     rw [map_smul, S.posHom_target b _ (norm_nonneg z), smul_sub]
   rw [hdiff, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hzpos, mul_comm ε]
   exact mul_le_mul_of_nonneg_left (le_of_lt hf) hzpos.le
+
+/-- **New target families are reached with one bound.** If, from every vector with nonzero first
+slot, every vector of the last slot is reached by a polynomial in `t` without constant term, then
+the targets `target b` with `‖b‖ = 1` are approximated with relative error `ε` by polynomials in
+`t` of norm at most one bound `Mbd`. -/
+theorem OrdStep.exists_intro_bound (t : E' →L[ℂ] E')
+    (hreach : ∀ z : E', S.fst z ≠ 0 → ∀ w : E, ∃ f : ℂ[X], f.coeff 0 = 0 ∧
+      aeval t f z = S.tri 0 0 w)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ Mbd : ℝ, 0 ≤ Mbd ∧ ∀ b : E, ‖b‖ = 1 → ∀ z : E', ∃ f : ℂ[X], f.coeff 0 = 0 ∧
+      ‖aeval t f‖ ≤ Mbd ∧ ‖aeval t f z - S.target b z‖ ≤ ε * ‖z‖ := by
+  obtain ⟨F, hF0, hF⟩ := S.exists_intro_family t hreach hε
+  refine ⟨∑ f ∈ F, ‖aeval t f‖, Finset.sum_nonneg fun _ _ => norm_nonneg _, fun b hb z => ?_⟩
+  obtain ⟨f, hfF, hf⟩ := hF b hb z
+  exact ⟨f, hF0 f hfF, Finset.single_le_sum (f := fun f => ‖aeval t f‖)
+    (fun _ _ => norm_nonneg _) hfF, hf⟩
 
 end intro
 
