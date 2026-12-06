@@ -126,93 +126,100 @@ theorem slotTarget_eq {d L : ℕ} (h : 2 * d ≤ L) (P Q : Matrix (Fin d) (Fin d
 
 end slotTarget
 
-/-- **Lemma 2A**, operator-norm form with linear lifts. -/
-theorem lemma2A_op (p : ℝ≥0∞) [Fact (1 ≤ p)] {d L : ℕ} (h : 2 * d ≤ L)
-    (t : Matrix (Fin d) (Fin d) ℂ) (ht : IsNilpotent t) (V₁ V₂ : Matrix (Fin L) (Fin L) ℂ)
-    (hV₁ : IsNilpotent V₁) (hV₂ : IsNilpotent V₂) {θ η : ℝ} (hθ : 0 < θ) (hη : 0 < η) :
-    ∃ S : Matrix (Fin 4 × Fin L) (Fin 4 × Fin L) ℂ, IsCyclicNilpotent S ∧
-      ‖matOp p S - matOp p (slotBlocks h t V₁ V₂)‖ ≤ θ ∧
-      (∀ f g : ℂ[X], f.coeff 0 = 0 → g.coeff 0 = 0 → ∃ k : ℂ[X], k.coeff 0 = 0 ∧
-        ‖matOp p (aeval S k) - matOp p (slotTarget h (aeval t f) (aeval t g))‖ ≤
-          η * (‖matOp p (aeval t f)‖ + ‖matOp p (aeval t g)‖)) ∧
-      ∀ z : Fin 4 × Fin L → ℂ, (∃ j, z (slotFirst h j) ≠ 0) →
-        ∀ w : Fin d → ℂ, ∃ f : ℂ[X], f.coeff 0 = 0 ∧ aeval S f *ᵥ z = placeVec (slotLast h) w := by
+/-- **Linear lifts.** Finitely many pairs of polynomials without constant term and an accuracy
+`δ > 0` such that every `S` lifting these pairs to within `δ` (in operator norm on `ℓ^p`) lifts
+all pairs `(f(t), g(t))`, `f(0) = g(0) = 0`, through one linear map `Λ`, with error
+`η (‖f(t)‖ + ‖g(t)‖)`. The pairs are `(P_k(t), 0)` and `(0, P_k(t))` for polynomials `P_k`
+without constant term whose actions form a basis of the actions `f(t)`, `f(0) = 0`; `Λ` is the
+lift of the basis extended by the coordinate functionals, which are bounded in operator norm. -/
+theorem exists_pairs_linearLift (p : ℝ≥0∞) [Fact (1 ≤ p)] {d L : ℕ} (h : 2 * d ≤ L)
+    (t : Matrix (Fin d) (Fin d) ℂ) {η : ℝ} (hη : 0 < η) :
+    ∃ (pairs : Finset (ℂ[X] × ℂ[X])) (δ : ℝ), 0 < δ ∧
+      (∀ pq ∈ pairs, pq.1.coeff 0 = 0 ∧ pq.2.coeff 0 = 0) ∧
+      ∀ S : Matrix (Fin 4 × Fin L) (Fin 4 × Fin L) ℂ,
+        (∀ pq ∈ pairs, ∃ F : ℂ[X], F.coeff 0 = 0 ∧
+          ‖matOp p (aeval S F) - matOp p (slotTarget h (aeval t pq.1) (aeval t pq.2))‖ < δ) →
+        ∃ Λ : Matrix (Fin d) (Fin d) ℂ × Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] ℂ[X],
+          ∀ f g : ℂ[X], f.coeff 0 = 0 → g.coeff 0 = 0 →
+            (Λ (aeval t f, aeval t g)).coeff 0 = 0 ∧
+            ‖matOp p (aeval S (Λ (aeval t f, aeval t g))) -
+                matOp p (slotTarget h (aeval t f) (aeval t g))‖ ≤
+              η * (‖matOp p (aeval t f)‖ + ‖matOp p (aeval t g)‖) := by
   -- the actions `f(t)`, `f(0) = 0`, on `ℓ^p` form a finite-dimensional space `W`
-  let Λ : ℂ[X] →ₗ[ℂ] (FinLp p (Fin d) →L[ℂ] FinLp p (Fin d)) :=
+  let Λ₀ : ℂ[X] →ₗ[ℂ] (FinLp p (Fin d) →L[ℂ] FinLp p (Fin d)) :=
     (matOpAlgEquiv p).toLinearMap ∘ₗ (aeval t).toLinearMap ∘ₗ LinearMap.mulLeft ℂ X
-  have hΛ : ∀ P, Λ P = matOp p (aeval t (X * P)) := fun _ => rfl
-  let W := LinearMap.range Λ
+  let W := LinearMap.range Λ₀
   -- a basis of `W`, realized by polynomials `X * P k`
   have : Module.Free ℂ W := Module.Free.of_divisionRing ℂ W
   let b := Module.finBasis ℂ W
   choose P hP using fun k => (b k).2
-  -- the coordinates in this basis are bounded by the operator norm
-  obtain ⟨C, hC0, hC⟩ : ∃ C : ℝ, 0 ≤ C ∧ ∀ w : W, ∑ k, ‖b.equivFun w k‖ ≤ C * ‖(w : _)‖ := by
-    -- extend the coordinate functionals to the whole (finite-dimensional) operator space
-    choose φ hφ using fun k => LinearMap.exists_extend (b.coord k)
-    refine ⟨∑ k, ‖LinearMap.toContinuousLinearMap (φ k)‖, by positivity, fun w => ?_⟩
-    rw [Finset.sum_mul]
+  -- the coordinate functionals, extended to all operators, are bounded by the operator norm
+  choose φ hφ using fun k => LinearMap.exists_extend (b.coord k)
+  have hφb : ∀ (w : W) k, φ k w = b.equivFun w k := fun w k => by
+    rw [Module.Basis.equivFun_apply, ← Module.Basis.coord_apply, ← hφ k]
+    rfl
+  set C := ∑ k, ‖LinearMap.toContinuousLinearMap (φ k)‖ with hCdef
+  have hC0 : 0 ≤ C := by positivity
+  have hC : ∀ w : W, ∑ k, ‖b.equivFun w k‖ ≤ C * ‖(w : _)‖ := fun w => by
+    rw [hCdef, Finset.sum_mul]
     refine Finset.sum_le_sum fun k _ => ?_
-    have h1 : b.equivFun w k = LinearMap.toContinuousLinearMap (φ k) w := by
-      rw [LinearMap.coe_toContinuousLinearMap', Module.Basis.equivFun_apply,
-        ← Module.Basis.coord_apply, ← hφ k]
-      rfl
-    rw [h1]
+    rw [← hφb]
     exact (LinearMap.toContinuousLinearMap (φ k)).le_opNorm _
   set δ := η / (C + 1) with hδ
   have hδ0 : 0 < δ := div_pos hη (by linarith)
   have hδC : δ * C ≤ η := by
     rw [hδ, div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
     nlinarith
-  -- Lemma 2A for the pairs `(X * P k, 0)` and `(0, X * P k)`, with operator-norm neighbourhoods
+  -- the pairs `(X * P k, 0)` and `(0, X * P k)`
   let pairs : Finset (ℂ[X] × ℂ[X]) := Finset.univ.image (fun k => (X * P k, (0 : ℂ[X]))) ∪
     Finset.univ.image (fun k => ((0 : ℂ[X]), X * P k))
   have hpairs : ∀ pq ∈ pairs, pq.1.coeff 0 = 0 ∧ pq.2.coeff 0 = 0 := by
     intro pq hpq
     simp only [pairs, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at hpq
     rcases hpq with ⟨k, rfl⟩ | ⟨k, rfl⟩ <;> simp
-  let N := matOp p ⁻¹' Metric.ball (matOp p (slotBlocks h t V₁ V₂)) θ
-  have hN : N ∈ 𝓝 (slotBlocks h t V₁ V₂) :=
-    (continuous_matOp p).continuousAt.preimage_mem_nhds (Metric.ball_mem_nhds _ hθ)
-  let G : ℂ[X] × ℂ[X] → Set (Matrix (Fin 4 × Fin L) (Fin 4 × Fin L) ℂ) := fun pq =>
-    matOp p ⁻¹' Metric.ball (matOp p (slotTarget h (aeval t pq.1) (aeval t pq.2))) δ
-  have hG : ∀ pq ∈ pairs, G pq ∈ 𝓝 (slotTarget h (aeval t pq.1) (aeval t pq.2)) := fun _ _ =>
-    (continuous_matOp p).continuousAt.preimage_mem_nhds (Metric.ball_mem_nhds _ hδ0)
-  obtain ⟨S, hSN, hScyc, hSlift, hSreach⟩ :=
-    lemma2A h t ht V₁ V₂ hV₁ hV₂ pairs hpairs N hN G hG
-  refine ⟨S, hScyc, ?_, ?_, hSreach⟩
-  · have hS := Metric.mem_ball.mp hSN
-    rw [dist_eq_norm] at hS
-    exact hS.le
-  -- (b) the lifts of the basis pairs, combined linearly
-  have hF : ∀ k, ∃ F : ℂ[X], F.coeff 0 = 0 ∧ aeval S F ∈ G (X * P k, 0) := fun k =>
-    hSlift _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ k)))
-  have hF' : ∀ k, ∃ F : ℂ[X], F.coeff 0 = 0 ∧ aeval S F ∈ G (0, X * P k) := fun k =>
-    hSlift _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ k)))
-  choose F hF0 hFG using hF
-  choose F' hF'0 hF'G using hF'
-  have hFδ : ∀ k, ‖matOp p (aeval S (F k)) - matOp p (slotTarget h (aeval t (X * P k)) 0)‖ < δ :=
-    fun k => by simpa [G, dist_eq_norm] using hFG k
-  have hF'δ : ∀ k,
+  refine ⟨pairs, δ, hδ0, hpairs, fun S hS => ?_⟩
+  -- the lifts of the basis pairs
+  choose F hF0 hFδ using fun k =>
+    hS _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ k)))
+  choose F' hF'0 hF'δ using fun k =>
+    hS _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ k)))
+  have hFδ' : ∀ k,
+      ‖matOp p (aeval S (F k)) - matOp p (slotTarget h (aeval t (X * P k)) 0)‖ < δ :=
+    fun k => by simpa using hFδ k
+  have hF'δ' : ∀ k,
       ‖matOp p (aeval S (F' k)) - matOp p (slotTarget h 0 (aeval t (X * P k)))‖ < δ :=
-    fun k => by simpa [G, dist_eq_norm] using hF'G k
+    fun k => by simpa using hF'δ k
+  -- the linear lift: the coordinates of both actions, applied to the lifts of the basis pairs
+  let Λ : Matrix (Fin d) (Fin d) ℂ × Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] ℂ[X] :=
+    ∑ k, ((φ k).comp ((matOpAlgEquiv p).toLinearMap.comp (LinearMap.fst ℂ _ _))).smulRight
+        (F k) +
+      ∑ k, ((φ k).comp ((matOpAlgEquiv p).toLinearMap.comp (LinearMap.snd ℂ _ _))).smulRight
+        (F' k)
+  have hΛ : ∀ A B, Λ (A, B) = ∑ k, φ k (matOp p A) • F k + ∑ k, φ k (matOp p B) • F' k := by
+    intro A B
+    simp [Λ, LinearMap.sum_apply, LinearMap.smulRight_apply, matOpAlgEquiv_apply]
   -- the coordinates of `f(t)` in the basis
   have hcoord : ∀ f₁ : ℂ[X], aeval t (X * f₁) =
-      ∑ k, b.equivFun ⟨Λ f₁, f₁, rfl⟩ k • aeval t (X * P k) := by
+      ∑ k, b.equivFun ⟨Λ₀ f₁, f₁, rfl⟩ k • aeval t (X * P k) := by
     intro f₁
     apply (matOp_bijective p).injective
-    have h1 := congrArg Subtype.val (b.sum_equivFun ⟨Λ f₁, f₁, rfl⟩)
+    have h1 := congrArg Subtype.val (b.sum_equivFun ⟨Λ₀ f₁, f₁, rfl⟩)
     simp only [Submodule.coe_sum, Submodule.coe_smul, ← hP] at h1
     rw [matOp_sum]
     simp only [matOp_smul]
     exact h1.symm
-  intro f g hf hg
+  refine ⟨Λ, fun f g hf hg => ?_⟩
   obtain ⟨f₁, rfl⟩ := X_dvd_iff.mpr hf
   obtain ⟨g₁, rfl⟩ := X_dvd_iff.mpr hg
-  set a := b.equivFun ⟨Λ f₁, f₁, rfl⟩ with ha
-  set c := b.equivFun ⟨Λ g₁, g₁, rfl⟩ with hc
-  refine ⟨∑ k, a k • F k + ∑ k, c k • F' k, ?_, ?_⟩
-  · simp [hF0, hF'0]
+  set a := b.equivFun ⟨Λ₀ f₁, f₁, rfl⟩ with ha
+  set c := b.equivFun ⟨Λ₀ g₁, g₁, rfl⟩ with hc
+  have hΛfg : Λ (aeval t (X * f₁), aeval t (X * g₁)) = ∑ k, a k • F k + ∑ k, c k • F' k := by
+    rw [hΛ]
+    congr 1
+    · exact Finset.sum_congr rfl fun k _ => congrArg (· • F k) (hφb ⟨Λ₀ f₁, f₁, rfl⟩ k)
+    · exact Finset.sum_congr rfl fun k _ => congrArg (· • F' k) (hφb ⟨Λ₀ g₁, g₁, rfl⟩ k)
+  rw [hΛfg]
+  refine ⟨by simp [hF0, hF'0], ?_⟩
   have hS' : matOp p (aeval S (∑ k, a k • F k + ∑ k, c k • F' k)) =
       ∑ k, a k • matOp p (aeval S (F k)) + ∑ k, c k • matOp p (aeval S (F' k)) := by
     simp only [map_add, map_sum, map_smul, matOp_add, matOp_sum, matOp_smul]
@@ -236,10 +243,10 @@ theorem lemma2A_op (p : ℝ≥0∞) [Fact (1 ≤ p)] {d L : ℕ} (h : 2 * d ≤ 
         refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
         · refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
           rw [norm_smul]
-          exact mul_le_mul_of_nonneg_left (hFδ k).le (norm_nonneg _)
+          exact mul_le_mul_of_nonneg_left (hFδ' k).le (norm_nonneg _)
         · refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
           rw [norm_smul]
-          exact mul_le_mul_of_nonneg_left (hF'δ k).le (norm_nonneg _)
+          exact mul_le_mul_of_nonneg_left (hF'δ' k).le (norm_nonneg _)
     _ = δ * (∑ k, ‖a k‖ + ∑ k, ‖c k‖) := by
         rw [← Finset.sum_mul, ← Finset.sum_mul]
         ring
@@ -248,5 +255,35 @@ theorem lemma2A_op (p : ℝ≥0∞) [Fact (1 ≤ p)] {d L : ℕ} (h : 2 * d ≤ 
     _ = δ * C * (‖matOp p (aeval t (X * f₁))‖ + ‖matOp p (aeval t (X * g₁))‖) := by ring
     _ ≤ η * (‖matOp p (aeval t (X * f₁))‖ + ‖matOp p (aeval t (X * g₁))‖) := by
         gcongr
+
+/-- **Lemma 2A**, operator-norm form with linear lifts. -/
+theorem lemma2A_op (p : ℝ≥0∞) [Fact (1 ≤ p)] {d L : ℕ} (h : 2 * d ≤ L)
+    (t : Matrix (Fin d) (Fin d) ℂ) (ht : IsNilpotent t) (V₁ V₂ : Matrix (Fin L) (Fin L) ℂ)
+    (hV₁ : IsNilpotent V₁) (hV₂ : IsNilpotent V₂) {θ η : ℝ} (hθ : 0 < θ) (hη : 0 < η) :
+    ∃ S : Matrix (Fin 4 × Fin L) (Fin 4 × Fin L) ℂ, IsCyclicNilpotent S ∧
+      ‖matOp p S - matOp p (slotBlocks h t V₁ V₂)‖ ≤ θ ∧
+      (∀ f g : ℂ[X], f.coeff 0 = 0 → g.coeff 0 = 0 → ∃ k : ℂ[X], k.coeff 0 = 0 ∧
+        ‖matOp p (aeval S k) - matOp p (slotTarget h (aeval t f) (aeval t g))‖ ≤
+          η * (‖matOp p (aeval t f)‖ + ‖matOp p (aeval t g)‖)) ∧
+      ∀ z : Fin 4 × Fin L → ℂ, (∃ j, z (slotFirst h j) ≠ 0) →
+        ∀ w : Fin d → ℂ, ∃ f : ℂ[X], f.coeff 0 = 0 ∧ aeval S f *ᵥ z = placeVec (slotLast h) w := by
+  -- Lemma 2A for the pairs of `exists_pairs_linearLift`, with operator-norm neighbourhoods
+  obtain ⟨pairs, δ, hδ0, hpairs, hlin⟩ := exists_pairs_linearLift p h t hη
+  let N := matOp p ⁻¹' Metric.ball (matOp p (slotBlocks h t V₁ V₂)) θ
+  have hN : N ∈ 𝓝 (slotBlocks h t V₁ V₂) :=
+    (continuous_matOp p).continuousAt.preimage_mem_nhds (Metric.ball_mem_nhds _ hθ)
+  let G : ℂ[X] × ℂ[X] → Set (Matrix (Fin 4 × Fin L) (Fin 4 × Fin L) ℂ) := fun pq =>
+    matOp p ⁻¹' Metric.ball (matOp p (slotTarget h (aeval t pq.1) (aeval t pq.2))) δ
+  have hG : ∀ pq ∈ pairs, G pq ∈ 𝓝 (slotTarget h (aeval t pq.1) (aeval t pq.2)) := fun _ _ =>
+    (continuous_matOp p).continuousAt.preimage_mem_nhds (Metric.ball_mem_nhds _ hδ0)
+  obtain ⟨S, hSN, hScyc, hSlift, hSreach⟩ :=
+    lemma2A h t ht V₁ V₂ hV₁ hV₂ pairs hpairs N hN G hG
+  obtain ⟨Λ, hΛ⟩ := hlin S fun pq hpq => by
+    obtain ⟨F, hF0, hF⟩ := hSlift pq hpq
+    exact ⟨F, hF0, by simpa [G, dist_eq_norm] using hF⟩
+  refine ⟨S, hScyc, ?_, fun f g hf hg => ⟨Λ (aeval t f, aeval t g), hΛ f g hf hg⟩, hSreach⟩
+  have hS := Metric.mem_ball.mp hSN
+  rw [dist_eq_norm] at hS
+  exact hS.le
 
 end TransitiveOperators

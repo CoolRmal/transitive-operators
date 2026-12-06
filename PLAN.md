@@ -87,13 +87,17 @@ standard axioms.
   docstring.
 * [x] `Spectrum/FunLp.lean`: `spectra_funLp` (affine normalization of $K$, necessity from
   `Basic/Spectrum.lean`).
-* [ ] `SeqLp/`: six copies on $\ell^p$, $1<p<\infty$ (atomic completion, difference coordinates,
-  interpolation lemma, uniform Lipschitz recursion).
-* [ ] `Endpoints/`: $c_0$ and $\ell^1$.
+* [~] `SeqSpace/` (with `Matrix/Lemma2ARange.lean`): one machine with parameters
+  $(p,\alpha,\omega)$, $p\in[1,\infty]$, for §4, §5 and §7 on $\ell^p$ and $c_0$; only the
+  certificate `SeqWeights` differs between $\ell^p$ ($1\lt p\lt\infty$), $c_0$ and $\ell^1$.
+  Levels are $\ell^p(\mathrm{Fin}\,d)$ in difference coordinates with a second norm; the record
+  `SeqRecord`, its limit argument, the recursion and the assembly of `spectra_seqLp`,
+  `spectra_c0` are written; the `sorry`s are leaves (tower estimates, truncation and detection,
+  the interpolation lemma, Lemma 2A with linear lifts and range information, the step
+  `exists_seqStepOut`). Gaps of the draft and their treatment are in the module docstrings.
 
 ### Later sections
 
-* [ ] `Spectrum/` (§7) on the sequence spaces.
 * [ ] `Inversion/` (§8): finite cyclic correction of inverse moments, the jet lemma, the two
   witnesses, the behaviour of $(T-z)^{-1}$ on both components of the resolvent set.
 * [ ] `Adjoint/` (§9): weighted difference coordinates and weak-star cyclicity.
@@ -106,16 +110,26 @@ standard axioms.
   `hasHypercyclicExponential_of_returns`), the recursion (`Hypercyclic/Construction.lean`) and
   the wiring of `hypercyclicExponential_funLp` are sorry-free. The `sorry`s in the closure of
   that target: one step `exists_powStepOut` (it uses the finite power lemma `exists_powerBlock`
-  and its leaves, `exists_intro_family`, `exists_lift_basis`), and `exists_gaussPoly_near`,
-  `expTail_mono`, `norm_exp_smul_sub_aeval_expPoly_le`, `spectrum_exp_smul_eq_one`. The step
-  needs no path lemma, but the power lemma needs its block model (`exists_segmentNilpotent`),
-  which the net form `exists_pathNilpotent` does not expose.
+  and its leaves, `exists_intro_family`, `exists_lift_basis`). The step needs no path lemma, but
+  the power lemma needs its block model (`exists_segmentNilpotent`), which the net form
+  `exists_pathNilpotent` does not expose. `Hypercyclic/Exp.lean` (Taylor tails,
+  $\sigma(e^{cq})=\lbrace 1\rbrace$ for quasinilpotent $q$) and `Hypercyclic/Orbit.lean` are
+  proved.
 * [x] `Closure/` (§11): the Calkin algebra (`CalkinAlgebra.lean`, `Calkin.lean`), semi-Fredholm
   perturbation (`SemiFredholm.lean`), Hilden's theorem (`Hilden.lean`, replacing Schauder's fixed
   point theorem), and Propositions C1, C4 and Theorem C2 (`Main.lean`). Complete except for the
   Riesz black box.
-* [ ] `Polynomial/` (§12): graded enlargements, the square problem, short stars, the graded
-  intermediate step, prescribed prime divisors.
+* [~] `Polynomial/` (§12): skeleton on branch `wt/poly`, both targets wired in `Main.lean`.
+  `DecRecursion.lean` (the §7 recursion with decorated stages, proved), `Twist.lean` (twisting
+  symmetries and their limits; leaf: the exclusion via `ker (Û - 1)`), `SquareRecord.lean` and
+  `PolyRecord.lean` (the limit arguments of Theorems `square` and `prime`, proved),
+  `Grading.lean` (gradings; leaves: Lemma `graded` as `exists_gradedCopy`, the graded step
+  `exists_gradedStep` for `K = {0}` with middle `0`, which needs no path lemma),
+  `SquareConstruction.lean` (proved from the leaves), `Star.lean` (leaves: Lemma `star`, the
+  polynomial approximation `exists_comp_near_id` = Lavrentiev/Mergelyan input, the recovery
+  list), `PrimeStep.lean` (leaves: model-form segment path lemma, Lemma `idle`, change of order,
+  the composite round `exists_prStep`), `PrimeConstruction.lean` (schedule and records, proved
+  except the normalization leaf), `Hilbert.lean` (transfer to `H`, proved).
 
 ## Inputs not in Mathlib
 
@@ -172,3 +186,17 @@ hypotheses in `Challenge.lean`.
 * 2026-12-05: skeleton of §10 on $L^p[0,1]$ (`Hypercyclic/`): `hypercyclicExponential_funLp`
   is proved from the power recursion modulo one step `exists_powStepOut` and four analytic
   leaves; the power record, its limit argument and the recursion are sorry-free.
+* 2026-12-05: §12 skeleton (`Polynomial/`, branch `wt/poly`): `square_not_transitive` and
+  `prescribed_prime_divisors` are proved from 14 leaf lemmas (see the module docstrings). One
+  round of the prime construction is one ordinary step (intermediate steps of Lemma `idle` and
+  the change of order folded into the copying step). Open inputs: the model form of the path
+  lemma along a segment (`exists_nilpotent_near_segment`) and the polynomial approximation of
+  inverse branches on stars (`exists_comp_near_id`, Lavrentiev's theorem, not in Mathlib).
+* 2026-12-05: skeletons of §12 (`Polynomial/`: `square_not_transitive` and
+  `prescribed_prime_divisors` from 14 leaves) and of the sequence-space machine (`SeqSpace/`:
+  `spectra_seqLp` and `spectra_c0` from leaf lemmas) merged; `Main.lean` wires all four
+  targets through them.
+* 2026-12-05: `lemma2A_range` (`Matrix/Lemma2ARange.lean`: Lemma 2A with a linear lift map and
+  the range conditions used by the sequence-space step) is proved with the standard axioms only;
+  `lemma2A` and `lemma2A_op` are now derived from the more informative `lemma2A_ranges` and
+  `exists_pairs_linearLift`.
