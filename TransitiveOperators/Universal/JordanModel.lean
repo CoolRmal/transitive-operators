@@ -308,8 +308,8 @@ theorem conjStarAlgEquiv_mem_similarityOrbit [CompleteSpace H] (U : H ≃ₗᵢ[
     rfl⟩
 
 /-- Two Jordan models with equinumerous block index types have the same similarity orbit. -/
-theorem JordanBasis.similarityOrbit_eq [CompleteSpace H] {m : ℕ} {J J' : H →L[ℂ] H} (c : JordanBasis m J)
-    (c' : JordanBasis m J') (e : ∀ k, c.ι k ≃ c'.ι k) :
+theorem JordanBasis.similarityOrbit_eq [CompleteSpace H] {m : ℕ} {J J' : H →L[ℂ] H}
+    (c : JordanBasis m J) (c' : JordanBasis m J') (e : ∀ k, c.ι k ≃ c'.ι k) :
     similarityOrbit J' = similarityOrbit J := by
   obtain ⟨U, hU⟩ := c.exists_linearIsometryEquiv c' e
   rw [hU]
