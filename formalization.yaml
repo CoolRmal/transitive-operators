@@ -24,8 +24,8 @@ project:
     polynomial in z^l for any l in P. The Hilbert-space results build on the counterexample to the
     invariant subspace problem on l^2 announced by Anthropic on 2 December 2026, which is not yet
     refereed.
-  authors: ["CoolRmal"]
-  responsible_maintainers: ["CoolRmal"]
+  authors: ["Yongxi Lin"]
+  responsible_maintainers: ["Yongxi Lin"]
   license: "Apache-2.0"
 
 sources:

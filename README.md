@@ -85,8 +85,9 @@ sources and their relationships.
 
 ## Production
 
-The maintainer (CoolRmal) produced the draft with ChatGPT; no human expert has checked it. The
-initial Lean development, including `Challenge.lean`, was written by Claude Opus 5.5 in Claude Code,
+Yongxi Lin ([@CoolRmal](https://github.com/CoolRmal)) produced the draft with ChatGPT.
+No human expert has checked it. The initial Lean development, including `Challenge.lean`,
+was written by Claude Opus 5.5 in Claude Code,
 acting as an agent at the maintainer's direction: one orchestrating session designed the modules
 and delegated proofs to parallel sub-agents and sessions, then merged and checked their work. A
 separate agent audited the statements against the draft and found no wrong or vacuous statement.
