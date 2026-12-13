@@ -55,15 +55,31 @@ axioms `propext`, `Quot.sound` and `Classical.choice` are permitted.
 * The statements formalize the headline claims of the draft. The hypercyclic targets state only
   that every nonzero orbit of $e^{iQ}$ is dense for some transitive quasinilpotent $Q$; the
   inversion targets omit the remarks that follow Proposition 8.4 in the draft.
-* The Hilbert closure argument uses Apostol–Herrero universality, proved in
-  [`Universal/Approximation.lean`](TransitiveOperators/Universal/Approximation.lean), and the
-  Apostol–Foiaş–Voiculescu theorem on norm limits of nilpotents, proved in
-  [`Closure/Classical.lean`](TransitiveOperators/Closure/Classical.lean).
+* The Hilbert closure argument uses two classical theorems, both proved here in Lean and not
+  assumed by any target:
+  * the theorem of Apostol, Foiaş and Voiculescu (*On the norm-closure of nilpotents. II*, Rev.
+    Roumaine Math. Pures Appl. 19 (1974)): on a separable infinite-dimensional Hilbert space an
+    operator is a norm limit of nilpotents exactly when its spectrum and essential spectrum are
+    connected, $0$ lies in its essential spectrum, and its index vanishes at every semi-Fredholm
+    point (the index form of biquasitriangularity, from their *Some results on
+    non-quasitriangular operators. IV*, Rev. Roumaine Math. Pures Appl. 18 (1973)); proved in
+    [`Closure/Classical.lean`](TransitiveOperators/Closure/Classical.lean);
+  * Herrero's theorem (*Almost every quasinilpotent Hilbert space operator is a universal
+    quasinilpotent*, Proc. Amer. Math. Soc. 71 (1978)): if no positive power of a quasinilpotent
+    $Q$ is compact, every quasinilpotent operator is a norm limit of operators similar to $Q$.
+    This is the paper's main theorem, which states that either some power of $Q$ is compact or
+    the closure of the similarity orbit of $Q$ contains every quasinilpotent operator. It is
+    proved for nilpotent targets in
+    [`Universal/Approximation.lean`](TransitiveOperators/Universal/Approximation.lean) and in
+    general in [`Closure/Classical.lean`](TransitiveOperators/Closure/Classical.lean).
 * Several proofs deviate from the draft where its arguments were incomplete; `PLAN.md` records
   each change (for example, Mergelyan's theorem is replaced by a Hartogs–Rosenthal argument in
   §12, and §8 and §9 re-choose parameters).
 * The local preliminary Comparator run accepted all 17 unconditional targets in Lean,
-  NanoDa and con-ron. This run used `--preliminary` with the sandbox disabled.
+  NanoDa and con-ron. This run used `--preliminary` with the sandbox disabled. The sandboxed
+  Comparator and Palomar's full mechanical preflight in GitHub Actions also accepted them (run
+  47717673502, commit 3706863); later commits change only documentation, comments and CI
+  configuration.
 
 ## Sources and related work
 

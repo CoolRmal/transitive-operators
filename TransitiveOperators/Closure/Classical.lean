@@ -7,7 +7,7 @@ public import TransitiveOperators.Approx.Quasinilpotent
 public import TransitiveOperators.Universal.Approximation
 
 /-!
-# The approximation theorems of Apostol–Foiaş–Voiculescu and of Apostol–Herrero
+# The approximation theorems of Apostol–Foiaş–Voiculescu and of Herrero
 
 Theorem C2 of the manuscript rests on two classical theorems about a separable
 infinite-dimensional Hilbert space `H`:
@@ -16,9 +16,12 @@ infinite-dimensional Hilbert space `H`:
   II*, Rev. Roumaine Math. Pures Appl. 19 (1974), 549–557): an operator `B` is a norm limit of
   nilpotent operators exactly when `σ(B)` and `σₑ(B)` are connected, `0 ∈ σₑ(B)`, and the index
   of `B - z` vanishes at every semi-Fredholm point;
-* `UniversalQuasinilpotentTheorem H` (Herrero, Acta Sci. Math. (Szeged) 38 (1976); Apostol, Rev.
-  Roumaine Math. Pures Appl. 25 (1980)): if `Q` is quasinilpotent and no positive power of `Q` is
-  compact, then every quasinilpotent operator is a norm limit of operators similar to `Q`.
+* `UniversalQuasinilpotentTheorem H` (Herrero, *Almost every quasinilpotent Hilbert space
+  operator is a universal quasinilpotent*, Proc. Amer. Math. Soc. 71 (1978), 212–216, whose main
+  theorem says that either some positive power of a quasinilpotent `Q` is compact or the norm
+  closure of the similarity orbit of `Q` contains every quasinilpotent operator): if `Q` is
+  quasinilpotent and no positive power of `Q` is compact, then every quasinilpotent operator is a
+  norm limit of operators similar to `Q`.
 
 The necessity half of AFV is proved in `spectralConditions_of_mem_closure_isNilpotent`.
 The sufficiency direction is proved in `mem_closure_isNilpotent_of_spectralConditions` below.
@@ -51,7 +54,7 @@ def ClosureOfNilpotentsTheorem : Prop :=
     IsConnected (spectrum ℂ B) ∧ IsConnected (essentialSpectrum B) ∧
       IndexZeroAtSemiFredholmPoints B ∧ 0 ∈ essentialSpectrum B
 
-/-- The universal quasinilpotent theorem of Apostol and Herrero on `H`: if `Q` is quasinilpotent
+/-- Herrero's universal quasinilpotent theorem on `H`: if `Q` is quasinilpotent
 and no positive power of `Q` is compact, then every quasinilpotent operator is a norm limit of
 operators `V Q V⁻¹` similar to `Q`. -/
 def UniversalQuasinilpotentTheorem : Prop :=
@@ -139,7 +142,7 @@ theorem mem_closure_isNilpotent_of_spectralConditions (_hH : ¬ FiniteDimensiona
   mem_closure_isNilpotent_of_spectralConditions_of_stabilized_finite_blocks
     stabilizedFiniteBlockNilpotentApproximation hσ hσe hind h0
 
-/-- **Universality for nilpotent targets** (Apostol–Herrero): if `Q` is quasinilpotent and no
+/-- **Universality for nilpotent targets** (Herrero): if `Q` is quasinilpotent and no
 positive power of `Q` is compact, every nilpotent operator is a norm limit of operators similar
 to `Q`. -/
 theorem isNilpotent_mem_closure_similarityOrbit (hH : ¬ FiniteDimensional ℂ H) {Q : H →L[ℂ] H}

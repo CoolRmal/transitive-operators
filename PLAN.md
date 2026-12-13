@@ -17,7 +17,7 @@ standard axioms.
 | `c0_and_adjoint_transitive` | §9 (the $c_0$ construction together with its transpose on $\ell^1$) |
 | `hypercyclicExponential_*` | §10 (power stages inserted into the constructions of §3–§5) |
 | `closure_transitive_subset` | §11.1: Riesz idempotents, Fredholm stability, nonzero Calkin algebra |
-| `closure_transitive_hilbert_*` | §11.2 and the theorems of Apostol–Foiaş–Voiculescu and Apostol–Herrero (`Closure/Classical.lean`, `Approx/`) |
+| `closure_transitive_hilbert_*` | §11.2 and the theorems of Apostol–Foiaş–Voiculescu and Herrero (`Closure/Classical.lean`, `Approx/`) |
 | `transitive_nowhereDense` | §11 |
 | `square_not_transitive`, `prescribed_prime_divisors` | §12 (graded constructions; the prime case also uses a polynomial approximation lemma) |
 
@@ -160,7 +160,7 @@ standard axioms.
   `RefineChain.lean` (the change of grading order) and `PrimeRound.lean` (one round of the prime
   construction), `PrimeConstruction.lean` (schedule, records and normalization), `Hilbert.lean`
   (transfer to `H`); all proved.
-* [x] `Universal/Approximation.lean`: Apostol–Herrero universality on separable infinite-dimensional
+* [x] `Universal/Approximation.lean`: Herrero's universality theorem on separable infinite-dimensional
   Hilbert space. A quasinilpotent with no compact positive power has sufficiently large
   orthogonal Krylov blocks. A similarity and a grading put each repeated finite Jordan block in
   the closure of its similarity orbit. Kernel flags and an orthogonal packing approximate
@@ -368,3 +368,15 @@ this repository; `Challenge.lean` assumes nothing beyond Mathlib.
   the strict axiom audit passed for all 17 unconditional targets.
 * 2026-12-06: the local preliminary Comparator run accepted all 17 unconditional targets in
   Lean, NanoDa and con-ron. The exported solution contained 85,896 declarations.
+* 2026-12-13: answered the Palomar review of submission `rjq51jis152v` (commit e1a1b24). Its first
+  two requests were already met by the metadata of 26febf4 (zero in the essential spectrum; the
+  universality theorem stated as the containment used). For the third, the universality theorem
+  is now attributed everywhere (metadata, README, `Challenge.lean`, Lean docstrings) to Herrero,
+  *Almost every quasinilpotent Hilbert space operator is a universal quasinilpotent*, Proc. AMS
+  71 (1978), whose main theorem, as stated in its abstract (checked through OpenAlex), is the
+  dichotomy that `UniversalQuasinilpotentTheorem` formalizes; the citations of Herrero (1976)
+  and Apostol (1980), whose texts were not checked, were dropped, and "Apostol–Herrero" became
+  "Herrero". Since both classical theorems are proved in Lean, `formalization.yaml` no longer
+  lists them as `literature_dependencies` (which the schema defines as results assumed, not
+  proved). The workflow's concurrency group now includes the event name, so a push no longer
+  cancels a dispatched run.

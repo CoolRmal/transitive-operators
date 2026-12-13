@@ -60,10 +60,14 @@ sources:
     relationship: "background"
     location: "Theorem 2.7"
     note: >-
-      The formalized theorem ClosureOfNilpotentsTheorem gives the norm-closure
-      characterization with connected spectrum and essential spectrum, zero in the essential
-      spectrum, and biquasitriangularity in its index formulation. The Lean proofs use the
-      implication from these conditions to nilpotent approximation.
+      Background for the Hilbert closure targets. On a separable infinite-dimensional Hilbert
+      space an operator is a norm limit of nilpotents exactly when its spectrum and essential
+      spectrum are connected, zero belongs to its essential spectrum, and it is
+      biquasitriangular, which by the companion paper below means that its index vanishes at
+      every semi-Fredholm point. ClosureOfNilpotentsTheorem states this equivalence in the index
+      formulation. The repository proves both directions in Lean (closureOfNilpotentsTheorem in
+      TransitiveOperators/Closure/Classical.lean) and does not assume the theorem; the closure
+      proofs use the direction from these conditions to nilpotent approximation.
     author_endorsement: "n/a"
   - title: "Some results on non-quasitriangular operators. IV"
     authors: ["C. Apostol", "C. Foiaş", "D. Voiculescu"]
@@ -71,8 +75,8 @@ sources:
     type: "paper"
     relationship: "background"
     note: >-
-      Provides the index formulation in ClosureOfNilpotentsTheorem: a Hilbert space
-      operator is biquasitriangular if and only if its index vanishes at every
+      Background. Provides the index formulation used in ClosureOfNilpotentsTheorem: a
+      Hilbert space operator is biquasitriangular if and only if its index vanishes at every
       semi-Fredholm point.
     author_endorsement: "n/a"
   - title: "Almost every quasinilpotent Hilbert space operator is a universal quasinilpotent"
@@ -80,14 +84,18 @@ sources:
     id: "Proc. Amer. Math. Soc. 71 (1978), 212-216; doi:10.1090/S0002-9939-1978-0500492-1"
     type: "paper"
     relationship: "background"
-    location: "Theorem 1"
+    location: "Main theorem, as stated in the abstract"
     note: >-
-      The formalized theorem UniversalQuasinilpotentTheorem is the containment
-      direction of Herrero's characterization. For quasinilpotent Q, Theorem 1
-      gives universality if Q is not a sum of a nilpotent and a compact operator.
-      Such a sum has nilpotent image in the Calkin algebra and therefore has
-      a compact positive power. Thus the hypothesis that no positive power
-      of Q is compact implies the condition used in Theorem 1.
+      Background for the Hilbert closure targets, and the only source cited for
+      UniversalQuasinilpotentTheorem in the metadata, the README, Challenge.lean and the Lean
+      documentation. The paper's main theorem: for a quasinilpotent operator Q on a complex
+      separable infinite-dimensional Hilbert space, either Q^k is compact for some positive
+      integer k, or the norm closure of the similarity orbit of Q contains every quasinilpotent
+      operator. UniversalQuasinilpotentTheorem states exactly this containment for a
+      quasinilpotent Q with no compact positive power. The repository proves it in Lean
+      (universalQuasinilpotentTheorem in TransitiveOperators/Closure/Classical.lean, first for
+      nilpotent targets in TransitiveOperators/Universal/Approximation.lean and then for all
+      quasinilpotent targets by nilpotent approximation) and does not assume it.
     author_endorsement: "n/a"
   - title: "Ten problems in Hilbert space"
     authors: ["P. R. Halmos"]
@@ -108,8 +116,11 @@ classification:
 
 status:
   scope: >-
-    All 17 unconditional Comparator targets are proved. The Hilbert closure targets use the
-    formalized theorems of Apostol-Foias-Voiculescu and Apostol-Herrero.
+    All 17 Comparator targets are proved without hypotheses. The Hilbert closure targets use
+    the theorem of Apostol-Foias-Voiculescu on norm limits of nilpotents and Herrero's theorem
+    on universal quasinilpotents; both are proved in Lean in
+    TransitiveOperators/Closure/Classical.lean and are not assumed, so the main results have no
+    literature dependencies.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -119,20 +130,6 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
-      literature_dependencies:
-        - statement: >-
-            On separable infinite-dimensional Hilbert space, an operator is a norm limit
-            of nilpotents exactly when its spectrum and essential spectrum are connected,
-            zero belongs to its essential spectrum, and its index vanishes at every
-            semi-Fredholm point. ClosureOfNilpotentsTheorem states this equivalence and
-            the proof uses its implication to nilpotent approximation.
-          source: "On the norm-closure of nilpotents. II"
-        - statement: >-
-            The norm closure of the similarity orbit of a quasinilpotent operator with
-            no compact positive power contains every quasinilpotent operator.
-            UniversalQuasinilpotentTheorem states this containment. The proof applies
-            it to nilpotent operators and then takes the norm closure.
-          source: "Almost every quasinilpotent Hilbert space operator is a universal quasinilpotent"
 
 automation:
   methods:
@@ -179,7 +176,10 @@ review:
   notes: >-
     The statements in Challenge.lean were audited against the draft by a separate agent, which
     found no wrong or vacuous statement. No human expert has reviewed the draft or the
-    formalization. Lean's strict axiom audit passes for all 17 unconditional statements.
+    formalization. Lean's strict axiom audit passes for all 17 unconditional statements. The
+    sandboxed Comparator and Palomar's full mechanical preflight in GitHub Actions (run
+    47717673502, commit 3706863) accepted them; later commits change only documentation,
+    comments and CI configuration.
     The local preliminary Comparator run accepted them in Lean, NanoDa and con-ron.
 
 alignment:

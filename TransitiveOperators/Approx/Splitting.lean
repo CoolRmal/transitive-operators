@@ -6,7 +6,7 @@ public import TransitiveOperators.Approx.LeftEssential
 # The three-block splitting
 
 This file proves leaf E8 of the plan for the theorems of Apostol–Foiaş–Voiculescu and
-Apostol–Herrero: the three-block splitting of Apostol–Foiaş–Voiculescu (*Some results on
+Herrero: the three-block splitting of Apostol–Foiaş–Voiculescu (*Some results on
 non-quasitriangular operators IV*, Theorem 2.2; used in Apostol–Salinas, Theorem 3.5).
 
 Let `T` be an operator on a complex Hilbert space `H` with nonempty left and right essential

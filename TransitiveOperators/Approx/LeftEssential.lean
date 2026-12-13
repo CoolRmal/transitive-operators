@@ -14,7 +14,7 @@ For a bounded operator `T` on a complex Hilbert space `H` we define
 
 Off `σₗₑ(T)` the operator `T - z` has closed range and a finite-dimensional kernel, off `σᵣₑ(T)`
 it has closed range and a finite-dimensional cokernel. This file contains leaf E8' of the plan
-for the theorems of Apostol–Foiaş–Voiculescu and Apostol–Herrero, and the facts about these
+for the theorems of Apostol–Foiaş–Voiculescu and Herrero, and the facts about these
 spectra that the three-block splitting (`Approx/Splitting.lean`) needs.
 
 ## Main results

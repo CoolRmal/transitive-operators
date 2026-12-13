@@ -29,7 +29,7 @@ The results, by section of the manuscript:
   essential spectrum and index zero at semi-Fredholm points; on a separable infinite-dimensional
   Hilbert space these conditions characterise the norm closure of the transitive operators, which
   is also the set of translates of norm limits of nilpotents (as in the theorems of
-  Apostol–Foiaş–Voiculescu and of Apostol–Herrero, which are proved, not assumed). The
+  Apostol–Foiaş–Voiculescu and of Herrero, which are proved, not assumed). The
   transitive operators are nowhere dense on every infinite-dimensional Banach space.
 * §12: on a separable infinite-dimensional Hilbert space there is a transitive quasinilpotent
   whose square is not transitive; more generally, for any set of primes `P` there is a

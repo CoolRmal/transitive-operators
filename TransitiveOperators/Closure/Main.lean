@@ -26,8 +26,10 @@ Section 11 of the manuscript.
   `w ↦ f ((w - A)⁻¹ (z - A) u) - 1`, which tends to `-1` at infinity; so `z` is isolated in
   `σ(A + K)`, which also contains the nonempty set `σₑ(A + K) = σₑ(A)`.
 * Theorem C2 (`closure_transitive_hilbert_tfae_aux`): on a separable infinite-dimensional Hilbert
-  space, relative to the theorems of Apostol–Foiaş–Voiculescu and of Apostol–Herrero (taken as
-  hypotheses), the conditions of C1 characterise the norm closure of the transitive operators.
+  space, given the theorems of Apostol–Foiaş–Voiculescu and of Herrero as hypotheses, the
+  conditions of C1 characterise the norm closure of the transitive operators. Both theorems are
+  proved in `Closure/Classical.lean`, and `TransitiveOperators/Main.lean` discharges these
+  hypotheses, so the final targets assume neither.
 -/
 
 @[expose] public section
@@ -380,8 +382,8 @@ section Hilbert
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- By the theorem of Apostol–Herrero and Hilden's argument, every norm limit of nilpotents is a
-norm limit of operators similar to a transitive quasinilpotent `Q`. -/
+/-- By Herrero's theorem on universal quasinilpotents and Hilden's argument, every norm limit of
+nilpotents is a norm limit of operators similar to a transitive quasinilpotent `Q`. -/
 theorem closure_isNilpotent_subset_closure_similarityOrbit (hH : ¬ FiniteDimensional ℂ H)
     (hAH : UniversalQuasinilpotentTheorem H) {Q : H →L[ℂ] H} (hQ : spectrum ℂ Q = {0})
     (hQT : IsTransitive Q) :

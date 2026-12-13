@@ -7,7 +7,7 @@ public import TransitiveOperators.Statement
 
 Let `X` be a complex normed space and `S(T) = {V T V⁻¹ : V invertible}` the similarity orbit of
 an operator `T` (`similarityOrbit`). This file collects the elementary facts about `S(T)` and its
-norm closure used in the approximation arguments of the Apostol–Herrero theorem.
+norm closure used in the approximation arguments of Herrero's universality theorem.
 
 * **Conjugation.** `S(V T V⁻¹) = S(T)` for every unit `V`; conjugation by a unit is continuous,
   hence it maps `closure S(T)` into itself.
